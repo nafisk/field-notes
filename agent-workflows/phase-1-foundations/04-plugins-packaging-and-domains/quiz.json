@@ -1,0 +1,10 @@
+{
+  "id": "agent-workflows/04-plugins-packaging-and-domains",
+  "topic": "AI Agent Workflows",
+  "phase": "Phase 1: Foundations",
+  "moduleNumber": 4,
+  "title": "Module 4: Plugins, Packaging & Domain Separation",
+  "description": "How plugins bundle primitives, update lifecycles, and separating coding vs. interview skill packs cleanly.",
+  "status": "coming-soon",
+  "questions": []
+}

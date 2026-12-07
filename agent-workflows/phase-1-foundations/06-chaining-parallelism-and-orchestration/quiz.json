@@ -1,0 +1,10 @@
+{
+  "id": "agent-workflows/06-chaining-parallelism-and-orchestration",
+  "topic": "AI Agent Workflows",
+  "phase": "Phase 1: Foundations",
+  "moduleNumber": 6,
+  "title": "Module 6: Chaining, Parallelism & Orchestration",
+  "description": "Multi-stage chaining, isolated subagents, Git worktrees, and how agents communicate.",
+  "status": "coming-soon",
+  "questions": []
+}

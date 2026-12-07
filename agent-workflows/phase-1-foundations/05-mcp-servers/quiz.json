@@ -1,0 +1,10 @@
+{
+  "id": "agent-workflows/05-mcp-servers",
+  "topic": "AI Agent Workflows",
+  "phase": "Phase 1: Foundations",
+  "moduleNumber": 5,
+  "title": "Module 5: MCP Servers",
+  "description": "Model Context Protocol architecture, transports, MCP vs. CLI tradeoffs, and building a minimal server.",
+  "status": "coming-soon",
+  "questions": []
+}

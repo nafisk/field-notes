@@ -1,0 +1,10 @@
+{
+  "id": "agent-workflows/02-file-structures-and-scoping",
+  "topic": "AI Agent Workflows",
+  "phase": "Phase 1: Foundations",
+  "moduleNumber": 2,
+  "title": "Module 2: Agent File Structures & Scoping",
+  "description": "Global vs. project vs. subdirectory configuration files across major coding harnesses.",
+  "status": "coming-soon",
+  "questions": []
+}

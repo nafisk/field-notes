@@ -1,0 +1,104 @@
+{
+  "generatedAt": "2026-12-07T22:50:39.131Z",
+  "quizzes": [
+    {
+      "id": "agent-workflows/01-harnesses-and-agent-loop",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 1,
+      "title": "Module 1: Harnesses, Context Windows & The Agent Loop",
+      "description": "Sample template quiz covering harnesses, context windows, and the tool-calling loop (will be expanded when we complete Module 1).",
+      "status": "draft",
+      "questionCount": 3,
+      "sourcePath": "../agent-workflows/phase-1-foundations/01-harnesses-and-agent-loop/quiz.json"
+    },
+    {
+      "id": "agent-workflows/02-file-structures-and-scoping",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 2,
+      "title": "Module 2: Agent File Structures & Scoping",
+      "description": "Global vs. project vs. subdirectory configuration files across major coding harnesses.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-1-foundations/02-file-structures-and-scoping/quiz.json"
+    },
+    {
+      "id": "agent-workflows/03-rules-skills-commands-hooks-memory",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 3,
+      "title": "Module 3: Rules, Skills, Commands, Hooks & Memory",
+      "description": "Progressive disclosure in SKILL.md, deterministic hooks, slash commands, and the 3 layers of agent memory.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-1-foundations/03-rules-skills-commands-hooks-memory/quiz.json"
+    },
+    {
+      "id": "agent-workflows/04-plugins-packaging-and-domains",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 4,
+      "title": "Module 4: Plugins, Packaging & Domain Separation",
+      "description": "How plugins bundle primitives, update lifecycles, and separating coding vs. interview skill packs cleanly.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-1-foundations/04-plugins-packaging-and-domains/quiz.json"
+    },
+    {
+      "id": "agent-workflows/05-mcp-servers",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 5,
+      "title": "Module 5: MCP Servers",
+      "description": "Model Context Protocol architecture, transports, MCP vs. CLI tradeoffs, and building a minimal server.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-1-foundations/05-mcp-servers/quiz.json"
+    },
+    {
+      "id": "agent-workflows/06-chaining-parallelism-and-orchestration",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 1: Foundations",
+      "moduleNumber": 6,
+      "title": "Module 6: Chaining, Parallelism & Orchestration",
+      "description": "Multi-stage chaining, isolated subagents, Git worktrees, and how agents communicate.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-1-foundations/06-chaining-parallelism-and-orchestration/quiz.json"
+    },
+    {
+      "id": "agent-workflows/07-famous-repos-teardown",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 2: Build Your Own",
+      "moduleNumber": 7,
+      "title": "Module 7: Teardown of Famous Workflow Repos",
+      "description": "Comparing real patterns across Matt Pocock, Poteto, Theo, Kun Chen, Boris Cherny, Superpowers, gstack, and GSD.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-2-build-your-own/07-famous-repos-teardown/quiz.json"
+    },
+    {
+      "id": "agent-workflows/08-personal-workflow-architecture",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 2: Build Your Own",
+      "moduleNumber": 8,
+      "title": "Module 8: Personal Workflow Architecture",
+      "description": "Packaging strategy, domain separation, and choosing your daily AI engineering spine.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-2-build-your-own/08-personal-workflow-architecture/quiz.json"
+    },
+    {
+      "id": "agent-workflows/09-scaffold-and-verify",
+      "topic": "AI Agent Workflows",
+      "phase": "Phase 2: Build Your Own",
+      "moduleNumber": 9,
+      "title": "Module 9: Scaffold, Test & Verify",
+      "description": "Building, trigger-testing, and versioning your custom workflow packs.",
+      "status": "coming-soon",
+      "questionCount": 0,
+      "sourcePath": "../agent-workflows/phase-2-build-your-own/09-scaffold-and-verify/quiz.json"
+    }
+  ]
+}

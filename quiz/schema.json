@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learnings Module Quiz",
+  "type": "object",
+  "required": ["id", "topic", "phase", "moduleNumber", "title", "status", "questions"],
+  "properties": {
+    "id": { "type": "string", "description": "Unique identifier, e.g. agent-workflows/01-harnesses-and-agent-loop" },
+    "topic": { "type": "string", "description": "Top-level learning track name" },
+    "phase": { "type": "string", "description": "Phase or section label" },
+    "moduleNumber": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "status": { "type": "string", "enum": ["ready", "draft", "coming-soon"] },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "options", "correctIndex", "explanation"],
+        "properties": {
+          "id": { "type": "string" },
+          "question": { "type": "string" },
+          "code": { "type": "string", "description": "Optional code or diagram snippet" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": { "type": "string" }
+          },
+          "correctIndex": { "type": "integer", "minimum": 0 },
+          "explanation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

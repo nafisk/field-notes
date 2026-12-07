@@ -1,0 +1,10 @@
+{
+  "id": "agent-workflows/03-rules-skills-commands-hooks-memory",
+  "topic": "AI Agent Workflows",
+  "phase": "Phase 1: Foundations",
+  "moduleNumber": 3,
+  "title": "Module 3: Rules, Skills, Commands, Hooks & Memory",
+  "description": "Progressive disclosure in SKILL.md, deterministic hooks, slash commands, and the 3 layers of agent memory.",
+  "status": "coming-soon",
+  "questions": []
+}
