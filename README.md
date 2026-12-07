@@ -1,6 +1,6 @@
 # Learnings
 
-A personal, Git-tracked learning workspace combining structured notes, runnable examples, and a zero-build Quizlet-style HTML quiz app.
+A personal, Git-tracked learning workspace combining structured notes, runnable examples, and a zero-build Quizlet-style HTML quiz right inside every module folder.
 
 ## Repository Structure
 
@@ -11,7 +11,8 @@ learnings/
 │   ├── phase-1-foundations/
 │   │   ├── 01-harnesses-and-agent-loop/
 │   │   │   ├── README.md             # Lesson notes, examples, video links
-│   │   │   └── quiz.json             # Module quiz data
+│   │   │   ├── quiz.json             # Module quiz data (source of truth)
+│   │   │   └── quiz.html             # Open directly to quiz THIS module!
 │   │   ├── 02-file-structures-and-scoping/
 │   │   ├── 03-rules-skills-commands-hooks-memory/
 │   │   ├── 04-plugins-packaging-and-domains/
@@ -21,34 +22,34 @@ learnings/
 │       ├── 07-famous-repos-teardown/
 │       ├── 08-personal-workflow-architecture/
 │       └── 09-scaffold-and-verify/
-├── quiz/                             # Reusable Quizlet-style HTML quiz engine
-│   ├── index.html                    # Open directly in any browser (no server required)
+├── quiz/                             # Shared Quiz Studio engine (zero duplication)
+│   ├── index.html                    # Optional "All Modules" dashboard
+│   ├── engine.js                     # Shared Quizlet-style UI logic
+│   ├── style.css                     # Shared light/dark styles
 │   ├── schema.json                   # JSON schema for module quiz.json files
 │   ├── manifest.json                 # Auto-generated index of all quizzes
-│   └── quizzes.bundle.js             # Auto-generated bundle so file:// works without CORS issues
+│   └── quizzes.bundle.js             # Auto-generated bundle for file:// dashboard
 └── scripts/
-    └── sync-quizzes.mjs              # Scans all **/quiz.json files & refreshes quiz index
+    └── sync-quizzes.mjs              # Scans all **/quiz.json & generates local quiz.html + index
 ```
 
 ## Taking a Quiz
 
-**Option 1 — Instant (Double-Click / macOS `open`):**
+Every module folder has its own `quiz.html` right next to `README.md`—just open it directly in your browser (no server needed):
+```bash
+open agent-workflows/phase-1-foundations/01-harnesses-and-agent-loop/quiz.html
+```
+
+Or open the all-modules dashboard to see every track and best score in one place:
 ```bash
 open quiz/index.html
-```
-Works directly from `file://` using the auto-generated `quiz/quizzes.bundle.js` (or drag/drop any `quiz.json` file directly into the page).
-
-**Option 2 — Local Server (Live JSON Fetching):**
-```bash
-python3 -m http.server 8000
-# Visit http://localhost:8000/quiz/
 ```
 
 ## Adding or Updating a Module Quiz
 
 1. Edit or add a `quiz.json` inside any module folder (following `quiz/schema.json`).
-2. Run the sync script so the quiz app picks it up automatically:
+2. Run the sync script to generate/refresh that folder's `quiz.html` and the dashboard index:
    ```bash
    node scripts/sync-quizzes.mjs
    ```
-3. Commit both the `quiz.json` and the updated `quiz/manifest.json` + `quiz/quizzes.bundle.js`.
+3. Commit the changes.
