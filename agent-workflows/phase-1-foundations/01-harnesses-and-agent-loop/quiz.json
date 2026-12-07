@@ -4,12 +4,12 @@
   "phase": "Phase 1: Foundations",
   "moduleNumber": 1,
   "title": "Module 1: Harnesses, Context Windows & The Agent Loop",
-  "description": "Sample template quiz covering harnesses, context windows, and the tool-calling loop (will be expanded when we complete Module 1).",
-  "status": "draft",
+  "description": "How coding harnesses wrap LLMs, how the tool-calling loop works, and why context rot drives every workflow pattern.",
+  "status": "ready",
   "questions": [
     {
       "id": "m1-q1",
-      "question": "What is the primary job of an AI coding harness (such as Claude Code, Codex, or Cursor)?",
+      "question": "What is the primary job of an AI coding harness (such as Claude Code, Codex CLI, or Cursor)?",
       "options": [
         "Fine-tuning a new foundation model on your git history before every prompt",
         "Wrapping a stateless LLM in a loop with tools (file read/edit, shell, search) and managing context",
@@ -17,32 +17,92 @@
         "Compiling Markdown files into machine code"
       ],
       "correctIndex": 1,
-      "explanation": "An LLM by itself is stateless text prediction. The harness supplies tools, injects rules and skills, executes tool calls, and feeds outputs back into the context window."
+      "explanation": "An LLM by itself is stateless text prediction with no disk or terminal access. The harness provides tools, injects rules/skills, runs the loop, and enforces permissions and hooks."
     },
     {
       "id": "m1-q2",
-      "question": "Why do experienced engineers clear context aggressively even when a model supports 200k+ tokens?",
+      "question": "How does a meta-harness / control plane like T3 Code differ from a single harness like Claude Code?",
       "options": [
-        "Tokens past 50k are rejected by local terminals",
-        "Reasoning accuracy degrades as irrelevant tool outputs accumulate ('context rot' / the dumb zone)",
-        "Git worktrees cannot run with long prompts",
-        "Slash commands stop working after 10 messages"
+        "It trains its own open-weights LLM locally on your laptop",
+        "It sits above multiple harnesses so you can orchestrate different providers/models and isolated Git worktrees from one UI",
+        "It removes the need for context windows completely",
+        "It only runs static linters without calling any LLM"
       ],
       "correctIndex": 1,
-      "explanation": "Even within a large theoretical limit, noisy file dumps and stale errors dilute model attention. Keeping sessions focused ('1 task = 1 clean session') keeps the model in its smart zone."
+      "explanation": "A control plane like T3 Code drives underlying harnesses (Claude Code, Codex, Antigravity, etc.) via your existing subscriptions while managing threads, worktrees, and cross-provider delegation."
     },
     {
       "id": "m1-q3",
-      "question": "In a standard tool-calling agent loop, what happens immediately after the LLM requests a tool call like read_file?",
-      "code": "User Prompt -> LLM decides tool call -> [ ??? ] -> LLM continues",
+      "question": "In a standard tool-calling agent loop, what happens immediately after the LLM emits a tool call like bash('npm test')?",
+      "code": "Prompt + History -> LLM emits tool call -> [ ??? ] -> Next LLM turn",
       "options": [
-        "The LLM directly opens the file on your operating system without the harness",
-        "The harness executes the tool (subject to permissions/hooks) and appends the tool result back into context",
-        "The session ends and requires the user to paste the file manually",
-        "The harness automatically commits the file to GitHub"
+        "The LLM directly executes the command inside your OS kernel",
+        "The harness checks permissions/hooks, executes the tool locally, and appends the output back into the conversation history",
+        "The session ends until the user copies and pastes the terminal output",
+        "The model weights update permanently with the test result"
       ],
       "correctIndex": 1,
-      "explanation": "LLMs cannot execute OS commands directly—they emit structured tool-call requests. The harness runs the tool (enforcing sandboxes, permissions, or hooks) and passes the output back into the next LLM turn."
+      "explanation": "LLMs only emit structured tool requests. The harness actually executes the tool (applying sandboxes, permissions, and hooks) and feeds the result back into the next API call."
+    },
+    {
+      "id": "m1-q4",
+      "question": "Why does an agent's reasoning quality often drop long before it hits the model's advertised 200k+ token limit?",
+      "options": [
+        "Harnesses deliberately disable smart reasoning after 10 messages",
+        "Accumulated file dumps, stale errors, and unrelated topics dilute attention ('context rot' / the dumb zone)",
+        "Markdown rules stop being sent after the first turn",
+        "Git branches lock once a prompt exceeds 50k tokens"
+      ],
+      "correctIndex": 1,
+      "explanation": "Noisy tool outputs, dead-end debugging traces, and mixed tasks degrade model focus well before the hard token cap—which is why keeping sessions focused in the 'smart zone' matters."
+    },
+    {
+      "id": "m1-q5",
+      "question": "You just spent 45 minutes debugging a tricky CSS layout bug in a chat (lots of logs and failed attempts). Now you want to add a backend Stripe webhook. What is the best move?",
+      "options": [
+        "Keep going in the same chat so the model stays 'warmed up'",
+        "Paste your entire repo into the same chat to override the CSS logs",
+        "Start a fresh session (or run /clear) so the backend task begins with a clean context window",
+        "Switch off all tests so fewer tokens are used"
+      ],
+      "correctIndex": 2,
+      "explanation": "Switching to an unrelated task in a polluted session drags 45 minutes of irrelevant CSS noise into every turn of your backend work. '1 task = 1 fresh session' keeps the agent sharp."
+    },
+    {
+      "id": "m1-q6",
+      "question": "Which statement about LLM API calls inside an agent loop is TRUE?",
+      "options": [
+        "The model remembers every previous turn in server RAM, so the harness only sends the newest message",
+        "Every turn re-sends the system prompt, tool schemas, and accumulated conversation history from scratch",
+        "Tool outputs are invisible to the LLM unless the user re-types them",
+        "Always-on rules are only sent once per week"
+      ],
+      "correctIndex": 1,
+      "explanation": "LLM inference is stateless. On every iteration of the loop, the harness re-sends the system prompt, tool schemas, and accumulated history (often using prompt caching to reduce cost/latency)."
+    },
+    {
+      "id": "m1-q7",
+      "question": "Which of the following silently eats a huge chunk of your context window BEFORE you even type your first message?",
+      "options": [
+        "Having 10+ heavy MCP servers enabled whose tool JSON schemas are all loaded upfront",
+        "Keeping a 40-line CLAUDE.md file in the repo root",
+        "Having 20 skills stored on disk when only their 1-line descriptions are indexed",
+        "Using Git worktrees for separate branches"
+      ],
+      "correctIndex": 0,
+      "explanation": "Every enabled MCP server typically injects all of its tool definitions into the system prompt upfront. Dozens of unused MCP tools can consume 20k–60k+ tokens before turn 1."
+    },
+    {
+      "id": "m1-q8",
+      "question": "Two developers use the exact same underlying LLM model on the same bug, yet one gets far cleaner, faster results. What is the most likely reason?",
+      "options": [
+        "One developer has a faster CPU for running the cloud LLM",
+        "Differences in the harness and workflow—better context hygiene, tighter tool feedback loops, and clear repo rules",
+        "One developer typed in all caps",
+        "The LLM randomly gives better code on Mondays"
+      ],
+      "correctIndex": 1,
+      "explanation": "Harness design and context management (what enters context, what verification tools run, when sessions reset) routinely make a bigger practical difference than swapping between frontier models."
     }
   ]
 }

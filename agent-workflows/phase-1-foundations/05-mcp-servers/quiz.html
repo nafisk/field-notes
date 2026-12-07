@@ -33,9 +33,107 @@
   "phase": "Phase 1: Foundations",
   "moduleNumber": 5,
   "title": "Module 5: MCP Servers",
-  "description": "Model Context Protocol architecture, transports, MCP vs. CLI tradeoffs, and building a minimal server.",
-  "status": "coming-soon",
-  "questions": [],
+  "description": "Model Context Protocol architecture, stdio vs. HTTP transports, MCP vs. CLI tradeoffs, and building a server.",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "m5-q1",
+      "question": "What core problem does MCP (Model Context Protocol) solve?",
+      "options": [
+        "It makes GPUs run 10x faster during inference",
+        "It standardizes how any AI harness connects to external tools/data so you build one server instead of custom integrations per app",
+        "It replaces Git for storing source code",
+        "It automatically writes unit tests without an LLM"
+      ],
+      "correctIndex": 1,
+      "explanation": "MCP turns an M×N integration problem into a single standard protocol (like USB-C): build one MCP server and connect it to Claude Code, Cursor, Codex, T3 Code, etc."
+    },
+    {
+      "id": "m5-q2",
+      "question": "Why must you NEVER call console.log() for debug messages inside a stdio-based MCP server?",
+      "code": "// Inside a stdio MCP server:\nconsole.log('Server booted!'); // <-- BUG!",
+      "options": [
+        "Node.js throws a syntax error if console.log is used with async functions",
+        "stdout carries the JSON-RPC protocol stream between server and harness, so plain text breaks message parsing (use console.error / stderr instead)",
+        "console.log leaks your API keys to npm",
+        "stdout is automatically billed as extra LLM tokens"
+      ],
+      "correctIndex": 1,
+      "explanation": "In stdio transport, stdin/stdout are reserved exclusively for structured JSON-RPC messages. Any non-JSON text written to stdout corrupts the protocol; always log to stderr."
+    },
+    {
+      "id": "m5-q3",
+      "question": "Why do experienced AI engineers avoid enabling 15+ heavy MCP servers globally all the time?",
+      "options": [
+        "Harnesses crash if more than 3 MCP servers are installed",
+        "Each MCP server injects all its tool JSON schemas into the system prompt upfront, burning tens of thousands of tokens before Turn 1",
+        "MCP servers only work one at a time",
+        "MCP servers disable Git commits"
+      ],
+      "correctIndex": 1,
+      "explanation": "Loading dozens of unused MCP tool definitions bloats the baseline context window and degrades tool-selection accuracy. Enable MCPs selectively (or use CLI + Skills when simpler)."
+    },
+    {
+      "id": "m5-q4",
+      "question": "When is a CLI tool wrapped in a Skill (e.g., `gh` CLI + a 40-line SKILL.md) usually BETTER than a full MCP server?",
+      "options": [
+        "When a mature CLI already exists in your terminal and you want minimal upfront token overhead via progressive disclosure",
+        "When you have zero terminal/shell access",
+        "When you need browser OAuth popups managed by a remote web service",
+        "Never—MCP is always strictly better than CLIs"
+      ],
+      "correctIndex": 0,
+      "explanation": "If a solid CLI like `gh`, `psql`, or `aws` already exists locally, a small SKILL.md costs ~30 tokens at startup versus 10k–20k tokens for a 40-tool MCP schema."
+    },
+    {
+      "id": "m5-q5",
+      "question": "When IS an MCP server clearly the better choice over raw shell commands?",
+      "options": [
+        "When running `ls` or `cat` on local files",
+        "When connecting to services with no CLI, complex OAuth/stateful sessions (like browser control, Figma, Notion), or when exposing strictly scoped typed tools without full bash access",
+        "When formatting a single Markdown file",
+        "When you want to avoid writing any JSON"
+      ],
+      "correctIndex": 1,
+      "explanation": "MCP shines for stateful/OAuth services, cross-platform apps without bash access, and tightly scoped read-only or typed API wrappers."
+    },
+    {
+      "id": "m5-q6",
+      "question": "Which of the 3 MCP primitives is model-controlled (meaning the LLM decides when to invoke it with typed arguments)?",
+      "options": [
+        "Tools",
+        "CSS stylesheets",
+        "Git branches",
+        "Prompts"
+      ],
+      "correctIndex": 0,
+      "explanation": "MCP defines Tools (model-controlled actions), Resources (application/read-only URI data), and Prompts (user-triggered templates)."
+    },
+    {
+      "id": "m5-q7",
+      "question": "In a TypeScript MCP server using @modelcontextprotocol/sdk, why do we define tool inputs using Zod (e.g., z.string().describe(...))?",
+      "options": [
+        "Zod compiles TypeScript into WebAssembly",
+        "The SDK converts the Zod schema into JSON Schema so the LLM knows exact argument names/types, and validates incoming arguments at runtime",
+        "Zod encrypts stdin and stdout",
+        "Zod is required by GitHub to host the repo"
+      ],
+      "correctIndex": 1,
+      "explanation": "Zod schemas pull double duty: they generate the JSON Schema sent to the LLM via tools/list AND validate that the model's tool call matches expected types before your handler runs."
+    },
+    {
+      "id": "m5-q8",
+      "question": "What are the two primary transport mechanisms used between an MCP client (harness) and an MCP server?",
+      "options": [
+        "FTP and SMTP",
+        "stdio (local child process) and Streamable HTTP (remote server)",
+        "Bluetooth and WebRTC",
+        "GraphQL and SQL"
+      ],
+      "correctIndex": 1,
+      "explanation": "Local MCP servers typically run over stdio as child processes launched by the harness, while remote/shared team servers communicate over Streamable HTTP."
+    }
+  ],
   "sourcePath": "agent-workflows/phase-1-foundations/05-mcp-servers/quiz.json"
 };
   </script>

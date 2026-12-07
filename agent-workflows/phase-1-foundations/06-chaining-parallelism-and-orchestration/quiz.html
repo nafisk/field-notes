@@ -34,8 +34,106 @@
   "moduleNumber": 6,
   "title": "Module 6: Chaining, Parallelism & Orchestration",
   "description": "Multi-stage chaining, isolated subagents, Git worktrees, and how agents communicate.",
-  "status": "coming-soon",
-  "questions": [],
+  "status": "ready",
+  "questions": [
+    {
+      "id": "m6-q1",
+      "question": "Why does chaining stages via files (e.g., Plan -> spec.md -> /clear -> Implement -> Review) outperform asking for everything in one giant chat?",
+      "options": [
+        "Because LLMs refuse to read more than 2 messages per chat",
+        "Each stage runs in a clean, focused context window with a human review gate between stages, avoiding context rot and misaligned code",
+        "Chaining skips the need for tests",
+        "Files on disk run faster than memory"
+      ],
+      "correctIndex": 1,
+      "explanation": "Chaining lets you approve the spec before code is written and clears noisy brainstorming tokens before implementation begins."
+    },
+    {
+      "id": "m6-q2",
+      "question": "Why is spawning a fresh subagent to review your `git diff` much more effective than asking the same coding chat 'Are there any bugs in what you just wrote?'",
+      "options": [
+        "Subagents always use a 10x larger model",
+        "The fresh subagent has no confirmation bias from the prior coding chat and isn't clouded by 80k tokens of earlier file dumps",
+        "The main agent cannot run `git diff`",
+        "Subagents automatically fix bugs without permission"
+      ],
+      "correctIndex": 1,
+      "explanation": "In the same thread, an agent rationalizes the choices it just made. A fresh-context subagent reading only the spec and the diff acts like an independent reviewer."
+    },
+    {
+      "id": "m6-q3",
+      "question": "How does a read-only Explorer subagent protect your main agent's context window?",
+      "options": [
+        "It deletes unused files from your repository",
+        "It reads 20+ files inside its own disposable context window and returns only a concise summary to the main agent",
+        "It doubles the main model's token limit",
+        "It hides files from Git"
+      ],
+      "correctIndex": 1,
+      "explanation": "The noisy intermediate searches and file reads stay quarantined inside the subagent's throwaway context; only the distilled answer enters your main session."
+    },
+    {
+      "id": "m6-q4",
+      "question": "What happens if you run two coding agents simultaneously inside the exact same project folder without Git worktrees?",
+      "options": [
+        "Git automatically merges their edits in real time with zero conflicts",
+        "They overwrite each other's edits, tangle git status/staging, and break each other's test runs",
+        "The second agent automatically pauses until next Tuesday",
+        "Nothing—two processes can safely rewrite the same files concurrently"
+      ],
+      "correctIndex": 1,
+      "explanation": "Shared working directories cause race conditions, interleaved diffs, and broken builds. Git worktrees give each parallel agent an isolated working copy and branch."
+    },
+    {
+      "id": "m6-q5",
+      "question": "What does `git worktree add ../app-auth -b feat/auth` actually create?",
+      "code": "git worktree add ../app-auth -b feat/auth",
+      "options": [
+        "A separate working directory checked out to branch `feat/auth` that shares the same underlying `.git` object database",
+        "A brand-new GitHub repository in the cloud",
+        "A compressed zip backup of your repo",
+        "An MCP server configuration"
+      ],
+      "correctIndex": 0,
+      "explanation": "A Git worktree creates a lightweight separate checkout directory on its own branch while sharing the same local Git history, making parallel agent threads conflict-free."
+    },
+    {
+      "id": "m6-q6",
+      "question": "Which scenario is a BAD fit for running 3 coding agents in parallel?",
+      "options": [
+        "Fixing 3 independent bugs in unrelated microservices",
+        "Running 3 read-only research subagents to inspect different subsystems",
+        "Three tightly coupled tasks where Tasks 2 and 3 both rewrite the core database schema that Task 1 is still designing",
+        "Writing E2E tests for checkout while fixing a CSS bug on the pricing page"
+      ],
+      "correctIndex": 2,
+      "explanation": "Parallelizing tightly coupled tasks that modify the same core schema/interfaces leads to painful merge conflicts and wasted rework. Stay sequential for dependent work."
+    },
+    {
+      "id": "m6-q7",
+      "question": "What is the idea behind a cross-model 'council' review pattern (like in Theo's `tstack`)?",
+      "options": [
+        "Running the exact same prompt 10 times on the same model without changing anything",
+        "Having one model family implement the code and a different model family review/critique it so each catches the other's blind spots",
+        "Asking 5 models to edit the same file simultaneously",
+        "Replacing code reviews with random voting"
+      ],
+      "correctIndex": 1,
+      "explanation": "Different model families (e.g., Claude vs. GPT/Codex vs. Gemini) have different failure modes; cross-model review surfaces subtle bugs a single model might overlook."
+    },
+    {
+      "id": "m6-q8",
+      "question": "How do systems like Geoffrey Huntley's Ralph Loop or Steve Yegge's Beads allow agents to make progress across many fresh sessions without losing track of what's done?",
+      "options": [
+        "They never close the chat window",
+        "They externalize task state outside the LLM—into Git commits, Markdown plans, or a structured dependency graph—so each fresh agent reads what's next",
+        "They email the user after every single line of code",
+        "They retrain the LLM between loops"
+      ],
+      "correctIndex": 1,
+      "explanation": "Externalized state (files, Git history, or a Beads task graph) acts as durable shared memory between stateless, fresh-context agent iterations."
+    }
+  ],
   "sourcePath": "agent-workflows/phase-1-foundations/06-chaining-parallelism-and-orchestration/quiz.json"
 };
   </script>

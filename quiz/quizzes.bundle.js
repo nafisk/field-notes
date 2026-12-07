@@ -6,12 +6,12 @@ window.__LEARNINGS_QUIZZES__ = [
     "phase": "Phase 1: Foundations",
     "moduleNumber": 1,
     "title": "Module 1: Harnesses, Context Windows & The Agent Loop",
-    "description": "Sample template quiz covering harnesses, context windows, and the tool-calling loop (will be expanded when we complete Module 1).",
-    "status": "draft",
+    "description": "How coding harnesses wrap LLMs, how the tool-calling loop works, and why context rot drives every workflow pattern.",
+    "status": "ready",
     "questions": [
       {
         "id": "m1-q1",
-        "question": "What is the primary job of an AI coding harness (such as Claude Code, Codex, or Cursor)?",
+        "question": "What is the primary job of an AI coding harness (such as Claude Code, Codex CLI, or Cursor)?",
         "options": [
           "Fine-tuning a new foundation model on your git history before every prompt",
           "Wrapping a stateless LLM in a loop with tools (file read/edit, shell, search) and managing context",
@@ -19,32 +19,92 @@ window.__LEARNINGS_QUIZZES__ = [
           "Compiling Markdown files into machine code"
         ],
         "correctIndex": 1,
-        "explanation": "An LLM by itself is stateless text prediction. The harness supplies tools, injects rules and skills, executes tool calls, and feeds outputs back into the context window."
+        "explanation": "An LLM by itself is stateless text prediction with no disk or terminal access. The harness provides tools, injects rules/skills, runs the loop, and enforces permissions and hooks."
       },
       {
         "id": "m1-q2",
-        "question": "Why do experienced engineers clear context aggressively even when a model supports 200k+ tokens?",
+        "question": "How does a meta-harness / control plane like T3 Code differ from a single harness like Claude Code?",
         "options": [
-          "Tokens past 50k are rejected by local terminals",
-          "Reasoning accuracy degrades as irrelevant tool outputs accumulate ('context rot' / the dumb zone)",
-          "Git worktrees cannot run with long prompts",
-          "Slash commands stop working after 10 messages"
+          "It trains its own open-weights LLM locally on your laptop",
+          "It sits above multiple harnesses so you can orchestrate different providers/models and isolated Git worktrees from one UI",
+          "It removes the need for context windows completely",
+          "It only runs static linters without calling any LLM"
         ],
         "correctIndex": 1,
-        "explanation": "Even within a large theoretical limit, noisy file dumps and stale errors dilute model attention. Keeping sessions focused ('1 task = 1 clean session') keeps the model in its smart zone."
+        "explanation": "A control plane like T3 Code drives underlying harnesses (Claude Code, Codex, Antigravity, etc.) via your existing subscriptions while managing threads, worktrees, and cross-provider delegation."
       },
       {
         "id": "m1-q3",
-        "question": "In a standard tool-calling agent loop, what happens immediately after the LLM requests a tool call like read_file?",
-        "code": "User Prompt -> LLM decides tool call -> [ ??? ] -> LLM continues",
+        "question": "In a standard tool-calling agent loop, what happens immediately after the LLM emits a tool call like bash('npm test')?",
+        "code": "Prompt + History -> LLM emits tool call -> [ ??? ] -> Next LLM turn",
         "options": [
-          "The LLM directly opens the file on your operating system without the harness",
-          "The harness executes the tool (subject to permissions/hooks) and appends the tool result back into context",
-          "The session ends and requires the user to paste the file manually",
-          "The harness automatically commits the file to GitHub"
+          "The LLM directly executes the command inside your OS kernel",
+          "The harness checks permissions/hooks, executes the tool locally, and appends the output back into the conversation history",
+          "The session ends until the user copies and pastes the terminal output",
+          "The model weights update permanently with the test result"
         ],
         "correctIndex": 1,
-        "explanation": "LLMs cannot execute OS commands directly—they emit structured tool-call requests. The harness runs the tool (enforcing sandboxes, permissions, or hooks) and passes the output back into the next LLM turn."
+        "explanation": "LLMs only emit structured tool requests. The harness actually executes the tool (applying sandboxes, permissions, and hooks) and feeds the result back into the next API call."
+      },
+      {
+        "id": "m1-q4",
+        "question": "Why does an agent's reasoning quality often drop long before it hits the model's advertised 200k+ token limit?",
+        "options": [
+          "Harnesses deliberately disable smart reasoning after 10 messages",
+          "Accumulated file dumps, stale errors, and unrelated topics dilute attention ('context rot' / the dumb zone)",
+          "Markdown rules stop being sent after the first turn",
+          "Git branches lock once a prompt exceeds 50k tokens"
+        ],
+        "correctIndex": 1,
+        "explanation": "Noisy tool outputs, dead-end debugging traces, and mixed tasks degrade model focus well before the hard token cap—which is why keeping sessions focused in the 'smart zone' matters."
+      },
+      {
+        "id": "m1-q5",
+        "question": "You just spent 45 minutes debugging a tricky CSS layout bug in a chat (lots of logs and failed attempts). Now you want to add a backend Stripe webhook. What is the best move?",
+        "options": [
+          "Keep going in the same chat so the model stays 'warmed up'",
+          "Paste your entire repo into the same chat to override the CSS logs",
+          "Start a fresh session (or run /clear) so the backend task begins with a clean context window",
+          "Switch off all tests so fewer tokens are used"
+        ],
+        "correctIndex": 2,
+        "explanation": "Switching to an unrelated task in a polluted session drags 45 minutes of irrelevant CSS noise into every turn of your backend work. '1 task = 1 fresh session' keeps the agent sharp."
+      },
+      {
+        "id": "m1-q6",
+        "question": "Which statement about LLM API calls inside an agent loop is TRUE?",
+        "options": [
+          "The model remembers every previous turn in server RAM, so the harness only sends the newest message",
+          "Every turn re-sends the system prompt, tool schemas, and accumulated conversation history from scratch",
+          "Tool outputs are invisible to the LLM unless the user re-types them",
+          "Always-on rules are only sent once per week"
+        ],
+        "correctIndex": 1,
+        "explanation": "LLM inference is stateless. On every iteration of the loop, the harness re-sends the system prompt, tool schemas, and accumulated history (often using prompt caching to reduce cost/latency)."
+      },
+      {
+        "id": "m1-q7",
+        "question": "Which of the following silently eats a huge chunk of your context window BEFORE you even type your first message?",
+        "options": [
+          "Having 10+ heavy MCP servers enabled whose tool JSON schemas are all loaded upfront",
+          "Keeping a 40-line CLAUDE.md file in the repo root",
+          "Having 20 skills stored on disk when only their 1-line descriptions are indexed",
+          "Using Git worktrees for separate branches"
+        ],
+        "correctIndex": 0,
+        "explanation": "Every enabled MCP server typically injects all of its tool definitions into the system prompt upfront. Dozens of unused MCP tools can consume 20k–60k+ tokens before turn 1."
+      },
+      {
+        "id": "m1-q8",
+        "question": "Two developers use the exact same underlying LLM model on the same bug, yet one gets far cleaner, faster results. What is the most likely reason?",
+        "options": [
+          "One developer has a faster CPU for running the cloud LLM",
+          "Differences in the harness and workflow—better context hygiene, tighter tool feedback loops, and clear repo rules",
+          "One developer typed in all caps",
+          "The LLM randomly gives better code on Mondays"
+        ],
+        "correctIndex": 1,
+        "explanation": "Harness design and context management (what enters context, what verification tools run, when sessions reset) routinely make a bigger practical difference than swapping between frontier models."
       }
     ],
     "sourcePath": "agent-workflows/phase-1-foundations/01-harnesses-and-agent-loop/quiz.json"
@@ -55,9 +115,106 @@ window.__LEARNINGS_QUIZZES__ = [
     "phase": "Phase 1: Foundations",
     "moduleNumber": 2,
     "title": "Module 2: Agent File Structures & Scoping",
-    "description": "Global vs. project vs. subdirectory configuration files across major coding harnesses.",
-    "status": "coming-soon",
-    "questions": [],
+    "description": "Global vs. project vs. subdirectory configuration files, precedence rules, and Git vs. local boundaries.",
+    "status": "ready",
+    "questions": [
+      {
+        "id": "m2-q1",
+        "question": "If a global rule in ~/.claude/CLAUDE.md says 'use npm' and a project's repo-root CLAUDE.md says 'always use pnpm', which one should take precedence?",
+        "options": [
+          "The global rule always overrides every repository",
+          "The more specific scope (project root CLAUDE.md) wins over the global rule",
+          "The harness refuses to start until you delete one file",
+          "Neither file is loaded when there is a conflict"
+        ],
+        "correctIndex": 1,
+        "explanation": "Harnesses merge configuration tiers from broadest to narrowest, with more specific scopes overriding broader ones (Subdirectory > Local > Project > Global)."
+      },
+      {
+        "id": "m2-q2",
+        "question": "Why is placing a frontend-specific CLAUDE.md inside apps/web/ better than putting all frontend rules in the monorepo root CLAUDE.md?",
+        "options": [
+          "Root CLAUDE.md files cannot mention JavaScript",
+          "Subdirectory rules only load when working inside apps/web/, saving context tokens during backend tasks",
+          "Git ignores root CLAUDE.md files by default",
+          "Subdirectory files execute faster on the GPU"
+        ],
+        "correctIndex": 1,
+        "explanation": "Subdirectory rules are scoped lazily to that folder, keeping backend sessions free of irrelevant frontend conventions and reducing context bloat."
+      },
+      {
+        "id": "m2-q3",
+        "question": "Which file should you ALWAYS add to .gitignore rather than committing for your whole team?",
+        "options": [
+          "AGENTS.md",
+          ".claude/settings.json",
+          "CLAUDE.local.md and .claude/settings.local.json",
+          "Project-specific deployment SKILL.md files"
+        ],
+        "correctIndex": 2,
+        "explanation": "*.local.* files are specifically intended for personal overrides, local ports, or private preferences that shouldn't pollute shared team Git history."
+      },
+      {
+        "id": "m2-q4",
+        "question": "Your team uses both Claude Code and OpenAI Codex CLI on the same repo. What is the cleanest way to avoid maintaining two drifting copies of your repo handbook?",
+        "options": [
+          "Manually copy-paste edits between CLAUDE.md and AGENTS.md every Friday",
+          "Keep AGENTS.md as the single source of truth and make CLAUDE.md import (@AGENTS.md) or symlink to it",
+          "Delete both files and paste the rules into every chat",
+          "Rename the repo to .agents"
+        ],
+        "correctIndex": 1,
+        "explanation": "Using AGENTS.md as the canonical handbook with CLAUDE.md symlinking or importing @AGENTS.md guarantees both harnesses stay 100% in sync."
+      },
+      {
+        "id": "m2-q5",
+        "question": "Where should personal, cross-project preferences (like 'be concise' or personal utility skills) live so they work across all your repos?",
+        "options": [
+          "Inside /tmp/rules.md",
+          "In your user-level global config (~/.claude/ or ~/.agents/)",
+          "Inside each repo's package.json",
+          "Inside .git/HEAD"
+        ],
+        "correctIndex": 1,
+        "explanation": "User-level directories (~/.claude/, ~/.codex/, ~/.agents/) apply globally across projects on your machine without cluttering individual repositories."
+      },
+      {
+        "id": "m2-q6",
+        "question": "You want to share a project .mcp.json file with your team in Git, and the MCP server needs a Linear API key. How should you configure it?",
+        "options": [
+          "Paste your real Linear API key directly in .mcp.json so teammates don't have to set anything up",
+          "Use an environment variable placeholder (like ${LINEAR_API_KEY}) in .mcp.json and keep real values in local env vars",
+          "Base64-encode the API key in .mcp.json",
+          "Put the API key inside CLAUDE.md instead"
+        ],
+        "correctIndex": 1,
+        "explanation": "Never commit real secrets (plain or encoded) to Git. Reference environment variable names in shared config files and store real values locally."
+      },
+      {
+        "id": "m2-q7",
+        "question": "What happens if you dump 600 lines of every edge case, interview note, and style guide into your global ~/.claude/CLAUDE.md?",
+        "options": [
+          "The model becomes smarter across every topic automatically",
+          "Every session pays unnecessary token overhead and models begin ignoring buried instructions",
+          "The harness automatically splits it into 20 plugins",
+          "Nothing—global rules don't count toward context tokens"
+        ],
+        "correctIndex": 1,
+        "explanation": "Always-on rules are injected into every session. Bloated global files burn tokens and dilute attention; domain-specific instructions belong in on-demand Skills or project folders."
+      },
+      {
+        "id": "m2-q8",
+        "question": "In the open Agent Skills convention (agentskills.io), where are portable project-level skills typically stored?",
+        "options": [
+          ".agents/skills/<skill-name>/SKILL.md",
+          "src/utils/skills.ts",
+          ".git/hooks/SKILL.md",
+          "node_modules/SKILL.md"
+        ],
+        "correctIndex": 0,
+        "explanation": "The cross-agent standard uses .agents/skills/<skill-name>/SKILL.md (and harness-specific equivalents like .claude/skills/<skill-name>/SKILL.md)."
+      }
+    ],
     "sourcePath": "agent-workflows/phase-1-foundations/02-file-structures-and-scoping/quiz.json"
   },
   {
@@ -67,8 +224,130 @@ window.__LEARNINGS_QUIZZES__ = [
     "moduleNumber": 3,
     "title": "Module 3: Rules, Skills, Commands, Hooks & Memory",
     "description": "Progressive disclosure in SKILL.md, deterministic hooks, slash commands, and the 3 layers of agent memory.",
-    "status": "coming-soon",
-    "questions": [],
+    "status": "ready",
+    "questions": [
+      {
+        "id": "m3-q1",
+        "question": "How does 'progressive disclosure' allow you to install 40 Skills without overflowing your context window at startup?",
+        "options": [
+          "Skills are compressed into a ZIP file the LLM unzips in RAM",
+          "At startup the harness loads only each skill's name and short description; the full SKILL.md body is read only when relevant",
+          "Only the first 3 alphabetically sorted skills are ever loaded",
+          "Skills run on a separate GPU with infinite context"
+        ],
+        "correctIndex": 1,
+        "explanation": "Progressive disclosure injects only lightweight metadata (name + description) upfront. The full SKILL.md and any reference files are read on demand only when a task matches."
+      },
+      {
+        "id": "m3-q2",
+        "question": "What is the #1 reason a well-written SKILL.md fails to trigger automatically when you expect it to?",
+        "options": [
+          "The YAML frontmatter description is too vague or missing clear 'Use when...' trigger conditions",
+          "Markdown headings inside SKILL.md use ## instead of #",
+          "The skill folder doesn't contain a package.json",
+          "Skills only work on Mondays"
+        ],
+        "correctIndex": 0,
+        "explanation": "Because the agent initially sees only the skill's name and description, the description acts as the router. Clear 'Use when...' and 'Do NOT use for...' boundaries dramatically improve trigger accuracy."
+      },
+      {
+        "id": "m3-q3",
+        "question": "You want Prettier to format EVERY TypeScript file the agent edits, with 100% reliability. Which primitive should you use?",
+        "options": [
+          "Write 'PLEASE REMEMBER TO RUN PRETTIER' in all caps in CLAUDE.md",
+          "A PostToolUse Hook matching Edit|Write that runs npx prettier --write automatically",
+          "A slash command you type manually after every edit",
+          "An MCP server that emails you"
+        ],
+        "correctIndex": 1,
+        "explanation": "Rules are probabilistic suggestions that an LLM can forget under heavy context. A PostToolUse hook is deterministic code—guaranteed to run after every file edit."
+      },
+      {
+        "id": "m3-q4",
+        "question": "In Claude Code's hook protocol, what does exiting a PreToolUse hook with exit code 2 do?",
+        "code": "PreToolUse hook detects 'rm -rf /' -> prints reason to stderr -> exit 2",
+        "options": [
+          "Allows the tool call and logs a soft warning",
+          "Blocks the tool call immediately and sends stderr back to the LLM explaining why it was blocked",
+          "Crashes the terminal and deletes the session",
+          "Retries the tool call 2 times"
+        ],
+        "correctIndex": 1,
+        "explanation": "Exit code 0 allows execution, while exit code 2 deterministically blocks the tool call (or blocks Stop) and feeds stderr back to the agent so it can self-correct."
+      },
+      {
+        "id": "m3-q5",
+        "question": "What is the key difference between a built-in slash command like /clear and a custom slash command like /grill-me?",
+        "options": [
+          "/clear is handled by the harness itself (resets context), whereas /grill-me expands a saved Markdown prompt/skill into your message to the LLM",
+          "Built-in commands cost more tokens than custom commands",
+          "Custom slash commands cannot accept arguments",
+          "There is no difference—both are sent raw to GitHub"
+        ],
+        "correctIndex": 0,
+        "explanation": "Built-in commands (/clear, /compact, /model, /plan) control harness state directly. Custom commands are reusable Markdown prompt templates/skills invoked on demand."
+      },
+      {
+        "id": "m3-q6",
+        "question": "When should you use a glob-scoped rule (e.g. paths: ['**/*.sql']) instead of putting the rule in the root CLAUDE.md?",
+        "options": [
+          "When the rule applies to every file in the entire repository",
+          "When the instructions only matter while editing SQL files, so you don't waste tokens on unrelated tasks",
+          "When you want to block bash commands deterministically",
+          "Never—glob rules are deprecated"
+        ],
+        "correctIndex": 1,
+        "explanation": "Glob/path-scoped rules stay dormant until the agent reads or edits matching files, keeping baseline context lean."
+      },
+      {
+        "id": "m3-q7",
+        "question": "Which hook event lets you automatically check if the test suite passes right when the agent tries to finish, and force it to keep fixing if tests fail?",
+        "options": [
+          "SessionStart",
+          "Stop (exiting with code 2 when tests fail)",
+          "PostToolUse on read_file",
+          "UserPromptSubmit"
+        ],
+        "correctIndex": 1,
+        "explanation": "The Stop hook runs when the agent attempts to conclude its turn. Returning exit code 2 with failing test output blocks completion and pushes the agent to fix the failures."
+      },
+      {
+        "id": "m3-q8",
+        "question": "How does the 'Compound Engineering' / Boris Cherny memory pattern improve an agent over weeks of working on a repo?",
+        "options": [
+          "By keeping one giant infinite chat window open for months",
+          "By updating CLAUDE.md / AGENTS.md or skills whenever the agent makes a recurring mistake so future sessions never repeat it",
+          "By fine-tuning model weights after every commit",
+          "By disabling git history"
+        ],
+        "correctIndex": 1,
+        "explanation": "Capturing mistakes and architectural quirks into concise, versioned repo memory turns every correction into permanent leverage for future fresh sessions."
+      },
+      {
+        "id": "m3-q9",
+        "question": "You're halfway through a 6-step feature and your context window is getting full. What is the cleanest way to preserve state across a /clear?",
+        "options": [
+          "Hope the new session guesses steps 1–3 from memory",
+          "Externalize state to disk (e.g., update todo.md or write a short handoff.md), run /clear, and point the fresh session at that file",
+          "Copy-paste the entire 100k-token chat transcript into the new session",
+          "Restart your computer"
+        ],
+        "correctIndex": 1,
+        "explanation": "Writing concise progress/decisions to a file (todo.md, plan.md, or handoff.md) lets a brand-new session start at 10% context instead of dragging noisy history along."
+      },
+      {
+        "id": "m3-q10",
+        "question": "Which statement best compares Rules vs. Hooks?",
+        "options": [
+          "Rules are deterministic scripts; Hooks are natural-language prompts",
+          "Rules guide LLM judgment (probabilistic); Hooks execute code guaranteed by the harness (deterministic)",
+          "Rules can block shell commands with exit code 2; Hooks cannot",
+          "Hooks consume 50,000 tokens per turn"
+        ],
+        "correctIndex": 1,
+        "explanation": "Use Rules for judgment/architecture guidance and Hooks for hard invariants (formatting, security blocks, mandatory verification gates) that must never be skipped."
+      }
+    ],
     "sourcePath": "agent-workflows/phase-1-foundations/03-rules-skills-commands-hooks-memory/quiz.json"
   },
   {
@@ -78,8 +357,105 @@ window.__LEARNINGS_QUIZZES__ = [
     "moduleNumber": 4,
     "title": "Module 4: Plugins, Packaging & Domain Separation",
     "description": "How plugins bundle primitives, update lifecycles, and separating coding vs. interview skill packs cleanly.",
-    "status": "coming-soon",
-    "questions": [],
+    "status": "ready",
+    "questions": [
+      {
+        "id": "m4-q1",
+        "question": "What is the main difference between a standalone Skill and a Plugin?",
+        "options": [
+          "A Plugin can bundle multiple primitives together (skills, subagents, hooks, and MCP configs) into one versioned installable package",
+          "A Skill runs in the cloud while a Plugin only runs on Windows",
+          "Plugins cannot contain SKILL.md files",
+          "Skills require compilation while Plugins are plain text"
+        ],
+        "correctIndex": 0,
+        "explanation": "A Skill is a single playbook folder. A Plugin packages a manifest (.claude-plugin/plugin.json) plus any combination of skills, agents, hooks, and MCP server definitions."
+      },
+      {
+        "id": "m4-q2",
+        "question": "Why do Claude Code plugins namespace commands like /coding:review instead of just /review?",
+        "options": [
+          "Colons make prompts cheaper per token",
+          "To prevent naming collisions when you install multiple plugins that define similarly named skills",
+          "Because GitHub forbids single-word skill names",
+          "To force the agent to run in dark mode"
+        ],
+        "correctIndex": 1,
+        "explanation": "Namespacing ensures two independent plugins (e.g., coding-core and interview-kit) can both include a 'review' skill without overwriting each other."
+      },
+      {
+        "id": "m4-q3",
+        "question": "If you install skills using `npx skills add ...` (copying them into your repo's .agents/skills/ folder), do they auto-update automatically?",
+        "options": [
+          "Yes—they silently overwrite your local edits every hour",
+          "No—they are copied into your repo as editable files tracked by Git, so they only change when you explicitly update them",
+          "Yes—GitHub Actions pushes directly to your laptop",
+          "They delete themselves after 24 hours"
+        ],
+        "correctIndex": 1,
+        "explanation": "Copy-in installers give you editable, Git-tracked files that stay pinned until you choose to pull updates—unlike marketplace-managed plugins that track an upstream catalog."
+      },
+      {
+        "id": "m4-q4",
+        "question": "Why should you be cautious about blindly auto-updating third-party plugins that include Hooks or MCP servers?",
+        "options": [
+          "Auto-updates always corrupt your Git history",
+          "Hooks and MCP servers execute real code/commands on your machine, so an unreviewed upstream change is a supply-chain security risk",
+          "Hooks stop working after version 1.0.0",
+          "MCP servers cannot be bundled inside plugins"
+        ],
+        "correctIndex": 1,
+        "explanation": "Unlike plain Markdown instructions, hooks and MCP servers run local shell commands or processes—treat third-party plugin updates with the same security care as npm/pip dependencies."
+      },
+      {
+        "id": "m4-q5",
+        "question": "You want your 'System Design Mock Interview' and 'DSA Coach' skills to NEVER show up or misfire when you are building a production web app. What is the cleanest architecture?",
+        "options": [
+          "Put all interview and coding skills together in global ~/.claude/skills/ and hope the model ignores them",
+          "Scope interview skills to your interview-prep workspace (either locally inside ~/Developer/interview-prep/.agents/skills/ or via a project-scoped interview-kit plugin)",
+          "Delete your interview skills every morning and re-download them at night",
+          "Rename all interview skills to start with zzz_"
+        ],
+        "correctIndex": 1,
+        "explanation": "Workspace/project scoping keeps domain packs strictly isolated: your coding workspace only sees coding skills, and your interview workspace only sees interview skills."
+      },
+      {
+        "id": "m4-q6",
+        "question": "Why do hooks inside a plugin use ${CLAUDE_PLUGIN_ROOT}/hooks/check.sh instead of a hardcoded path like /Users/you/plugins/check.sh?",
+        "options": [
+          "Because bash doesn't support /Users paths",
+          "So the hook remains portable regardless of where each user's harness caches or installs the plugin on disk",
+          "Because ${CLAUDE_PLUGIN_ROOT} encrypts the script",
+          "It's purely decorative and ignored at runtime"
+        ],
+        "correctIndex": 1,
+        "explanation": "${CLAUDE_PLUGIN_ROOT} resolves dynamically to the plugin's actual installed cache directory on any machine."
+      },
+      {
+        "id": "m4-q7",
+        "question": "What is the role of `.claude-plugin/marketplace.json` in a GitHub repository?",
+        "options": [
+          "It processes Stripe payments for paid skills",
+          "It acts as a catalog listing multiple installable plugins hosted in that repository so users can install individual domain packs",
+          "It stores your chat history",
+          "It replaces .gitignore"
+        ],
+        "correctIndex": 1,
+        "explanation": "A marketplace.json catalog lets you maintain one repo (e.g., my-ai-workflows) containing separate installable plugins like coding-core, interview-kit, and career-ops."
+      },
+      {
+        "id": "m4-q8",
+        "question": "If you use 3 different harnesses daily (Claude Code, Codex, and Cursor) and want one personal workflow repo you can edit live with instant updates everywhere, which setup works best?",
+        "options": [
+          "Maintain one personal Git repo using the open SKILL.md / AGENTS.md format and symlink its skill packs into each harness's skills directory",
+          "Manually rewrite every skill 3 separate times",
+          "Only ever use web chat copy-paste",
+          "Store skills inside browser bookmarks"
+        ],
+        "correctIndex": 0,
+        "explanation": "A single Git-tracked source repo symlinked into each harness gives you one source of truth, version history, instant edits, and cross-harness portability."
+      }
+    ],
     "sourcePath": "agent-workflows/phase-1-foundations/04-plugins-packaging-and-domains/quiz.json"
   },
   {
@@ -88,9 +464,107 @@ window.__LEARNINGS_QUIZZES__ = [
     "phase": "Phase 1: Foundations",
     "moduleNumber": 5,
     "title": "Module 5: MCP Servers",
-    "description": "Model Context Protocol architecture, transports, MCP vs. CLI tradeoffs, and building a minimal server.",
-    "status": "coming-soon",
-    "questions": [],
+    "description": "Model Context Protocol architecture, stdio vs. HTTP transports, MCP vs. CLI tradeoffs, and building a server.",
+    "status": "ready",
+    "questions": [
+      {
+        "id": "m5-q1",
+        "question": "What core problem does MCP (Model Context Protocol) solve?",
+        "options": [
+          "It makes GPUs run 10x faster during inference",
+          "It standardizes how any AI harness connects to external tools/data so you build one server instead of custom integrations per app",
+          "It replaces Git for storing source code",
+          "It automatically writes unit tests without an LLM"
+        ],
+        "correctIndex": 1,
+        "explanation": "MCP turns an M×N integration problem into a single standard protocol (like USB-C): build one MCP server and connect it to Claude Code, Cursor, Codex, T3 Code, etc."
+      },
+      {
+        "id": "m5-q2",
+        "question": "Why must you NEVER call console.log() for debug messages inside a stdio-based MCP server?",
+        "code": "// Inside a stdio MCP server:\nconsole.log('Server booted!'); // <-- BUG!",
+        "options": [
+          "Node.js throws a syntax error if console.log is used with async functions",
+          "stdout carries the JSON-RPC protocol stream between server and harness, so plain text breaks message parsing (use console.error / stderr instead)",
+          "console.log leaks your API keys to npm",
+          "stdout is automatically billed as extra LLM tokens"
+        ],
+        "correctIndex": 1,
+        "explanation": "In stdio transport, stdin/stdout are reserved exclusively for structured JSON-RPC messages. Any non-JSON text written to stdout corrupts the protocol; always log to stderr."
+      },
+      {
+        "id": "m5-q3",
+        "question": "Why do experienced AI engineers avoid enabling 15+ heavy MCP servers globally all the time?",
+        "options": [
+          "Harnesses crash if more than 3 MCP servers are installed",
+          "Each MCP server injects all its tool JSON schemas into the system prompt upfront, burning tens of thousands of tokens before Turn 1",
+          "MCP servers only work one at a time",
+          "MCP servers disable Git commits"
+        ],
+        "correctIndex": 1,
+        "explanation": "Loading dozens of unused MCP tool definitions bloats the baseline context window and degrades tool-selection accuracy. Enable MCPs selectively (or use CLI + Skills when simpler)."
+      },
+      {
+        "id": "m5-q4",
+        "question": "When is a CLI tool wrapped in a Skill (e.g., `gh` CLI + a 40-line SKILL.md) usually BETTER than a full MCP server?",
+        "options": [
+          "When a mature CLI already exists in your terminal and you want minimal upfront token overhead via progressive disclosure",
+          "When you have zero terminal/shell access",
+          "When you need browser OAuth popups managed by a remote web service",
+          "Never—MCP is always strictly better than CLIs"
+        ],
+        "correctIndex": 0,
+        "explanation": "If a solid CLI like `gh`, `psql`, or `aws` already exists locally, a small SKILL.md costs ~30 tokens at startup versus 10k–20k tokens for a 40-tool MCP schema."
+      },
+      {
+        "id": "m5-q5",
+        "question": "When IS an MCP server clearly the better choice over raw shell commands?",
+        "options": [
+          "When running `ls` or `cat` on local files",
+          "When connecting to services with no CLI, complex OAuth/stateful sessions (like browser control, Figma, Notion), or when exposing strictly scoped typed tools without full bash access",
+          "When formatting a single Markdown file",
+          "When you want to avoid writing any JSON"
+        ],
+        "correctIndex": 1,
+        "explanation": "MCP shines for stateful/OAuth services, cross-platform apps without bash access, and tightly scoped read-only or typed API wrappers."
+      },
+      {
+        "id": "m5-q6",
+        "question": "Which of the 3 MCP primitives is model-controlled (meaning the LLM decides when to invoke it with typed arguments)?",
+        "options": [
+          "Tools",
+          "CSS stylesheets",
+          "Git branches",
+          "Prompts"
+        ],
+        "correctIndex": 0,
+        "explanation": "MCP defines Tools (model-controlled actions), Resources (application/read-only URI data), and Prompts (user-triggered templates)."
+      },
+      {
+        "id": "m5-q7",
+        "question": "In a TypeScript MCP server using @modelcontextprotocol/sdk, why do we define tool inputs using Zod (e.g., z.string().describe(...))?",
+        "options": [
+          "Zod compiles TypeScript into WebAssembly",
+          "The SDK converts the Zod schema into JSON Schema so the LLM knows exact argument names/types, and validates incoming arguments at runtime",
+          "Zod encrypts stdin and stdout",
+          "Zod is required by GitHub to host the repo"
+        ],
+        "correctIndex": 1,
+        "explanation": "Zod schemas pull double duty: they generate the JSON Schema sent to the LLM via tools/list AND validate that the model's tool call matches expected types before your handler runs."
+      },
+      {
+        "id": "m5-q8",
+        "question": "What are the two primary transport mechanisms used between an MCP client (harness) and an MCP server?",
+        "options": [
+          "FTP and SMTP",
+          "stdio (local child process) and Streamable HTTP (remote server)",
+          "Bluetooth and WebRTC",
+          "GraphQL and SQL"
+        ],
+        "correctIndex": 1,
+        "explanation": "Local MCP servers typically run over stdio as child processes launched by the harness, while remote/shared team servers communicate over Streamable HTTP."
+      }
+    ],
     "sourcePath": "agent-workflows/phase-1-foundations/05-mcp-servers/quiz.json"
   },
   {
@@ -100,8 +574,106 @@ window.__LEARNINGS_QUIZZES__ = [
     "moduleNumber": 6,
     "title": "Module 6: Chaining, Parallelism & Orchestration",
     "description": "Multi-stage chaining, isolated subagents, Git worktrees, and how agents communicate.",
-    "status": "coming-soon",
-    "questions": [],
+    "status": "ready",
+    "questions": [
+      {
+        "id": "m6-q1",
+        "question": "Why does chaining stages via files (e.g., Plan -> spec.md -> /clear -> Implement -> Review) outperform asking for everything in one giant chat?",
+        "options": [
+          "Because LLMs refuse to read more than 2 messages per chat",
+          "Each stage runs in a clean, focused context window with a human review gate between stages, avoiding context rot and misaligned code",
+          "Chaining skips the need for tests",
+          "Files on disk run faster than memory"
+        ],
+        "correctIndex": 1,
+        "explanation": "Chaining lets you approve the spec before code is written and clears noisy brainstorming tokens before implementation begins."
+      },
+      {
+        "id": "m6-q2",
+        "question": "Why is spawning a fresh subagent to review your `git diff` much more effective than asking the same coding chat 'Are there any bugs in what you just wrote?'",
+        "options": [
+          "Subagents always use a 10x larger model",
+          "The fresh subagent has no confirmation bias from the prior coding chat and isn't clouded by 80k tokens of earlier file dumps",
+          "The main agent cannot run `git diff`",
+          "Subagents automatically fix bugs without permission"
+        ],
+        "correctIndex": 1,
+        "explanation": "In the same thread, an agent rationalizes the choices it just made. A fresh-context subagent reading only the spec and the diff acts like an independent reviewer."
+      },
+      {
+        "id": "m6-q3",
+        "question": "How does a read-only Explorer subagent protect your main agent's context window?",
+        "options": [
+          "It deletes unused files from your repository",
+          "It reads 20+ files inside its own disposable context window and returns only a concise summary to the main agent",
+          "It doubles the main model's token limit",
+          "It hides files from Git"
+        ],
+        "correctIndex": 1,
+        "explanation": "The noisy intermediate searches and file reads stay quarantined inside the subagent's throwaway context; only the distilled answer enters your main session."
+      },
+      {
+        "id": "m6-q4",
+        "question": "What happens if you run two coding agents simultaneously inside the exact same project folder without Git worktrees?",
+        "options": [
+          "Git automatically merges their edits in real time with zero conflicts",
+          "They overwrite each other's edits, tangle git status/staging, and break each other's test runs",
+          "The second agent automatically pauses until next Tuesday",
+          "Nothing—two processes can safely rewrite the same files concurrently"
+        ],
+        "correctIndex": 1,
+        "explanation": "Shared working directories cause race conditions, interleaved diffs, and broken builds. Git worktrees give each parallel agent an isolated working copy and branch."
+      },
+      {
+        "id": "m6-q5",
+        "question": "What does `git worktree add ../app-auth -b feat/auth` actually create?",
+        "code": "git worktree add ../app-auth -b feat/auth",
+        "options": [
+          "A separate working directory checked out to branch `feat/auth` that shares the same underlying `.git` object database",
+          "A brand-new GitHub repository in the cloud",
+          "A compressed zip backup of your repo",
+          "An MCP server configuration"
+        ],
+        "correctIndex": 0,
+        "explanation": "A Git worktree creates a lightweight separate checkout directory on its own branch while sharing the same local Git history, making parallel agent threads conflict-free."
+      },
+      {
+        "id": "m6-q6",
+        "question": "Which scenario is a BAD fit for running 3 coding agents in parallel?",
+        "options": [
+          "Fixing 3 independent bugs in unrelated microservices",
+          "Running 3 read-only research subagents to inspect different subsystems",
+          "Three tightly coupled tasks where Tasks 2 and 3 both rewrite the core database schema that Task 1 is still designing",
+          "Writing E2E tests for checkout while fixing a CSS bug on the pricing page"
+        ],
+        "correctIndex": 2,
+        "explanation": "Parallelizing tightly coupled tasks that modify the same core schema/interfaces leads to painful merge conflicts and wasted rework. Stay sequential for dependent work."
+      },
+      {
+        "id": "m6-q7",
+        "question": "What is the idea behind a cross-model 'council' review pattern (like in Theo's `tstack`)?",
+        "options": [
+          "Running the exact same prompt 10 times on the same model without changing anything",
+          "Having one model family implement the code and a different model family review/critique it so each catches the other's blind spots",
+          "Asking 5 models to edit the same file simultaneously",
+          "Replacing code reviews with random voting"
+        ],
+        "correctIndex": 1,
+        "explanation": "Different model families (e.g., Claude vs. GPT/Codex vs. Gemini) have different failure modes; cross-model review surfaces subtle bugs a single model might overlook."
+      },
+      {
+        "id": "m6-q8",
+        "question": "How do systems like Geoffrey Huntley's Ralph Loop or Steve Yegge's Beads allow agents to make progress across many fresh sessions without losing track of what's done?",
+        "options": [
+          "They never close the chat window",
+          "They externalize task state outside the LLM—into Git commits, Markdown plans, or a structured dependency graph—so each fresh agent reads what's next",
+          "They email the user after every single line of code",
+          "They retrain the LLM between loops"
+        ],
+        "correctIndex": 1,
+        "explanation": "Externalized state (files, Git history, or a Beads task graph) acts as durable shared memory between stateless, fresh-context agent iterations."
+      }
+    ],
     "sourcePath": "agent-workflows/phase-1-foundations/06-chaining-parallelism-and-orchestration/quiz.json"
   },
   {

@@ -33,9 +33,106 @@
   "phase": "Phase 1: Foundations",
   "moduleNumber": 2,
   "title": "Module 2: Agent File Structures & Scoping",
-  "description": "Global vs. project vs. subdirectory configuration files across major coding harnesses.",
-  "status": "coming-soon",
-  "questions": [],
+  "description": "Global vs. project vs. subdirectory configuration files, precedence rules, and Git vs. local boundaries.",
+  "status": "ready",
+  "questions": [
+    {
+      "id": "m2-q1",
+      "question": "If a global rule in ~/.claude/CLAUDE.md says 'use npm' and a project's repo-root CLAUDE.md says 'always use pnpm', which one should take precedence?",
+      "options": [
+        "The global rule always overrides every repository",
+        "The more specific scope (project root CLAUDE.md) wins over the global rule",
+        "The harness refuses to start until you delete one file",
+        "Neither file is loaded when there is a conflict"
+      ],
+      "correctIndex": 1,
+      "explanation": "Harnesses merge configuration tiers from broadest to narrowest, with more specific scopes overriding broader ones (Subdirectory > Local > Project > Global)."
+    },
+    {
+      "id": "m2-q2",
+      "question": "Why is placing a frontend-specific CLAUDE.md inside apps/web/ better than putting all frontend rules in the monorepo root CLAUDE.md?",
+      "options": [
+        "Root CLAUDE.md files cannot mention JavaScript",
+        "Subdirectory rules only load when working inside apps/web/, saving context tokens during backend tasks",
+        "Git ignores root CLAUDE.md files by default",
+        "Subdirectory files execute faster on the GPU"
+      ],
+      "correctIndex": 1,
+      "explanation": "Subdirectory rules are scoped lazily to that folder, keeping backend sessions free of irrelevant frontend conventions and reducing context bloat."
+    },
+    {
+      "id": "m2-q3",
+      "question": "Which file should you ALWAYS add to .gitignore rather than committing for your whole team?",
+      "options": [
+        "AGENTS.md",
+        ".claude/settings.json",
+        "CLAUDE.local.md and .claude/settings.local.json",
+        "Project-specific deployment SKILL.md files"
+      ],
+      "correctIndex": 2,
+      "explanation": "*.local.* files are specifically intended for personal overrides, local ports, or private preferences that shouldn't pollute shared team Git history."
+    },
+    {
+      "id": "m2-q4",
+      "question": "Your team uses both Claude Code and OpenAI Codex CLI on the same repo. What is the cleanest way to avoid maintaining two drifting copies of your repo handbook?",
+      "options": [
+        "Manually copy-paste edits between CLAUDE.md and AGENTS.md every Friday",
+        "Keep AGENTS.md as the single source of truth and make CLAUDE.md import (@AGENTS.md) or symlink to it",
+        "Delete both files and paste the rules into every chat",
+        "Rename the repo to .agents"
+      ],
+      "correctIndex": 1,
+      "explanation": "Using AGENTS.md as the canonical handbook with CLAUDE.md symlinking or importing @AGENTS.md guarantees both harnesses stay 100% in sync."
+    },
+    {
+      "id": "m2-q5",
+      "question": "Where should personal, cross-project preferences (like 'be concise' or personal utility skills) live so they work across all your repos?",
+      "options": [
+        "Inside /tmp/rules.md",
+        "In your user-level global config (~/.claude/ or ~/.agents/)",
+        "Inside each repo's package.json",
+        "Inside .git/HEAD"
+      ],
+      "correctIndex": 1,
+      "explanation": "User-level directories (~/.claude/, ~/.codex/, ~/.agents/) apply globally across projects on your machine without cluttering individual repositories."
+    },
+    {
+      "id": "m2-q6",
+      "question": "You want to share a project .mcp.json file with your team in Git, and the MCP server needs a Linear API key. How should you configure it?",
+      "options": [
+        "Paste your real Linear API key directly in .mcp.json so teammates don't have to set anything up",
+        "Use an environment variable placeholder (like ${LINEAR_API_KEY}) in .mcp.json and keep real values in local env vars",
+        "Base64-encode the API key in .mcp.json",
+        "Put the API key inside CLAUDE.md instead"
+      ],
+      "correctIndex": 1,
+      "explanation": "Never commit real secrets (plain or encoded) to Git. Reference environment variable names in shared config files and store real values locally."
+    },
+    {
+      "id": "m2-q7",
+      "question": "What happens if you dump 600 lines of every edge case, interview note, and style guide into your global ~/.claude/CLAUDE.md?",
+      "options": [
+        "The model becomes smarter across every topic automatically",
+        "Every session pays unnecessary token overhead and models begin ignoring buried instructions",
+        "The harness automatically splits it into 20 plugins",
+        "Nothing—global rules don't count toward context tokens"
+      ],
+      "correctIndex": 1,
+      "explanation": "Always-on rules are injected into every session. Bloated global files burn tokens and dilute attention; domain-specific instructions belong in on-demand Skills or project folders."
+    },
+    {
+      "id": "m2-q8",
+      "question": "In the open Agent Skills convention (agentskills.io), where are portable project-level skills typically stored?",
+      "options": [
+        ".agents/skills/<skill-name>/SKILL.md",
+        "src/utils/skills.ts",
+        ".git/hooks/SKILL.md",
+        "node_modules/SKILL.md"
+      ],
+      "correctIndex": 0,
+      "explanation": "The cross-agent standard uses .agents/skills/<skill-name>/SKILL.md (and harness-specific equivalents like .claude/skills/<skill-name>/SKILL.md)."
+    }
+  ],
   "sourcePath": "agent-workflows/phase-1-foundations/02-file-structures-and-scoping/quiz.json"
 };
   </script>

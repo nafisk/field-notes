@@ -34,8 +34,105 @@
   "moduleNumber": 4,
   "title": "Module 4: Plugins, Packaging & Domain Separation",
   "description": "How plugins bundle primitives, update lifecycles, and separating coding vs. interview skill packs cleanly.",
-  "status": "coming-soon",
-  "questions": [],
+  "status": "ready",
+  "questions": [
+    {
+      "id": "m4-q1",
+      "question": "What is the main difference between a standalone Skill and a Plugin?",
+      "options": [
+        "A Plugin can bundle multiple primitives together (skills, subagents, hooks, and MCP configs) into one versioned installable package",
+        "A Skill runs in the cloud while a Plugin only runs on Windows",
+        "Plugins cannot contain SKILL.md files",
+        "Skills require compilation while Plugins are plain text"
+      ],
+      "correctIndex": 0,
+      "explanation": "A Skill is a single playbook folder. A Plugin packages a manifest (.claude-plugin/plugin.json) plus any combination of skills, agents, hooks, and MCP server definitions."
+    },
+    {
+      "id": "m4-q2",
+      "question": "Why do Claude Code plugins namespace commands like /coding:review instead of just /review?",
+      "options": [
+        "Colons make prompts cheaper per token",
+        "To prevent naming collisions when you install multiple plugins that define similarly named skills",
+        "Because GitHub forbids single-word skill names",
+        "To force the agent to run in dark mode"
+      ],
+      "correctIndex": 1,
+      "explanation": "Namespacing ensures two independent plugins (e.g., coding-core and interview-kit) can both include a 'review' skill without overwriting each other."
+    },
+    {
+      "id": "m4-q3",
+      "question": "If you install skills using `npx skills add ...` (copying them into your repo's .agents/skills/ folder), do they auto-update automatically?",
+      "options": [
+        "Yes—they silently overwrite your local edits every hour",
+        "No—they are copied into your repo as editable files tracked by Git, so they only change when you explicitly update them",
+        "Yes—GitHub Actions pushes directly to your laptop",
+        "They delete themselves after 24 hours"
+      ],
+      "correctIndex": 1,
+      "explanation": "Copy-in installers give you editable, Git-tracked files that stay pinned until you choose to pull updates—unlike marketplace-managed plugins that track an upstream catalog."
+    },
+    {
+      "id": "m4-q4",
+      "question": "Why should you be cautious about blindly auto-updating third-party plugins that include Hooks or MCP servers?",
+      "options": [
+        "Auto-updates always corrupt your Git history",
+        "Hooks and MCP servers execute real code/commands on your machine, so an unreviewed upstream change is a supply-chain security risk",
+        "Hooks stop working after version 1.0.0",
+        "MCP servers cannot be bundled inside plugins"
+      ],
+      "correctIndex": 1,
+      "explanation": "Unlike plain Markdown instructions, hooks and MCP servers run local shell commands or processes—treat third-party plugin updates with the same security care as npm/pip dependencies."
+    },
+    {
+      "id": "m4-q5",
+      "question": "You want your 'System Design Mock Interview' and 'DSA Coach' skills to NEVER show up or misfire when you are building a production web app. What is the cleanest architecture?",
+      "options": [
+        "Put all interview and coding skills together in global ~/.claude/skills/ and hope the model ignores them",
+        "Scope interview skills to your interview-prep workspace (either locally inside ~/Developer/interview-prep/.agents/skills/ or via a project-scoped interview-kit plugin)",
+        "Delete your interview skills every morning and re-download them at night",
+        "Rename all interview skills to start with zzz_"
+      ],
+      "correctIndex": 1,
+      "explanation": "Workspace/project scoping keeps domain packs strictly isolated: your coding workspace only sees coding skills, and your interview workspace only sees interview skills."
+    },
+    {
+      "id": "m4-q6",
+      "question": "Why do hooks inside a plugin use ${CLAUDE_PLUGIN_ROOT}/hooks/check.sh instead of a hardcoded path like /Users/you/plugins/check.sh?",
+      "options": [
+        "Because bash doesn't support /Users paths",
+        "So the hook remains portable regardless of where each user's harness caches or installs the plugin on disk",
+        "Because ${CLAUDE_PLUGIN_ROOT} encrypts the script",
+        "It's purely decorative and ignored at runtime"
+      ],
+      "correctIndex": 1,
+      "explanation": "${CLAUDE_PLUGIN_ROOT} resolves dynamically to the plugin's actual installed cache directory on any machine."
+    },
+    {
+      "id": "m4-q7",
+      "question": "What is the role of `.claude-plugin/marketplace.json` in a GitHub repository?",
+      "options": [
+        "It processes Stripe payments for paid skills",
+        "It acts as a catalog listing multiple installable plugins hosted in that repository so users can install individual domain packs",
+        "It stores your chat history",
+        "It replaces .gitignore"
+      ],
+      "correctIndex": 1,
+      "explanation": "A marketplace.json catalog lets you maintain one repo (e.g., my-ai-workflows) containing separate installable plugins like coding-core, interview-kit, and career-ops."
+    },
+    {
+      "id": "m4-q8",
+      "question": "If you use 3 different harnesses daily (Claude Code, Codex, and Cursor) and want one personal workflow repo you can edit live with instant updates everywhere, which setup works best?",
+      "options": [
+        "Maintain one personal Git repo using the open SKILL.md / AGENTS.md format and symlink its skill packs into each harness's skills directory",
+        "Manually rewrite every skill 3 separate times",
+        "Only ever use web chat copy-paste",
+        "Store skills inside browser bookmarks"
+      ],
+      "correctIndex": 0,
+      "explanation": "A single Git-tracked source repo symlinked into each harness gives you one source of truth, version history, instant edits, and cross-harness portability."
+    }
+  ],
   "sourcePath": "agent-workflows/phase-1-foundations/04-plugins-packaging-and-domains/quiz.json"
 };
   </script>
