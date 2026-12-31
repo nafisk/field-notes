@@ -114,7 +114,7 @@
 <text x="568" y="238" font-size="13" fill="#99ceff" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">256 KB L1 / shared SRAM</text>
 <text x="568" y="268" font-size="13.4" fill="#babec5" font-weight="420" text-anchor="middle">Up to 228 KB can be shared.</text>
 <text x="568" y="287" font-size="13.4" fill="#babec5" font-weight="420" text-anchor="middle">A separate 256 KB register</text>
-<text x="568" y="306" font-size="13.4" fill="#babec5" font-weight="420" text-anchor="middle">file feeds the Tensor Cores.</text>
+<text x="568" y="306" font-size="13.4" fill="#babec5" font-weight="420" text-anchor="middle">file holds partial sums.</text>
 <g transform="translate(189 138) scale(1)">
 <path d="M0 0H74M69 -4l5 4 -5 4M5 -4L0 0 5 4" stroke="#8dbde6" stroke-width="1.45" fill="none"/>
 </g>
@@ -132,16 +132,16 @@
 <path d="M0 0H19M14 -4l5 4 -5 4" stroke="#7298bb" stroke-width="1.45" fill="none"/>
 </g>
 <circle cx="163" cy="399" r="3.7" fill="#99ceff"/>
-<text x="174" y="404" font-size="13.4" fill="#efefef" font-weight="480">Update softmax</text>
-<g transform="translate(292 399) scale(1)">
+<text x="174" y="404" font-size="13.4" fill="#efefef" font-weight="480">Update max &amp; sum</text>
+<g transform="translate(302 399) scale(1)">
 <path d="M0 0H19M14 -4l5 4 -5 4" stroke="#7298bb" stroke-width="1.45" fill="none"/>
 </g>
 <circle cx="337" cy="399" r="3.7" fill="#99ceff"/>
-<text x="348" y="404" font-size="13.4" fill="#efefef" font-weight="480">Accumulate values</text>
+<text x="348" y="404" font-size="13.4" fill="#efefef" font-weight="480">Rescale and add</text>
 <g transform="translate(489 399) scale(1)">
 <path d="M0 0H19M14 -4l5 4 -5 4" stroke="#7298bb" stroke-width="1.45" fill="none"/>
 </g>
 <circle cx="533" cy="399" r="3.7" fill="#99ceff"/>
-<text x="544" y="404" font-size="13.4" fill="#efefef" font-weight="480">Write output</text>
+<text x="544" y="404" font-size="13.4" fill="#efefef" font-weight="480">Normalize</text>
 <text x="20" y="444" font-size="13.6" fill="#babec5">The full N × N score matrix never needs to be written to HBM.</text>
 </svg>

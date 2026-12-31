@@ -124,7 +124,7 @@
 <text x="113" y="400" font-size="12" fill="#99ceff" font-weight="520" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">256 KB L1 / shared SRAM</text>
 <text x="113" y="424" font-size="12.9" fill="#babec5" font-weight="420">Up to 228 KB can be shared.</text>
 <text x="113" y="441" font-size="12.9" fill="#babec5" font-weight="420">A separate 256 KB register</text>
-<text x="113" y="458" font-size="12.9" fill="#babec5" font-weight="420">file feeds the Tensor Cores.</text>
+<text x="113" y="458" font-size="12.9" fill="#babec5" font-weight="420">file holds partial sums.</text>
 <path d="M20 478H312" stroke="#373b41" stroke-width="1" fill="none"/>
 <text x="20" y="510" font-size="15" fill="#99ceff" font-weight="600">FlashAttention</text>
 <text x="139" y="510" font-size="14" fill="#babec5" font-weight="430">in on-chip SRAM</text>
@@ -133,12 +133,12 @@
 <text x="40" y="550" font-size="13.5" fill="#efefef" font-weight="470">Score a tile</text>
 <path d="M25 576v26" stroke="#4e6c85" stroke-width="1.5" fill="none"/>
 <circle cx="25" cy="573" r="3.6" fill="#99ceff"/>
-<text x="40" y="578" font-size="13.5" fill="#efefef" font-weight="470">Update softmax weights</text>
+<text x="40" y="578" font-size="13.5" fill="#efefef" font-weight="470">Update the row maximum and sum</text>
 <path d="M25 604v26" stroke="#4e6c85" stroke-width="1.5" fill="none"/>
 <circle cx="25" cy="601" r="3.6" fill="#99ceff"/>
-<text x="40" y="606" font-size="13.5" fill="#efefef" font-weight="470">Accumulate weighted values</text>
+<text x="40" y="606" font-size="13.5" fill="#efefef" font-weight="470">Rescale and add weighted values</text>
 <circle cx="25" cy="629" r="3.6" fill="#99ceff"/>
-<text x="40" y="634" font-size="13.5" fill="#efefef" font-weight="470">Write the output</text>
+<text x="40" y="634" font-size="13.5" fill="#efefef" font-weight="470">Normalize and write the output</text>
 <text x="20" y="659" font-size="12.8" fill="#babec5" font-weight="420">The full N × N score matrix never needs</text>
 <text x="20" y="676" font-size="12.8" fill="#babec5" font-weight="420">to be written to HBM.</text>
 </svg>

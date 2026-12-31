@@ -32,7 +32,7 @@ The embedding for `" world"` depends only on its token ID. By the end of the fir
 
 Before **self-attention**, **RMSNorm** rescales a copy of each row using its root mean square and learned scale factors, keeping branch inputs steady while leaving the stream unnormalized. Attention uses those normalized rows to mix information from the current and earlier positions, and the block adds the result back to the incoming row to form a first sum.
 
-A second RMSNorm rescales that first sum for the **SwiGLU feed-forward network (MLP)**, which transforms each row independently. Two learned matrices widen each row into `gate` and `up` vectors (`4,096` to `14,336` in Llama 3.1 8B; `4` to `6` in the toy). The **SiLU** function turns `gate` into continuous weights that scale `up` entry by entry (`⊙`), and `W_down` projects back to add onto the first sum.
+A second RMSNorm rescales that first sum for the **SwiGLU feed-forward network (MLP)**, which transforms each row independently. Two learned matrices widen each row into `gate` and `up` vectors (`4,096` to `14,336` in Llama 3.1 8B; `4` to `6` in the toy). The network applies **SiLU** to each entry of `gate`, then multiplies the result by the matching entry of `up` (`SiLU(gate) ⊙ up`). The `W_down` matrix projects this product back to the original width, and the block adds it to the first sum.
 
 ![Figure 3A. Two residual additions preserve the input shape. Attention mixes positions, then the gated MLP transforms each row independently.](fig-3a.svg)
 
@@ -176,7 +176,9 @@ Read down the highlighted `3 " world"` column to see why Decode 2 diverges. Both
 
 In our `"Hello world"` example, prefill processed all three prompt tokens together while each decode pass ran a single `"!"` through the same weights. The KV cache avoids recomputing the prompt, yet every block still needs its weights, and fetching them from main memory can take longer than the arithmetic.
 
-On an NVIDIA H100 SXM, high-bandwidth memory (**HBM**, or VRAM) holds `80 GB` at up to `3.35 TB/s` peak bandwidth, shared **L2 cache** holds `50 MB`, and each of `132` **streaming multiprocessors (SMs)** pairs **Tensor Cores** with `256 KB` of L1/shared SRAM (up to `228 KB` shared) and a separate `256 KB` register file. Because Llama 3.1 8B's `14.96 GiB` (`~16 GB`) of BF16 weights dwarf on-chip memory, kernels stream small rectangles called **tiles** through L2 into the SMs. For an `N`-token prompt, **FlashAttention** computes score tiles in SRAM, updates softmax weights and a running weighted sum of values on chip, and writes final outputs without storing the full `N × N` score matrix in HBM.
+On an NVIDIA H100 SXM, high-bandwidth memory (**HBM**, or VRAM) holds `80 GB` at up to `3.35 TB/s` peak bandwidth, shared **L2 cache** holds `50 MB`, and each of `132` **streaming multiprocessors (SMs)** pairs **Tensor Cores** with `256 KB` of L1/shared SRAM (up to `228 KB` shared) and a separate `256 KB` register file. Because Llama 3.1 8B's `14.96 GiB` (`~16 GB`) of BF16 weights dwarf on-chip memory, kernels stream small rectangles called **tiles** through L2 into the SMs. The Tensor Cores can read tiles directly from shared memory and keep partial sums in registers.
+
+**FlashAttention** processes one tile of attention scores at a time. For each query, it tracks the highest score seen so far, a sum of exponentials, and a weighted sum of values. To keep the exponentials small, it subtracts the running maximum from each score before exponentiating. If a new tile raises the maximum, the kernel rescales both sums before adding the new contributions. After the last tile, it divides the weighted sum by the sum of exponentials. For an `N`-token prompt, this avoids writing either the full `N × N` score matrix or the probability matrix to HBM.
 
 ![Figure 7A. Weights, cached keys and values, and temporary activations reside in 80 GB of HBM. Tiles pass through 50 MB of shared L2 cache to 132 streaming multiprocessors. FlashAttention keeps intermediate scores on chip.](fig-7a.svg)
 
@@ -204,7 +206,7 @@ One block's `4096 × 4096` BF16 query matrix (`W_Q`, `32 MiB`) fits in L2 cache 
 
 </details>
 
-In Figure 7B, both passes use the same `32 MiB` matrix, yet dropping from 1,000 rows to one cuts arithmetic a thousandfold (`33.6B` to `33.6M` FLOPs). Prefill reuses weight tiles on chip across 1,000 rows, so computation often dominates and drives **TTFT**. In single-sequence decode, each pass still needs nearly all of the model's `16 GB` of weights plus the growing KV cache, so HBM bandwidth often sets **ITL** (`ms/token`). Batching (`[B, 4096]`) shares weight reads across `B` users to lift aggregate throughput, but each user adds separate KV cache reads, so individual ITL does not necessarily drop.
+In Figure 7B, both passes use the same `32 MiB` matrix, yet dropping from 1,000 rows to one cuts arithmetic a thousandfold (`33.6B` to `33.6M` FLOPs). Prefill reuses weight tiles on chip across 1,000 rows, so computation often dominates and drives **TTFT**. In single-sequence decode, each pass still needs nearly all of the model's `16 GB` of weights plus the growing KV cache, so HBM bandwidth often sets **ITL** (`ms/token`). Batching (`[B, 4096]`) lets `B` requests share weight reads. The GPU can produce more tokens per second overall, but each request adds computation and its own KV cache reads. As the batch grows, the wait between tokens for one user can stay flat or increase.
 
 ## Prerequisites, symbols, and definitions
 
@@ -259,7 +261,7 @@ Embedding and embedding table
 : An embedding is the numeric vector representing one token; the embedding table is the frozen lookup table holding one row per vocabulary entry. ([Embeddings](#prefill-begins-text-tokens-and-embeddings))
 
 FlashAttention
-: Attention kernel that tiles score, softmax, and value updates inside on-chip SRAM so prefill avoids storing an `N × N` score matrix in HBM. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+: An attention kernel that processes scores in tiles. It keeps running sums for each query so it can discard each tile after use. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
 FLOPs
 : Floating-point operations; a count of arithmetic work (`33.6B` for a 1,000-token `W_Q` prefill projection vs. `33.6M` for 1 decode token). ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
@@ -319,7 +321,7 @@ SRAM and register file
 : Small, fast on-chip memory inside each SM (on H100 SXM: `256 KB` of L1/shared SRAM with up to `228 KB` shared, plus a separate `256 KB` register file) holding active tiles during computation. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
 SwiGLU MLP and SiLU
-: Feed-forward network refining each token row independently: two projections widen each row into `gate` and `up`, the smooth `SiLU` curve scales `gate`, both multiply entry-by-entry (`⊙`), and `W_down` projects back. ([Transformer block](#inside-one-transformer-block))
+: SwiGLU transforms each token row independently. It computes `SiLU(gate) ⊙ up` and projects the product back to the original width with `W_down`. For each input `z`, SiLU returns `z × sigmoid(z)`. ([Transformer block](#inside-one-transformer-block))
 
 Temperature (`T`)
 : Divisor applied to logits before output softmax ($e^{z/T}$); lower `T` concentrates probability on top scores, higher `T` spreads it more evenly. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
