@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 700" width="332" height="700" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="isom-title isom-desc">
+<title id="isom-title">Figure 7A. Where numbers travel on an NVIDIA H100 SXM</title><desc id="isom-desc">Weights, cached keys and values, and temporary activations reside in 80 GB of HBM. Tiles pass through 50 MB of shared L2 cache to 132 streaming multiprocessors. FlashAttention keeps intermediate scores on chip.</desc>
+<rect x="0" y="0" width="332" height="700" rx="10" fill="#191b1e"/>
+<text x="21" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 7A</text>
+<text x="311" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">NVIDIA H100 SXM</text>
+<text x="20" y="61" font-size="22" fill="#efefef" font-weight="610" letter-spacing="-0.55">Where numbers travel</text>
+<g transform="translate(60 140) scale(0.65)">
+<path d="M-56 19v5l56 24v-5Z" stroke="#497090" stroke-width="1" fill="#243c54"/>
+<path d="M56 19v5l-56 24v-5Z" stroke="#497090" stroke-width="1" fill="#102336"/>
+<path d="M0 -5L56 19 0 43 -56 19Z" stroke="#497090" stroke-width="1.25" fill="#192432"/>
+<path d="M-56 6v5l56 24v-5Z" stroke="#5f86a7" stroke-width="1" fill="#243c54"/>
+<path d="M56 6v5l-56 24v-5Z" stroke="#5f86a7" stroke-width="1" fill="#102336"/>
+<path d="M0 -18L56 6 0 30 -56 6Z" stroke="#5f86a7" stroke-width="1.25" fill="#162638"/>
+<path d="M-56 -7v5l56 24v-5Z" stroke="#7aadd7" stroke-width="1" fill="#243c54"/>
+<path d="M56 -7v5l-56 24v-5Z" stroke="#7aadd7" stroke-width="1" fill="#102336"/>
+<path d="M0 -31L56 -7 0 17 -56 -7Z" stroke="#7aadd7" stroke-width="1.25" fill="#172c40"/>
+<path d="M-56 -20v5l56 24v-5Z" stroke="#a8d9ff" stroke-width="1" fill="#243c54"/>
+<path d="M56 -20v5l-56 24v-5Z" stroke="#a8d9ff" stroke-width="1" fill="#102336"/>
+<path d="M0 -44L56 -20 0 4 -56 -20Z" stroke="#a8d9ff" stroke-width="1.25" fill="#203853"/>
+<path d="M-42 -26l56 24 M-42 -14l56 -24" stroke="#6996bc" stroke-width="0.8" fill="none"/>
+<path d="M-28 -32l56 24 M-28 -8l56 -24" stroke="#6996bc" stroke-width="0.8" fill="none"/>
+<path d="M-14 -38l56 24 M-14 -2l56 -24" stroke="#6996bc" stroke-width="0.8" fill="none"/>
+<path d="M14 -26l14 6 -14 6 -14 -6Z" stroke="#99ceff" stroke-width="0.85" fill="#99ceff"/>
+</g>
+<g transform="translate(60 179) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H57M52 -4l5 4 -5 4M5 -4L0 0 5 4" stroke="#6f9abc" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="113" y="105" font-size="16" fill="#efefef" font-weight="620">HBM / VRAM</text>
+<text x="113" y="126" font-size="12" fill="#99ceff" font-weight="520" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">80 GB  ·  3.35 TB/s</text>
+<text x="113" y="150" font-size="12.9" fill="#babec5" font-weight="420">Holds 14.96 GiB of weights,</text>
+<text x="113" y="167" font-size="12.9" fill="#babec5" font-weight="420">the growing KV cache and</text>
+<text x="113" y="184" font-size="12.9" fill="#babec5" font-weight="420">temporary activations.</text>
+<g transform="translate(60 277) scale(0.65)">
+<path d="M-58 9v8l58 26v-8Z" stroke="#749cc0" stroke-width="1" fill="#243c54"/>
+<path d="M58 9v8l-58 26v-8Z" stroke="#749cc0" stroke-width="1" fill="#102336"/>
+<path d="M0 -17L58 9 0 35 -58 9Z" stroke="#749cc0" stroke-width="1.25" fill="#172b3d"/>
+<path d="M0 -18.3l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M-14 -12.05l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M-28 -5.8l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M-42 0.4500000000000002l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M14 -12.05l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M0 -5.8l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M-14 0.4500000000000002l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#99ceff" stroke-width="0.85" fill="#87c4ff"/>
+<path d="M-28 6.7l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#99ceff" stroke-width="0.85" fill="#87c4ff"/>
+<path d="M28 -5.8l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M14 0.4500000000000002l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M0 6.7l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#99ceff" stroke-width="0.85" fill="#87c4ff"/>
+<path d="M-14 12.95l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#99ceff" stroke-width="0.85" fill="#87c4ff"/>
+<path d="M42 0.4500000000000002l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M28 6.7l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M14 12.95l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M0 19.2l12.4 5.55 -12.4 5.55 -12.4 -5.55Z" stroke="#739dbf" stroke-width="0.85" fill="#254563"/>
+<path d="M-8 32.4v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M-16 28.8v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M-24 25.2v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M-32 21.6v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M-40 18.0v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M-48 14.399999999999999v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M8 32.4v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M16 28.8v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M24 25.2v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M32 21.6v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M40 18.0v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+<path d="M48 14.399999999999999v3" stroke="#759dbe" stroke-width="1.5" fill="none"/>
+</g>
+<g transform="translate(60 316) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H57M52 -4l5 4 -5 4M5 -4L0 0 5 4" stroke="#6f9abc" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="113" y="242" font-size="16" fill="#efefef" font-weight="620">L2 cache</text>
+<text x="113" y="263" font-size="12" fill="#99ceff" font-weight="520" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">50 MB  ·  shared</text>
+<text x="113" y="287" font-size="12.9" fill="#babec5" font-weight="420">All 132 SMs share this cache.</text>
+<text x="113" y="304" font-size="12.9" fill="#babec5" font-weight="420">They read tiles of weights</text>
+<text x="113" y="321" font-size="12.9" fill="#babec5" font-weight="420">and data through it.</text>
+<g transform="translate(60 414) scale(0.65)">
+<path d="M-16 -20l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-16 32l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M16 -20l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M16 32l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-22 -17l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-22 29l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M22 -17l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M22 29l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-28 -14l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-28 26l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M28 -14l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M28 26l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-34 -11l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-34 23l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M34 -11l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M34 23l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-40 -8l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-40 20l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M40 -8l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M40 20l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-46 -5l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-46 17l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M46 -5l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M46 17l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-52 -2l-10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-52 14l-10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M52 -2l10 -5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M52 14l10 5" stroke="#779fbe" stroke-width="2.5" fill="none"/>
+<path d="M-58 2v7l58 29v-7Z" stroke="#98c8ed" stroke-width="1" fill="#243c54"/>
+<path d="M58 2v7l-58 29v-7Z" stroke="#98c8ed" stroke-width="1" fill="#102336"/>
+<path d="M0 -27L58 2 0 31 -58 2Z" stroke="#98c8ed" stroke-width="1.25" fill="#1b3147"/>
+<path d="M-39 -7v7l39 19.5v-7Z" stroke="#b7deff" stroke-width="1" fill="#243c54"/>
+<path d="M39 -7v7l-39 19.5v-7Z" stroke="#b7deff" stroke-width="1" fill="#102336"/>
+<path d="M0 -26.5L39 -7 0 12.5 -39 -7Z" stroke="#b7deff" stroke-width="1.25" fill="#254c71"/>
+<path d="M0.0 -23.2l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#99ceff"/>
+<path d="M-11.5 -17.45l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#4876a1"/>
+<path d="M-23.0 -11.7l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#99ceff"/>
+<path d="M11.5 -17.45l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#4876a1"/>
+<path d="M0.0 -11.7l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#99ceff"/>
+<path d="M-11.5 -5.95l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#4876a1"/>
+<path d="M23.0 -11.7l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#99ceff"/>
+<path d="M11.5 -5.95l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#4876a1"/>
+<path d="M0.0 -0.20000000000000018l9.5 4.7 -9.5 4.7 -9.5 -4.7Z" stroke="#a1cfff" stroke-width="0.85" fill="#99ceff"/>
+</g>
+<text x="113" y="379" font-size="16" fill="#efefef" font-weight="620">Inside one SM</text>
+<text x="113" y="400" font-size="12" fill="#99ceff" font-weight="520" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">256 KB L1 / shared SRAM</text>
+<text x="113" y="424" font-size="12.9" fill="#babec5" font-weight="420">Up to 228 KB can be shared.</text>
+<text x="113" y="441" font-size="12.9" fill="#babec5" font-weight="420">A separate 256 KB register</text>
+<text x="113" y="458" font-size="12.9" fill="#babec5" font-weight="420">file feeds the Tensor Cores.</text>
+<path d="M20 478H312" stroke="#373b41" stroke-width="1" fill="none"/>
+<text x="20" y="510" font-size="15" fill="#99ceff" font-weight="600">FlashAttention</text>
+<text x="139" y="510" font-size="14" fill="#babec5" font-weight="430">in on-chip SRAM</text>
+<path d="M25 548v26" stroke="#4e6c85" stroke-width="1.5" fill="none"/>
+<circle cx="25" cy="545" r="3.6" fill="#99ceff"/>
+<text x="40" y="550" font-size="13.5" fill="#efefef" font-weight="470">Score a tile</text>
+<path d="M25 576v26" stroke="#4e6c85" stroke-width="1.5" fill="none"/>
+<circle cx="25" cy="573" r="3.6" fill="#99ceff"/>
+<text x="40" y="578" font-size="13.5" fill="#efefef" font-weight="470">Update softmax weights</text>
+<path d="M25 604v26" stroke="#4e6c85" stroke-width="1.5" fill="none"/>
+<circle cx="25" cy="601" r="3.6" fill="#99ceff"/>
+<text x="40" y="606" font-size="13.5" fill="#efefef" font-weight="470">Accumulate weighted values</text>
+<circle cx="25" cy="629" r="3.6" fill="#99ceff"/>
+<text x="40" y="634" font-size="13.5" fill="#efefef" font-weight="470">Write the output</text>
+<text x="20" y="659" font-size="12.8" fill="#babec5" font-weight="420">The full N × N score matrix never needs</text>
+<text x="20" y="676" font-size="12.8" fill="#babec5" font-weight="420">to be written to HBM.</text>
+</svg>

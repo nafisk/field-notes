@@ -19,7 +19,7 @@ mermaid.initialize({
 function findDiagrams(html) {
   window.guide = new DOMParser().parseFromString(html, 'text/html')
   window.blocks = [...guide.querySelectorAll(
-    'article img[src$=".mmd"], article img[src$=".mermaid"], article img[src$=".excalidraw"], ' +
+    'article img[src$=".svg"], article img[src$=".mmd"], article img[src$=".mermaid"], article img[src$=".excalidraw"], ' +
     'article pre > code.language-mermaid, article pre > code.language-excalidraw'
   )]
   return blocks.map(node => {
@@ -52,36 +52,93 @@ async function exportDrawing(scene) {
   return svg.outerHTML
 }
 
-function insertFigure({ index, svg, url, sketch }) {
-  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
-  const root = doc.documentElement
-  const box = root.viewBox?.baseVal
-  if (root.localName !== 'svg' || !(box?.width > 0 && box.height > 0)) throw Error('Invalid SVG dimensions')
+function typeset() {
+  function formula(tex, displayMode) {
+    const container = guide.createElement('template')
+    container.innerHTML = katex.renderToString(tex, {
+      output: 'mathml', displayMode, trust: false, throwOnError: true, maxSize: 20,
+    })
+    return container.content.firstElementChild
+  }
+  for (const code of guide.querySelectorAll('article pre > code.language-math')) {
+    code.parentElement.replaceWith(formula(code.textContent.trim(), true))
+  }
+  const walker = guide.createTreeWalker(guide.querySelector('article'), NodeFilter.SHOW_TEXT)
+  const nodes = []
+  while (walker.nextNode()) {
+    const node = walker.currentNode
+    if (node.data.includes('$') && !node.parentElement.closest('code, pre, math, script, style')) nodes.push(node)
+  }
+  for (const node of nodes) {
+    // For expressions with Markdown punctuation or line breaks, use a math fence.
+    const pattern = /\$\$([^$]+)\$\$|\$(?![\s$])([^$\n]*?[^\s$])\$(?!\d)/g
+    const parts = []
+    let start = 0
+    for (const match of node.data.matchAll(pattern)) {
+      parts.push(node.data.slice(start, match.index), formula(match[1] ?? match[2], !!match[1]))
+      start = match.index + match[0].length
+    }
+    if (parts.length) node.replaceWith(...parts, node.data.slice(start))
+  }
+}
+
+function insertFigure({ index, desktop, mobile, sketch }) {
+  function parse({ svg }) {
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement
+    const box = root.viewBox?.baseVal
+    if (root.localName !== 'svg' || !(box?.width > 0 && box.height > 0)) throw Error('Invalid SVG dimensions')
+    return { root, box }
+  }
+  const { root, box } = parse(desktop)
   const node = blocks[index]
   const img = guide.createElement('img')
   img.alt = node.alt || root.querySelector('title')?.textContent ||
     (sketch ? 'Excalidraw diagram' : root.getAttribute('aria-roledescription') || 'Mermaid diagram')
-  img.src = url
+  img.src = desktop.url
   img.width = Math.ceil(box.width)
   img.height = Math.ceil(box.height)
   img.loading = 'lazy'
   img.decoding = 'async'
+  let visual = img
+  if (mobile) {
+    const source = guide.createElement('source')
+    const { box } = parse(mobile)
+    source.media = '(max-width: 599px)'
+    source.srcset = mobile.url
+    source.width = Math.ceil(box.width)
+    source.height = Math.ceil(box.height)
+    visual = guide.createElement('picture')
+    visual.append(source, img)
+  }
   const parent = node.parentElement
   if (parent.tagName === 'PRE' || (parent.tagName === 'P' && parent.childNodes.length === 1)) {
     const figure = guide.createElement('figure')
-    figure.append(img)
-    if (node.alt) {
+    figure.append(visual)
+    if (node.alt && !node.getAttribute('src').endsWith('.svg')) {
       const caption = guide.createElement('figcaption')
       caption.textContent = node.alt
       figure.append(caption)
     }
     parent.replaceWith(figure)
   } else {
-    node.replaceWith(img)
+    node.replaceWith(visual)
   }
 }
 
 export async function render(html, source, assets) {
+  async function read(name) {
+    if (!/^[\w-]+\.(mmd|mermaid|excalidraw|svg)$/.test(name)) throw Error('Use a local diagram filename: ' + name)
+    const path = join(source, name)
+    if (!(await lstat(path)).isFile()) throw Error('Expected a regular file: ' + name)
+    return readFile(path, 'utf8')
+  }
+  async function save(svg) {
+    const hash = createHash('sha256').update(svg).digest('hex').slice(0, 12)
+    const name = 'diagram.' + hash + '.svg'
+    await writeFile(join(assets, name), svg)
+    return { svg, url: '/nGuides/assets/' + name }
+  }
+
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
   try {
     const page = await browser.newPage({ serviceWorkers: 'block' })
@@ -93,24 +150,27 @@ export async function render(html, source, assets) {
       return route.fulfill({ path, headers: { 'Access-Control-Allow-Origin': '*' } })
     })
     const diagrams = await page.evaluate(findDiagrams, html)
-    if (!diagrams.length) return html
+    if (html.includes('$') || html.includes('language-math')) {
+      await page.addScriptTag({ path: fileURLToPath(new URL('./node_modules/katex/dist/katex.min.js', import.meta.url)) })
+      await page.evaluate(typeset)
+    }
     if (diagrams.some(d => d.sketch)) await loadExcalidraw(page)
     for (const [index, diagram] of diagrams.entries()) {
       const { src, sketch } = diagram
-      let text = diagram.text
-      if (src) {
-        if (!/^[\w-]+\.(mmd|mermaid|excalidraw)$/.test(src)) throw Error('Use a local diagram filename: ' + src)
-        const path = join(source, src)
-        if (!(await lstat(path)).isFile()) throw Error('Expected a regular file: ' + src)
-        text = await readFile(path, 'utf8')
-      }
+      const text = src ? await read(src) : diagram.text
       try {
-        const svg = sketch ? await page.evaluate(exportDrawing, JSON.parse(text))
-          : (await mermaid.render('diagram', text)).svg
-        const hash = createHash('sha256').update(svg).digest('hex').slice(0, 12)
-        const name = 'diagram.' + hash + '.svg'
-        await page.evaluate(insertFigure, { index, svg, url: '/nGuides/assets/' + name, sketch })
-        await writeFile(join(assets, name), svg)
+        const native = src?.endsWith('.svg')
+        let svg = text
+        if (sketch) svg = await page.evaluate(exportDrawing, JSON.parse(text))
+        else if (!native) svg = (await mermaid.render('diagram', text)).svg
+        let mobile
+        if (native) {
+          const variant = await read(src.slice(0, -4) + '-mobile.svg').catch(error => {
+            if (error.code !== 'ENOENT') throw error
+          })
+          if (variant !== undefined) mobile = await save(variant)
+        }
+        await page.evaluate(insertFigure, { index, desktop: await save(svg), mobile, sketch })
       } catch (error) {
         throw Error('Cannot render ' + (src ?? 'code block ' + (index + 1)), { cause: error })
       }

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 508" width="332" height="508" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-6a-title fig-6a-desc">
+<title id="fig-6a-title">Figure 6A. Attention across passes</title><desc id="fig-6a-desc">The third slot stays cached while its attention weight changes from 66.5 to 39.9 to 59.3 percent. The model emits two exclamation marks and stops.</desc>
+<rect x="0" y="0" width="332" height="508" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 6A</text>
+<text x="312" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">BLOCK 1</text>
+<text x="20" y="60" font-size="19" fill="#efefef" font-weight="610" letter-spacing="-0.5">Attention across passes</text>
+<text x="20" y="89" font-size="14" fill="#babec5">Follow the “ world” column down.</text>
+<text x="47.5" y="128" font-size="13" fill="#efefef" font-weight="500" text-anchor="middle">1 He</text>
+<text x="106.5" y="128" font-size="13" fill="#efefef" font-weight="500" text-anchor="middle">2 llo</text>
+<text x="165.5" y="128" font-size="13" fill="#99ceff" font-weight="500" text-anchor="middle">3 world</text>
+<text x="224.5" y="128" font-size="13" fill="#efefef" font-weight="500" text-anchor="middle">4 !</text>
+<text x="283.5" y="128" font-size="13" fill="#efefef" font-weight="500" text-anchor="middle">5 !</text>
+<text x="20" y="158" font-size="14" fill="#efefef" font-weight="550">Prefill</text>
+<text x="312" y="158" font-size="13" fill="#99ceff" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">→  !   60.5%</text>
+<rect x="20" y="168" width="55" height="40" rx="4" fill="rgb(40,65,87)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="47.5" y="192.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">9.0%</text>
+<path d="M23 214h49" stroke="#99ceff" stroke-width="2" fill="none"/>
+<rect x="79" y="168" width="55" height="40" rx="4" fill="rgb(59,89,115)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="106.5" y="192.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">24.5%</text>
+<path d="M82 214h49" stroke="#99ceff" stroke-width="2" fill="none"/>
+<rect x="138" y="168" width="55" height="40" rx="4" fill="rgb(110,155,193)" stroke="#99ceff" stroke-width="1.5"/>
+<text x="165.5" y="192.0" font-size="11.5" fill="#191b1e" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">66.5%</text>
+<path d="M141 214h49" stroke="#99ceff" stroke-width="2" fill="none"/>
+<rect x="197" y="168" width="55" height="40" rx="4" fill="#191b1e" stroke="#373b41" stroke-width="1"/>
+<text x="224.5" y="192" font-size="12" fill="#969da6" font-weight="500" text-anchor="middle">open</text>
+<rect x="256" y="168" width="55" height="40" rx="4" fill="#191b1e" stroke="#373b41" stroke-width="1"/>
+<text x="283.5" y="192" font-size="12" fill="#969da6" font-weight="500" text-anchor="middle">open</text>
+<text x="20" y="251" font-size="14" fill="#efefef" font-weight="550">Decode 1</text>
+<text x="312" y="251" font-size="13" fill="#99ceff" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">→  !   38.6%</text>
+<rect x="20" y="261" width="55" height="40" rx="4" fill="rgb(36,59,80)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="47.5" y="285.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5.4%</text>
+<rect x="79" y="261" width="55" height="40" rx="4" fill="rgb(78,113,144)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="106.5" y="285.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">39.9%</text>
+<rect x="138" y="261" width="55" height="40" rx="4" fill="rgb(78,113,144)" stroke="#99ceff" stroke-width="1.5"/>
+<text x="165.5" y="285.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">39.9%</text>
+<rect x="197" y="261" width="55" height="40" rx="4" fill="rgb(47,74,97)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="224.5" y="285.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">14.7%</text>
+<path d="M200 307h49" stroke="#99ceff" stroke-width="2" fill="none"/>
+<rect x="256" y="261" width="55" height="40" rx="4" fill="#191b1e" stroke="#373b41" stroke-width="1"/>
+<text x="283.5" y="285" font-size="12" fill="#969da6" font-weight="500" text-anchor="middle">open</text>
+<text x="20" y="344" font-size="14" fill="#efefef" font-weight="550">Decode 2</text>
+<text x="312" y="344" font-size="13" fill="#99ceff" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">→ STOP 60.5%</text>
+<rect x="20" y="354" width="55" height="40" rx="4" fill="rgb(40,65,86)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="47.5" y="378.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.7%</text>
+<rect x="79" y="354" width="55" height="40" rx="4" fill="rgb(55,84,109)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="106.5" y="378.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">21.1%</text>
+<rect x="138" y="354" width="55" height="40" rx="4" fill="rgb(101,144,180)" stroke="#99ceff" stroke-width="1.5"/>
+<text x="165.5" y="378.0" font-size="11.5" fill="#191b1e" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">59.3%</text>
+<rect x="197" y="354" width="55" height="40" rx="4" fill="rgb(32,55,75)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="224.5" y="378.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2.8%</text>
+<rect x="256" y="354" width="55" height="40" rx="4" fill="rgb(39,64,85)" stroke="#679AC7" stroke-width="0.6"/>
+<text x="283.5" y="378.0" font-size="11.5" fill="#efefef" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">8.1%</text>
+<path d="M259 400h49" stroke="#99ceff" stroke-width="2" fill="none"/>
+<path d="M20 439h21" stroke="#99ceff" stroke-width="2" fill="none"/>
+<text x="53" y="443" font-size="13" fill="#efefef">New cache slots</text>
+<text x="20" y="469" font-size="13" fill="#babec5">Earlier keys and values stay in place.</text>
+</svg>

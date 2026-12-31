@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from hashlib import sha256
 from pathlib import Path
+from math import ceil
 from xml.etree import ElementTree
 from urllib.parse import urljoin, urlsplit
 import re
@@ -74,15 +75,25 @@ class Page(HTMLParser):
 home, guide = Page(""), Page("language-models/")
 # Only referenced, content-addressed SVG exports can enter the release.
 diagrams = [a for tag, a in guide.tags if tag == "img" and a["src"].startswith("/nGuides/assets/diagram.")]
-for image in diagrams:
-    path = image["src"].removeprefix("/nGuides/")
+mobile = [a for tag, a in guide.tags if tag == "source"]
+for image in diagrams + mobile:
+    if "srcset" in image:
+        assert image["media"] == "(max-width: 599px)"
+        url = image["srcset"]
+    else:
+        assert image["alt"].strip() and image["loading"] == "lazy" and image["decoding"] == "async"
+        url = image["src"]
+    assert url.startswith("/nGuides/assets/")
+    path = url.removeprefix("/nGuides/")
     assert re.fullmatch(r"assets/diagram\.[0-9a-f]{12}\.svg", path), path
     svg = (root / path).read_bytes()
     assert path == f"assets/diagram.{sha256(svg).hexdigest()[:12]}.svg"
-    assert image["alt"].strip() and image["loading"] == "lazy" and image["decoding"] == "async"
     assert int(image["width"]) > 0 and int(image["height"]) > 0
     assert not re.search(rb"@import|url\(\s*['\"]?(?:https?:|//)", svg, re.I), path
+    assert not re.search(rb"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet", svg, re.I), path
     tree = ElementTree.fromstring(svg)
+    width, height = map(float, tree.get("viewBox").split()[2:])
+    assert (ceil(width), ceil(height)) == (int(image["width"]), int(image["height"]))
     assert tree.tag == "{http://www.w3.org/2000/svg}svg"
     for node in tree.iter():
         tag = node.tag.split("}")[-1].lower()
@@ -102,11 +113,18 @@ sections = [a["id"] for t, a in guide.tags if t == "h2"]
 assert len(sections) == 8 and sections[-1] == "prerequisites-symbols-and-definitions"
 assert guide.text.count('href="#prerequisites-symbols-and-definitions"') == 3
 assert guide.text.count('</strong><br>') == 24
-assert len(diagrams) >= 2
+numbers = "1A 2A 3A 3B 4A 5A 5B 6A 7A 7B".split()
+assert [img["alt"].split(".")[0] for img in diagrams if img["alt"].startswith("Figure ")] == [
+    f"Figure {number}" for number in numbers]
+assert len(mobile) == guide.text.count("<picture>") == len(numbers)
+assert len(diagrams) == 12
 assert guide.text.count("<table>") == 6
-assert guide.text.count('class="language-text"') == 8
+assert 'class="language-text"' not in guide.text
+assert '<mfrac>' in guide.text and '<msqrt>' in guide.text and 'language-math' not in guide.text
+assert guide.text.count('display="block"') >= 2
+assert 'katex' not in home.text
 assert guide.sections == [f"#{heading}" for heading in sections] * 2
 assert '<a href="#top">' in guide.text
-assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "pre", "code"))
+assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "math", "code"))
 assert "KV cache" in guide.text and "How an LLM Generates a Reply" in home.text
 print(f"Verified two pages, eight sections, {len(diagrams)} rendered diagrams, and all local assets.")

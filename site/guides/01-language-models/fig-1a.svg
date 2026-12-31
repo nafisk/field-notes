@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 393" width="680" height="393" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-1a-title fig-1a-desc">
+<title id="fig-1a-title">Figure 1A. One request, three passes</title><desc id="fig-1a-desc">The CPU sends three token IDs. Prefill predicts !, the next pass predicts another ! and the last pass selects STOP. All passes use the same weights.</desc>
+<rect x="0" y="0" width="680" height="393" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 1A</text>
+<text x="660" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">TOY MODEL</text>
+<text x="20" y="60" font-size="22" fill="#efefef" font-weight="610" letter-spacing="-0.5">One request, three passes</text>
+<text x="20" y="88" font-size="14" fill="#babec5">“Hello world”   →   IDs  0, 1, 2</text>
+<text x="660" y="88" font-size="12" fill="#99ceff" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">CPU → GPU</text>
+<g transform="translate(116 174) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#99ceff" stroke-width="1.25" fill="#20374d"/>
+<path d="M0 -9l22 9 -22 9 -22 -9Z" stroke="#99ceff" stroke-width="0.85" fill="#679AC7"/>
+</g>
+<g transform="translate(116 162) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#99ceff" stroke-width="1.25" fill="#20374d"/>
+<path d="M0 -9l22 9 -22 9 -22 -9Z" stroke="#99ceff" stroke-width="0.85" fill="#679AC7"/>
+</g>
+<g transform="translate(116 150) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#99ceff" stroke-width="1.25" fill="#20374d"/>
+<path d="M0 -9l22 9 -22 9 -22 -9Z" stroke="#99ceff" stroke-width="0.85" fill="#679AC7"/>
+</g>
+<g transform="translate(177 161) scale(1)">
+<path d="M0 0H102M97 -4l5 4 -5 4" stroke="#679AC7" stroke-width="1.45" fill="none"/>
+</g>
+<text x="116" y="226" font-size="17" fill="#efefef" font-weight="600" text-anchor="middle">Prefill</text>
+<text x="116" y="248" font-size="13.5" fill="#babec5" text-anchor="middle">Read all 3 prompt tokens</text>
+<text x="116" y="269" font-size="13.5" fill="#babec5" text-anchor="middle">Save 3 KV slots</text>
+<text x="116" y="293" font-size="14" fill="#99ceff" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Predict !</text>
+<g transform="translate(340 174) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#475467" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#475467" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#475467" stroke-width="1.25" fill="#191b1e"/>
+</g>
+<g transform="translate(340 162) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#475467" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#475467" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#475467" stroke-width="1.25" fill="#191b1e"/>
+</g>
+<g transform="translate(340 150) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#99ceff" stroke-width="1.25" fill="#20374d"/>
+<path d="M0 -9l22 9 -22 9 -22 -9Z" stroke="#99ceff" stroke-width="0.85" fill="#679AC7"/>
+</g>
+<g transform="translate(401 161) scale(1)">
+<path d="M0 0H102M97 -4l5 4 -5 4" stroke="#679AC7" stroke-width="1.45" fill="none"/>
+</g>
+<text x="340" y="226" font-size="17" fill="#efefef" font-weight="600" text-anchor="middle">Decode 1</text>
+<text x="340" y="248" font-size="13.5" fill="#babec5" text-anchor="middle">Read the first !</text>
+<text x="340" y="269" font-size="13.5" fill="#babec5" text-anchor="middle">Reuse 3 slots, add 1</text>
+<text x="340" y="293" font-size="14" fill="#99ceff" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Predict !</text>
+<g transform="translate(564 174) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#475467" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#475467" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#475467" stroke-width="1.25" fill="#191b1e"/>
+</g>
+<g transform="translate(564 162) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#475467" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#475467" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#475467" stroke-width="1.25" fill="#191b1e"/>
+</g>
+<g transform="translate(564 150) scale(0.83)">
+<path d="M-50 0v4l50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#243c54"/>
+<path d="M50 0v4l-50 20v-4Z" stroke="#99ceff" stroke-width="1" fill="#102336"/>
+<path d="M0 -20L50 0 0 20 -50 0Z" stroke="#99ceff" stroke-width="1.25" fill="#20374d"/>
+<path d="M0 -9l22 9 -22 9 -22 -9Z" stroke="#99ceff" stroke-width="0.85" fill="#679AC7"/>
+</g>
+<text x="564" y="226" font-size="17" fill="#efefef" font-weight="600" text-anchor="middle">Decode 2</text>
+<text x="564" y="248" font-size="13.5" fill="#babec5" text-anchor="middle">Read the second !</text>
+<text x="564" y="269" font-size="13.5" fill="#babec5" text-anchor="middle">Reuse 4 slots, add 1</text>
+<text x="564" y="293" font-size="14" fill="#99ceff" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Select STOP</text>
+<path d="M20 320H660" stroke="#373b41" stroke-width="1" fill="none"/>
+<text x="20" y="348" font-size="15" fill="#efefef" font-weight="600">Visible reply   “!!”</text>
+<text x="20" y="372" font-size="13.4" fill="#babec5">The same weights serve all three passes.</text>
+<text x="660" y="348" font-size="12" fill="#99ceff" font-weight="500" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TTFT to first !   ·   ITL between tokens</text>
+</svg>

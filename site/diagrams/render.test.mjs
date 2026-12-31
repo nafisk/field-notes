@@ -35,3 +35,32 @@ test('malformed drawings fail the build', async () => {
   const html = '<article><pre><code class="language-excalidraw">{}</code></pre></article>'
   await assert.rejects(render(html, '.', '.'), /Cannot render code block/)
 })
+
+test('emit native math and preserve currency and literal examples', async () => {
+  const html = String.raw`<article><p>Pay $5 or $10 for $x^2$ and $\sqrt{d}$.</p>
+    <p>$$a &lt; b$$</p><pre><code class="language-math">\frac{1}{2}</code></pre>
+    <p><code>$x$</code></p><pre><code>$$y$$</code></pre></article>`
+  const result = await render(html, '.', '.')
+  assert.equal(result.match(/<math /g).length, 4)
+  assert.equal(result.match(/display="block"/g).length, 2)
+  assert.match(result, /Pay \$5 or \$10 for /)
+  assert.match(result, /<msqrt>/)
+  assert.match(result, /<mfrac>/)
+  assert.ok(result.includes('<code>$x$</code>') && result.includes('<code>$$y$$</code>'))
+  assert.doesNotMatch(result, /<script|language-math/)
+  await assert.rejects(render('<article><p>$\\badCommand$</p></article>', '.', '.'), /Undefined control sequence/)
+})
+
+test('choose a local mobile SVG only when supplied and reserve both aspect ratios', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'nguides-svg-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  for (const name of ['one', 'one-mobile', 'two']) {
+    const dims = name === 'one-mobile' ? '320 450' : '680 240'
+    await writeFile(join(dir, name + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dims}"/>`)
+  }
+  const html = '<article><p><img src="one.svg" alt="A"></p><p><img src="two.svg" alt="B"></p></article>'
+  const result = await render(html, dir, dir)
+  assert.equal(result.match(/<picture>/g).length, 1)
+  assert.match(result, /<source media="\(max-width: 599px\)" srcset="\/nGuides\/assets\/diagram\.[a-f0-9]{12}\.svg" width="320" height="450">/)
+  assert.match(result, /<figure><img alt="B" [^>]*width="680" height="240"/)
+})

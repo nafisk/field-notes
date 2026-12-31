@@ -41,9 +41,21 @@ The chosen token becomes part of the **input**.
 
 Use `<u>underlined text</u>` for emphasis beyond the usual Markdown syntax. Inline `<sub>`, `<sup>`, `<kbd>`, and `<mark>` also work. Use these tags without attributes. Other raw HTML stays escaped. Wrap literal examples in backticks or a code fence.
 
+## Equations
+
+Write inline LaTeX math as `$\sqrt{d}$`. Use `$$x^2 + y^2 = z^2$$` for a short display equation. Put multiline formulas and expressions containing Markdown punctuation in a math fence so Blood preserves their source.
+
+```math
+p_i = \frac{e^{z_i/T}}{\sum_j e^{z_j/T}}
+```
+
+The build runs the pinned KaTeX renderer on the article and ships native MathML with a TeX annotation. The browser uses its own math fonts. Only KaTeX math syntax is supported. Invalid commands fail the build. Inline code and ordinary code fences stay literal.
+
 ## Diagrams
 
-Save editable files next to the guide. Use a simple filename with letters, numbers, underscores, or hyphens and an extension of `.mmd`, `.mermaid`, or `.excalidraw`. Put the image on its own line. Its description becomes both alt text and the visible caption.
+Save editable files next to the guide. Use a simple filename with letters, numbers, underscores, or hyphens and an extension of `.mmd`, `.mermaid`, `.excalidraw`, or `.svg`. Put the image on its own line. Its description supplies alt text. Mermaid and Excalidraw also use it for a visible caption.
+
+For a standalone SVG, give it a positive viewBox and include descriptive alt text in Markdown. For example, `![Three passes produce two tokens.](fig-1a.svg)` automatically uses `fig-1a-mobile.svg` below 600 CSS pixels if that file exists. Keep both SVGs self-contained and free of scripts. Write any visible caption in the following paragraph.
 
 ```markdown
 ![Each token ID selects one row of the embedding table.](tokens.mmd)

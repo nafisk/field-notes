@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-5a-title fig-5a-desc">
+<title id="fig-5a-title">Figure 5A. What the cache keeps</title><desc id="fig-5a-desc">Each block stores its own rotated keys and values. At position three the same token has different cached vectors in the two blocks.</desc>
+<rect x="0" y="0" width="680" height="360" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 5A</text>
+<text x="660" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">AFTER PREFILL</text>
+<text x="20" y="60" font-size="22" fill="#efefef" font-weight="610" letter-spacing="-0.5">What the cache keeps</text>
+<text x="20" y="90" font-size="14" fill="#babec5">Discard Q after scoring. Keep K and V.</text>
+<text x="20" y="134" font-size="16" fill="#efefef" font-weight="600">Block 1</text>
+<rect x="20" y="162" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="20" y="158" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="20" y="154" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<text x="64" y="177" font-size="14" fill="#efefef" font-weight="500" text-anchor="middle">1   He</text>
+<rect x="119" y="162" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="119" y="158" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="119" y="154" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<text x="163" y="177" font-size="14" fill="#efefef" font-weight="500" text-anchor="middle">2   llo</text>
+<rect x="218" y="162" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<rect x="218" y="158" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<rect x="218" y="154" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<text x="262" y="177" font-size="14" fill="#99ceff" font-weight="500" text-anchor="middle">3   world</text>
+<path d="M262 198v16H29v10" stroke="#679AC7" stroke-width="1.2" fill="none"/>
+<text x="20" y="246" font-size="12.8" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">K  [2, 1, 0, 0]</text>
+<text x="20" y="272" font-size="12.8" fill="#efefef" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">V  [0, 0, 3, 0]</text>
+<text x="353" y="134" font-size="16" fill="#efefef" font-weight="600">Block 2</text>
+<rect x="353" y="162" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="353" y="158" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="353" y="154" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<text x="397" y="177" font-size="14" fill="#efefef" font-weight="500" text-anchor="middle">1   He</text>
+<rect x="452" y="162" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="452" y="158" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<rect x="452" y="154" width="88" height="36" rx="5" fill="#1a2936" stroke="#47627c" stroke-width="1"/>
+<text x="496" y="177" font-size="14" fill="#efefef" font-weight="500" text-anchor="middle">2   llo</text>
+<rect x="551" y="162" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<rect x="551" y="158" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<rect x="551" y="154" width="88" height="36" rx="5" fill="#20374d" stroke="#99ceff" stroke-width="1"/>
+<text x="595" y="177" font-size="14" fill="#99ceff" font-weight="500" text-anchor="middle">3   world</text>
+<path d="M595 198v16H362v10" stroke="#679AC7" stroke-width="1.2" fill="none"/>
+<text x="353" y="246" font-size="12.8" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">K  [0.580, 0.240, 0.030, 0.676]</text>
+<text x="353" y="272" font-size="12.8" fill="#efefef" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">V  [−1.132, 1.722, 0.826, 0.991]</text>
+<text x="20" y="329" font-size="13.3" fill="#babec5">3 slots per block   ·   1 per prompt token</text>
+</svg>

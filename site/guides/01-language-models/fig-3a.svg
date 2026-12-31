@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 437" width="680" height="437" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-3a-title fig-3a-desc">
+<title id="fig-3a-title">Figure 3A. Two updates per block</title><desc id="fig-3a-desc">Two residual additions preserve the input shape. Attention mixes positions, then the gated MLP transforms each row independently.</desc>
+<rect x="0" y="0" width="680" height="437" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 3A</text>
+<text x="660" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">PREFILL</text>
+<text x="20" y="60" font-size="22" fill="#efefef" font-weight="610" letter-spacing="-0.5">Two updates per block</text>
+<path d="M68 99H95v110H82m5 -4l-5 4 5 4" stroke="#679AC7" stroke-width="1.6" fill="none"/>
+<path d="M68 84V197" stroke="#99ceff" stroke-width="1.7" fill="none"/>
+<circle cx="68" cy="99" r="3.5" fill="#99ceff"/>
+<circle cx="68" cy="209" r="11" fill="#20374d"/>
+<circle cx="68" cy="209" r="11" stroke="#99ceff" fill="none"/>
+<text x="68" y="214" font-size="18" fill="#99ceff" font-weight="500" text-anchor="middle">+</text>
+<g transform="translate(68 221) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H20M15 -4l5 4 -5 4" stroke="#99ceff" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="112" y="109" font-size="16" fill="#efefef" font-weight="600">Self-attention</text>
+<text x="112" y="135" font-size="13.2" fill="#99ceff">RMSNorm 1  →  attention  →  Wₒ</text>
+<text x="112" y="157" font-size="13.2" fill="#babec5">Mix information across positions.</text>
+<g transform="translate(520 109) scale(1)">
+<rect x="-8" y="-8" width="88" height="52" rx="3" fill="#142739" stroke="#679AC7" stroke-width="1"/>
+<rect x="-4" y="-4" width="88" height="52" rx="3" fill="#142739" stroke="#679AC7" stroke-width="1"/>
+<rect x="0" y="0" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="18" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="36" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="54" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="0" y="18" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="18" y="18" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="36" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="54" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="0" y="36" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="18" y="36" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="36" y="36" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="54" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+</g>
+<text x="563" y="185" font-size="13" fill="#babec5" font-weight="500" text-anchor="middle">Mix rows</text>
+<text x="112" y="213" font-size="12.5" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">First sum  ·  [3, 4096]</text>
+<path d="M68 244H95v126H82m5 -4l-5 4 5 4" stroke="#679AC7" stroke-width="1.6" fill="none"/>
+<path d="M68 229V358" stroke="#99ceff" stroke-width="1.7" fill="none"/>
+<circle cx="68" cy="244" r="3.5" fill="#99ceff"/>
+<circle cx="68" cy="370" r="11" fill="#20374d"/>
+<circle cx="68" cy="370" r="11" stroke="#99ceff" fill="none"/>
+<text x="68" y="375" font-size="18" fill="#99ceff" font-weight="500" text-anchor="middle">+</text>
+<g transform="translate(68 382) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H24M19 -4l5 4 -5 4" stroke="#99ceff" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="112" y="254" font-size="16" fill="#efefef" font-weight="600">SwiGLU MLP</text>
+<text x="112" y="280" font-size="13.2" fill="#99ceff">RMSNorm 2  →  gate and up</text>
+<text x="112" y="302" font-size="13.2" fill="#99ceff">SiLU(gate)  ⊙  up  →  down</text>
+<text x="112" y="324" font-size="13.2" fill="#babec5">Transform each row separately.</text>
+<g transform="translate(520 254) scale(1)">
+<rect x="-8" y="-8" width="88" height="52" rx="3" fill="#142739" stroke="#679AC7" stroke-width="1"/>
+<rect x="-4" y="-4" width="88" height="52" rx="3" fill="#142739" stroke="#679AC7" stroke-width="1"/>
+<rect x="0" y="0" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="18" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="36" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="54" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="0" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="0" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="18" y="18" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="36" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="54" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="18" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="0" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="18" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="36" y="36" width="16" height="16" rx="2" fill="#99ceff" stroke="#c2e3ff" stroke-width="0.8"/>
+<rect x="54" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+<rect x="72" y="36" width="16" height="16" rx="2" fill="#20374d" stroke="#679AC7" stroke-width="0.8"/>
+</g>
+<text x="563" y="330" font-size="13" fill="#babec5" font-weight="500" text-anchor="middle">Project each row</text>
+<text x="112" y="374" font-size="12.5" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Output  ·  [3, 4096]</text>
+<text x="112" y="424" font-size="13.5" fill="#babec5">2 toy blocks   ·   32 in Llama 3.1 8B</text>
+</svg>

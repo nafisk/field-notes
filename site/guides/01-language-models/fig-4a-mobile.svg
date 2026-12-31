@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 418" width="332" height="418" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-4a-title fig-4a-desc">
+<title id="fig-4a-title">Figure 4A. From logits to one token</title><desc id="fig-4a-desc">The last hidden row yields six logits. The most likely token is ! at 60.5 percent, but the example draw of 0.80 selects the period.</desc>
+<rect x="0" y="0" width="332" height="418" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 4A</text>
+<text x="312" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">T = 1.0</text>
+<text x="20" y="60" font-size="19" fill="#efefef" font-weight="610" letter-spacing="-0.5">From logits to one token</text>
+<text x="20" y="91" font-size="14" fill="#babec5">Last row   →   RMSNorm   →   LM head</text>
+<text x="20" y="117" font-size="13" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">6 logits   →   softmax   →   1 ID</text>
+<rect x="20" y="169" width="8.76" height="42" rx="1" fill="#254057" stroke="#191b1e" stroke-width="1"/>
+<rect x="28.759999999999998" y="169" width="8.76" height="42" rx="1" fill="#355772" stroke="#191b1e" stroke-width="1"/>
+<rect x="37.519999999999996" y="169" width="8.76" height="42" rx="1" fill="#446a8b" stroke="#191b1e" stroke-width="1"/>
+<rect x="46.28" y="169" width="176.66" height="42" rx="1" fill="#527fa8" stroke="#191b1e" stroke-width="1"/>
+<text x="134.60999999999999" y="195" font-size="15" fill="#efefef" font-weight="600" text-anchor="middle">!   60.5%</text>
+<rect x="222.94" y="169" width="65.11600000000003" height="42" rx="1" fill="#99ceff" stroke="#191b1e" stroke-width="1"/>
+<text x="255.498" y="195" font-size="15" fill="#191b1e" font-weight="600" text-anchor="middle">“.”</text>
+<rect x="288.056" y="169" width="23.94399999999999" height="42" rx="1" fill="#355772" stroke="#191b1e" stroke-width="1"/>
+<path d="M253.60000000000002 151V168m-4 -5l4 5 4 -5" stroke="#c2e3ff" stroke-width="1.5" fill="none"/>
+<text x="253.60000000000002" y="143" font-size="12" fill="#99ceff" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">u = 0.80</text>
+<text x="20" y="231" font-size="11.5" fill="#babec5" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0</text>
+<text x="222.94" y="231" font-size="11.5" fill="#babec5" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0.695</text>
+<text x="288.056" y="231" font-size="11.5" fill="#babec5" font-weight="500" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">0.918</text>
+<path d="M20 257H312" stroke="#373b41" stroke-width="1" fill="none"/>
+<text x="20" y="291" font-size="16" fill="#efefef" font-weight="600">Greedy   →   !</text>
+<text x="20" y="315" font-size="14" fill="#babec5">Highest probability at 60.5%</text>
+<text x="20" y="357" font-size="16" fill="#99ceff" font-weight="600">Sampling   →   “.”</text>
+<text x="20" y="381" font-size="14" fill="#babec5">The draw falls in the 22.3% interval.</text>
+</svg>

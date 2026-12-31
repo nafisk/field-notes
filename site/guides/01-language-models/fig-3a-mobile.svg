@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 472" width="332" height="472" stroke-linejoin="round" stroke-linecap="round" font-family="Geist, Arial, sans-serif" role="img" aria-labelledby="fig-3a-title fig-3a-desc">
+<title id="fig-3a-title">Figure 3A. Two updates per block</title><desc id="fig-3a-desc">Two residual additions preserve the input shape. Attention mixes positions, then the gated MLP transforms each row independently.</desc>
+<rect x="0" y="0" width="332" height="472" rx="10" fill="#191b1e"/>
+<text x="20" y="28" font-size="11" fill="#99ceff" font-weight="550" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">FIG. 3A</text>
+<text x="312" y="28" font-size="11" fill="#969da6" font-weight="550" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.45">PREFILL</text>
+<text x="20" y="60" font-size="19" fill="#efefef" font-weight="610" letter-spacing="-0.5">Two updates per block</text>
+<path d="M42 99H69v110H56m5 -4l-5 4 5 4" stroke="#679AC7" stroke-width="1.6" fill="none"/>
+<path d="M42 84V197" stroke="#99ceff" stroke-width="1.7" fill="none"/>
+<circle cx="42" cy="99" r="3.5" fill="#99ceff"/>
+<circle cx="42" cy="209" r="11" fill="#20374d"/>
+<circle cx="42" cy="209" r="11" stroke="#99ceff" fill="none"/>
+<text x="42" y="214" font-size="18" fill="#99ceff" font-weight="500" text-anchor="middle">+</text>
+<g transform="translate(42 221) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H40M35 -4l5 4 -5 4" stroke="#99ceff" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="86" y="109" font-size="16" fill="#efefef" font-weight="600">Self-attention</text>
+<text x="86" y="135" font-size="13.2" fill="#99ceff">RMSNorm 1  →  attention  →  Wₒ</text>
+<text x="86" y="157" font-size="13.2" fill="#babec5">Mix information across positions.</text>
+<text x="86" y="213" font-size="12.5" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">First sum  ·  [3, 4096]</text>
+<path d="M42 264H69v126H56m5 -4l-5 4 5 4" stroke="#679AC7" stroke-width="1.6" fill="none"/>
+<path d="M42 249V378" stroke="#99ceff" stroke-width="1.7" fill="none"/>
+<circle cx="42" cy="264" r="3.5" fill="#99ceff"/>
+<circle cx="42" cy="390" r="11" fill="#20374d"/>
+<circle cx="42" cy="390" r="11" stroke="#99ceff" fill="none"/>
+<text x="42" y="395" font-size="18" fill="#99ceff" font-weight="500" text-anchor="middle">+</text>
+<g transform="translate(42 402) scale(1)">
+<g transform="rotate(90)">
+<path d="M0 0H24M19 -4l5 4 -5 4" stroke="#99ceff" stroke-width="1.45" fill="none"/>
+</g>
+</g>
+<text x="86" y="274" font-size="16" fill="#efefef" font-weight="600">SwiGLU MLP</text>
+<text x="86" y="300" font-size="13.2" fill="#99ceff">RMSNorm 2  →  gate and up</text>
+<text x="86" y="322" font-size="13.2" fill="#99ceff">SiLU(gate)  ⊙  up  →  down</text>
+<text x="86" y="344" font-size="13.2" fill="#babec5">Transform each row separately.</text>
+<text x="86" y="394" font-size="12.5" fill="#99ceff" font-weight="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Output  ·  [3, 4096]</text>
+<text x="20" y="444" font-size="13.5" fill="#babec5">2 toy blocks   ·   32 in Llama 3.1 8B</text>
+</svg>
