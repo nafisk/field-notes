@@ -1,0 +1,37 @@
+name: nGuides Pages
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  pull_request:
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Blood 0.0.29
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=blood-0.0.29-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 -o "$archive" "https://github.com/anomalyco/blood/releases/download/v0.0.29/$archive"
+          echo "9b79537d6096747979ea1d63d92a14aacd4a041ab8e1b4c6e8e74329ab421083  $archive" | sha256sum -c -
+          mkdir compiler
+          tar -xzf "$archive" -C compiler
+          echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+      - name: Build and check static pages
+        run: |
+          blood pkg fetch --frozen
+          blood run --frozen
+          python3 check.py

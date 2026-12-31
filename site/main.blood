@@ -1,0 +1,109 @@
+namespace nguides
+
+// ponytail: rely on the pinned Markdown renderer's one-line headings and single figure.
+priv fn render(body: str, image: str) -> (str, str) {
+    let html = md.to_html(body)
+    let links = ""
+    let lines = html.split("\n")
+    for i in 0..lines.len() {
+        let line = lines[i]
+        if line.starts_with("<h2 id=\"") {
+            let link = line.replace("<h2 id=\"", "<a href=\"#").replace("</h2>", "</a>")
+            links = "${links}${link}\n"
+        } else if line.starts_with("<p><img src=\"prediction.svg\" alt=\"") {
+            let caption = line.split("\"")[3]
+            let figure = "<figure><img src=\"${image}\" width=\"672\" height=\"240\" alt=\"${caption}\"><figcaption>${caption}</figcaption></figure>"
+            html = html.replace(line, figure)
+        }
+    }
+    (move html, move links)
+}
+
+priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let site = web.build.Site.for_subpath("dist", "/nGuides")
+    site.origin = "https://nafisk.github.io"
+    site.clean = true
+    site.prune = false
+    site.emit_sitemap = false
+    let home = site.url("/")
+    let guide = site.url("/language-models/")
+    let css = site.add_asset("style.css", "assets/style.css")?
+    let js = site.add_asset("reader.js", "assets/reader.js")?
+    site.add_raw_file("assets/geist-sans-variable.woff2", "assets/geist-sans-variable.woff2")?
+    site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
+    let font = site.url("/assets/geist-sans-variable.woff2")
+    let image = site.add_asset("prediction.svg", "guides/01-language-models/prediction.svg")?
+    let markdown = std.sys.Fs.read_text("guides/01-language-models/index.md")?
+    let source = markdown.replace("\r\n", "\n")
+    let blocks = source.split("\n\n")
+    assert blocks.len() >= 3 && blocks[0].starts_with("# ")
+    let title = blocks[0].replace("# ", "")
+    let body = source.replace("${blocks[0]}\n\n", "")
+    let (html, links) = render(body, image)
+    let script = web.Head.Tag.script(js)
+    let home_canonical = site.canonical("/")
+    let head = web.Head {
+        title: "nGuides",
+        description: "Guides by Nafis Khan.",
+        canonical: home_canonical,
+        styles: [css.clone()],
+        preload_fonts: [font.clone()],
+        color_scheme: "dark",
+        theme_color: "#141414",
+        more: [script.clone()],
+    }
+    site.add_page("/", head) { v =>
+        v.main(class: "home") { v =>
+            v.header { v =>
+                v.h1 { v => v.link(home) { v => v.text("nGuides") } }
+                v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search guides\" autocomplete=\"off\">"))
+            }
+            v.ol { v =>
+                v.li { v =>
+                    v.link(guide, class: "row") { v =>
+                        v.span(class: "number") { v => v.text("01") }
+                        v.span { v => v.text(title) }
+                    }
+                }
+            }
+            v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No matching guides.</p>"))
+        }
+    }
+    let guide_canonical = site.canonical("/language-models/")
+    let guide_title = "${title} · nGuides"
+    head.title = guide_title
+    head.description = blocks[1]
+    head.canonical = guide_canonical
+    site.add_page("/language-models", head) { v =>
+        v.main(class: "reader", id: "top") { v =>
+            v.link(home, class: "back") { v => v.text("← nGuides") }
+            v.h1 { v => v.text(title) }
+            v.div(class: "layout") { v =>
+                v.html(web.Html.trusted("<aside class=\"contents\"><nav aria-label=\"On this page\"><strong>On this page</strong>${links}</nav></aside>"))
+                v.html(web.Html.trusted("<details><summary>On this page</summary><nav aria-label=\"Sections\">${links}</nav></details>"))
+                v.el("article") { v => v.html(web.Html.trusted(html)) }
+            }
+            v.footer { v =>
+                v.link(home) { v => v.text("← nGuides") }
+                v.link("#top") { v => v.text("Back to top ↑") }
+            }
+        }
+    }
+    let report = site.build()?
+    std.sys.Stdio.write_out(report.format_table())?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            generate()?
+            0u8
+        } catch {
+            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in guide"); 1u8 }
+            err => {
+                std.sys.Stdio.eprintln("Site build failed: ${err}")
+                1u8
+            }
+        }
+    }
+}

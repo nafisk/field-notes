@@ -1,0 +1,63 @@
+"""Validate the complete Pages artifact using only the Python standard library."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+import re
+
+root = Path(__file__).parent / "dist"
+base = "https://nafisk.github.io/nGuides/"
+files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+expected = {"index.html", "language-models/index.html",
+            "assets/geist-sans-variable.woff2", "assets/OFL.txt"}
+for name, suffix in [("reader", "js"), ("style", "css"), ("prediction", "svg")]:
+    matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
+    assert len(matches) == 1, matches
+    expected.update(matches)
+assert files == expected, files ^ expected
+assert not any(p.is_symlink() for p in root.rglob("*"))
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.tags = []
+        self.url = base + path
+        self.text = (root / path / "index.html").read_text(encoding="utf-8")
+        self.feed(self.text)
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+    def check(self):
+        ids = [a["id"] for _, a in self.tags if "id" in a]
+        assert len(ids) == len(set(ids))
+        assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
+        assert sum(t == "h1" for t, _ in self.tags) == 1
+        for _, attrs in self.tags:
+            for key in ("href", "src"):
+                if key not in attrs:
+                    continue
+                url = urlsplit(urljoin(self.url, attrs[key]))
+                if url.hostname != "nafisk.github.io":
+                    assert url.scheme == "https" and key == "href"
+                    continue
+                assert url.path.startswith("/nGuides/"), url
+                path = url.path.removeprefix("/nGuides/")
+                if url.path.endswith("/"):
+                    path += "index.html"
+                assert path in files, path
+                if url.fragment:
+                    assert url.fragment in ids, url
+
+
+home, guide = Page(""), Page("language-models/")
+home.check()
+guide.check()
+assert [a["href"] for t, a in home.tags if t == "a"] == ["/nGuides/", "/nGuides/language-models/"]
+sections = [a["id"] for t, a in guide.tags if t == "h2"]
+assert len(sections) == 8 and "attention" in sections
+anchors = [a["href"][1:] for t, a in guide.tags if t == "a" and a["href"].startswith("#")]
+assert anchors == sections * 2 + ["top"]
+assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "pre", "code"))
+assert "KV cache" in guide.text and "How language models generate text" in home.text
+print("Verified two pages, eight sections, and all local assets.")
