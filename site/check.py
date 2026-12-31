@@ -1,6 +1,8 @@
 """Validate the complete Pages artifact using only the Python standard library."""
 from html.parser import HTMLParser
+from hashlib import sha256
 from pathlib import Path
+from xml.etree import ElementTree
 from urllib.parse import urljoin, urlsplit
 import re
 
@@ -13,7 +15,6 @@ for name, suffix in [("reader", "js"), ("style", "css"), ("prediction", "svg")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
     expected.update(matches)
-assert files == expected, files ^ expected
 assert not any(p.is_symlink() for p in root.rglob("*"))
 
 
@@ -71,6 +72,29 @@ class Page(HTMLParser):
 
 
 home, guide = Page(""), Page("language-models/")
+# Only referenced, content-addressed SVG exports can enter the release.
+diagrams = [a for tag, a in guide.tags if tag == "img" and a["src"].startswith("/nGuides/assets/diagram.")]
+for image in diagrams:
+    path = image["src"].removeprefix("/nGuides/")
+    assert re.fullmatch(r"assets/diagram\.[0-9a-f]{12}\.svg", path), path
+    svg = (root / path).read_bytes()
+    assert path == f"assets/diagram.{sha256(svg).hexdigest()[:12]}.svg"
+    assert image["alt"].strip() and image["loading"] == "lazy" and image["decoding"] == "async"
+    assert int(image["width"]) > 0 and int(image["height"]) > 0
+    assert not re.search(rb"@import|url\(\s*['\"]?(?:https?:|//)", svg, re.I), path
+    tree = ElementTree.fromstring(svg)
+    assert tree.tag == "{http://www.w3.org/2000/svg}svg"
+    for node in tree.iter():
+        tag = node.tag.split("}")[-1].lower()
+        assert tag not in {"script", "foreignobject", "iframe", "animate", "set", "animatetransform", "animatemotion"}, tag
+        for key, value in node.attrib.items():
+            name = key.split("}")[-1].lower()
+            assert not name.startswith("on"), name
+            if name in ("href", "src"):
+                assert value.startswith(("#", "data:image/png;", "data:image/jpeg;", "data:image/webp;")), name
+    expected.add(path)
+assert files == expected, files ^ expected
+assert not any(t == "code" and a.get("class") in {"language-mermaid", "language-excalidraw"} for t, a in guide.tags)
 home.check()
 guide.check()
 assert [a["href"] for t, a in home.tags if t == "a"] == ["/nGuides/", "/nGuides/language-models/"]
@@ -80,4 +104,4 @@ assert guide.sections == [f"#{heading}" for heading in sections] * 2
 assert '<a href="#top">' in guide.text
 assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "pre", "code"))
 assert "KV cache" in guide.text and "How language models generate text" in home.text
-print("Verified two pages, eight sections, and all local assets.")
+print(f"Verified two pages, eight sections, {len(diagrams)} rendered diagrams, and all local assets.")

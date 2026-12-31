@@ -28,6 +28,8 @@ A token ID works like a page number in a dictionary. Two IDs can sit right next 
 
 Imagine a table with one row for each token in the vocabulary. Each row contains a long list of numbers called an **embedding**. The model learned those numbers during training.
 
+![Each token ID selects one row of the embedding table.](tokens.mmd)
+
 For our five tokens, the model looks up five rows. If the embedding width were 768, the result would be a grid with five rows and 768 columns. Each row is now a vector the model can transform using arithmetic.
 
 Word order matters, too. “Paris is in France” and “France is in Paris” use similar words, but the relationship runs in opposite directions. Transformers use information about position to distinguish sequences like these. Exactly how they incorporate position depends on the model.
@@ -81,6 +83,8 @@ Yes. One sequence starts with “ Paris”. Another starts with “ the” and c
 ## Generating the response
 
 Suppose the decoder picks “ Paris”. That token now belongs to the input. On the next step, the model predicts what follows “The capital of France is Paris”. A period would be a reasonable choice.
+
+![Each choice extends the input for the next prediction.](decoding.excalidraw)
 
 In this simplified Python loop, `model(tokens)` returns one set of scores per position. We take the last set with `[-1]` and pass it to `choose`. The loop stops when the model picks the end token or we reach 100 steps.
 

@@ -36,6 +36,9 @@ jobs:
           git diff --exit-code -- package.lock
           blood test --frozen
           blood run --frozen
+          npm ci --prefix diagrams --ignore-scripts --no-fund --no-audit
+          npm --prefix diagrams test
+          npm --prefix diagrams run build
           python3 check.py
       - name: Upload the verified site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
