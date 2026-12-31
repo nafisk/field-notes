@@ -1,7 +1,7 @@
 namespace nguides
 
 test "GFM formatting keeps section IDs and text semantics" {
-    let (page, links) = render("## A heading\n\n> A quote\n\n- [x] ~~done~~\n- [ ] __next__\n\n---\n\nhttps://example.com\n\n| L | R |\n| --- | ---: |\n| a | b |", "")
+    let (page, links) = render("## A heading\n\n> A quote\n\n- [x] ~~done~~\n- [ ] __next__\n\n---\n\nhttps://example.com\n\n| L | R |\n| --- | ---: |\n| a | b |")
     assert links.contains("href=\"#a-heading\"")
     assert page.contains("<blockquote>") && page.contains("<del>done</del>")
     assert page.contains("type=\"checkbox\"") && page.contains("<strong>next</strong>")
@@ -10,7 +10,7 @@ test "GFM formatting keeps section IDs and text semantics" {
 }
 
 test "details and underline work without granting raw HTML" {
-    let (page, _) = render("<details>\n<summary>Why?</summary>\n\n<u>Yes</u> and **bold**.\n\n</details>\n\n`<u>literal</u>`\n\n<u onclick=\"bad()\">No</u>\n\n<script>bad()</script>", "")
+    let (page, _) = render("<details>\n<summary>Why?</summary>\n\n<u>Yes</u> and **bold**.\n\n</details>\n\n`<u>literal</u>`\n\n<u onclick=\"bad()\">No</u>\n\n<script>bad()</script>")
     assert page.contains("<details><summary>Why?</summary>")
     assert page.contains("<u>Yes</u>") && page.contains("<strong>bold</strong>")
     assert page.contains("</details>") && page.contains("<code>&lt;u&gt;literal&lt;/u&gt;</code>")
@@ -18,13 +18,13 @@ test "details and underline work without granting raw HTML" {
 }
 
 test "language fences highlight at build time and retain literal markup" {
-    let (page, _) = render("```py\nif n < 3:\n    print(\"<u>café</u> & λ\")\n```\n\n```js\nconst n = 3;\n```", "")
+    let (page, _) = render("```py\nif n < 3:\n    print(\"<u>café</u> & λ\")\n```\n\n```js\nconst n = 3;\n```")
     assert page.contains("<span class=\"Keyword\">if</span>")
     assert page.contains("<span class=\"Keyword\">const</span>")
     assert page.contains(" &lt; ") && page.contains("&lt;u&gt;café&lt;/u&gt; &amp; λ")
     assert !page.contains("<u>")
     let plain = "&lt;details&gt;\n&lt;summary&gt;Try&lt;/summary&gt;\n"
     assert highlight("text", plain) == plain && highlight("no-such-language", plain) == plain
-    let (fence, _) = render("```\n<details>\n<summary>Try</summary>\n```", "")
+    let (fence, _) = render("```\n<details>\n<summary>Try</summary>\n```")
     assert fence.contains(plain)
 }

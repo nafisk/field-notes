@@ -76,6 +76,7 @@ article h2 {
   text-underline-offset: .34em;
   padding-bottom: 8px;
 }
+article h2 > span[id] {display: block; scroll-margin-top: inherit}
 article > h2:first-child {margin-top: 0}
 article h3 {font-size: 18px; margin: 1.25em 0 .5em}
 article :is(h4, h5, h6) {font-size: 1em; margin: 1.25em 0 .5em}
@@ -91,7 +92,7 @@ article input[type="checkbox"] {width: 1em; margin: 0 .4em 0 -1.4em; vertical-al
 article ul, article ol {padding-left: 1.4em}
 article li {margin: .25em 0}
 article code {font: .88em/1.5 ui-monospace, monospace; background: var(--soft); padding: .1em .25em}
-article pre {padding: 14px 16px; overflow: auto; background: var(--soft); border-radius: 5px; line-height: 1.45; tab-size: 4}
+article pre {white-space: pre; padding: 14px 16px; overflow: auto; background: var(--soft); border-radius: 5px; line-height: 1.45; tab-size: 4}
 article pre code {display: block; padding: 0; font-size: 14px}
 pre .Keyword, pre .Deletion {color: #ff9994}
 pre .StringLit, pre .Addition {color: #a8dfa6}
@@ -99,12 +100,13 @@ pre .Type, pre .Function {color: #d5b7ff}
 pre .Number, pre .Constant, pre .Info, pre .Property {color: #9dcaff}
 pre .Comment {color: #b2b8c1; font-style: italic}
 pre .Parameter, pre .Variable {color: #f5d4a2}
+article > blockquote:first-child {font-style: normal; border-color: var(--link)}
 article blockquote {border-left: 2px solid var(--line); padding-left: 14px; font-style: italic}
 article img {display: block; max-width: 100%; height: auto; margin: 0 auto}
 article figure {margin: 20px 0}
 figcaption {margin-top: 6px; color: var(--muted); font-size: 14px; text-align: center}
 article table {border-collapse: collapse; font-size: 15px; display: block; overflow: auto}
-th, td {text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line)}
+th, td {overflow-wrap: normal; vertical-align: top; min-width: 8rem; text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line)}
 [align="right"] {text-align: right; font-variant-numeric: tabular-nums}
 [align="center"] {text-align: center}
 th {background: var(--soft)}

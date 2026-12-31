@@ -1,7 +1,7 @@
 namespace nguides
 
-// ponytail: rely on the pinned Markdown renderer's one-line headings and single figure.
-priv fn render(body: str, image: str) -> (str, str) {
+// ponytail: the pinned Markdown renderer emits one line per section heading.
+priv fn render(body: str) -> (str, str) {
     let html = decorate(md.to_html_with(body, md.Options { flavor: .Gfm, heading_ids: true }))
     let links = ""
     let lines = html.split("\n")
@@ -10,10 +10,6 @@ priv fn render(body: str, image: str) -> (str, str) {
         if line.starts_with("<h2 id=\"") {
             let link = line.replace("<h2 id=\"", "<a href=\"#").replace("</h2>", "</a>")
             links = "${links}${link}\n"
-        } else if line.starts_with("<p><img src=\"prediction.svg\" alt=\"") {
-            let caption = line.split("\"")[3]
-            let figure = "<figure><img src=\"${image}\" width=\"672\" height=\"240\" alt=\"${caption}\"><figcaption>${caption}</figcaption></figure>"
-            html = html.replace(line, figure)
         }
     }
     (move html, move links)
@@ -32,15 +28,14 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
     site.add_raw_file("assets/geist-sans-variable.woff2", "assets/geist-sans-variable.woff2")?
     site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
     let font = site.url("/assets/geist-sans-variable.woff2")
-    let image = site.add_asset("prediction.svg", "guides/01-language-models/prediction.svg")?
     let markdown = std.sys.Fs.read_text("guides/01-language-models/index.md")?
     let source = markdown.replace("\r\n", "\n")
     let blocks = source.split("\n\n")
     assert blocks.len() >= 3 && blocks[0].starts_with("# ")
     let title = blocks[0][2..blocks[0].len()].clone()
-    let (intro, _) = render(blocks[1], image)
+    let (intro, _) = render(blocks[1])
     let body = source[blocks[0].len() + blocks[1].len() + 4..source.len()].clone()
-    let (html, links) = render(body, image)
+    let (html, links) = render(body)
     let script = web.Head.Tag.script(js)
     let home_canonical = site.canonical("/")
     let head = web.Head {

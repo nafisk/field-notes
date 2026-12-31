@@ -11,7 +11,7 @@ base = "https://nafisk.github.io/nGuides/"
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 expected = {"index.html", "language-models/index.html",
             "assets/geist-sans-variable.woff2", "assets/OFL.txt"}
-for name, suffix in [("reader", "js"), ("style", "css"), ("prediction", "svg")]:
+for name, suffix in [("reader", "js"), ("style", "css")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
     expected.update(matches)
@@ -99,9 +99,14 @@ home.check()
 guide.check()
 assert [a["href"] for t, a in home.tags if t == "a"] == ["/nGuides/", "/nGuides/language-models/"]
 sections = [a["id"] for t, a in guide.tags if t == "h2"]
-assert len(sections) == 8 and "attention" in sections
+assert len(sections) == 8 and sections[-1] == "prerequisites-symbols-and-definitions"
+assert guide.text.count('href="#prerequisites-symbols-and-definitions"') == 3
+assert guide.text.count('</strong><br>') == 24
+assert len(diagrams) >= 2
+assert guide.text.count("<table>") == 6
+assert guide.text.count('class="language-text"') == 8
 assert guide.sections == [f"#{heading}" for heading in sections] * 2
 assert '<a href="#top">' in guide.text
 assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "pre", "code"))
-assert "KV cache" in guide.text and "How language models generate text" in home.text
+assert "KV cache" in guide.text and "How an LLM Generates a Reply" in home.text
 print(f"Verified two pages, eight sections, {len(diagrams)} rendered diagrams, and all local assets.")

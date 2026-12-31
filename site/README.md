@@ -20,7 +20,7 @@ The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to prev
 
 ## Writing a guide
 
-Blood renders GitHub Flavored Markdown at build time. Use ordinary Markdown for headings, emphasis, links, images, blockquotes, nested lists, and code. Tables, task lists, automatic links, and strikethrough work too. The original prediction illustration is registered directly in Blood. The build discovers Mermaid and Excalidraw references automatically.
+Blood renders GitHub Flavored Markdown at build time. Use ordinary Markdown for headings, emphasis, links, images, blockquotes, nested lists, and code. Tables, task lists, automatic links, and strikethrough work too. The build discovers Mermaid and Excalidraw references automatically.
 
 Label a code fence with its language for highlighting. Examples include `python`, `js`, `ts`, `blood`, `rust`, `sql`, `json`, and `sh`. Unlabeled fences, `text`, and unknown languages stay plain.
 
