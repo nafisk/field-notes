@@ -41,6 +41,16 @@ The chosen token becomes part of the **input**.
 
 Use `<u>underlined text</u>` for emphasis beyond the usual Markdown syntax. Inline `<sub>`, `<sup>`, `<kbd>`, and `<mark>` also work. Use these tags without attributes. Other raw HTML stays escaped. Wrap literal examples in backticks or a code fence.
 
+For a definition list, put each term on a line of its own. Start the next line with a colon and a space. Leave a blank line between entries.
+
+```markdown
+Prefill
+: The model reads the prompt and predicts the first token.
+
+Decode
+: Each pass reads the latest token and predicts the next one.
+```
+
 ## Equations
 
 Write inline LaTeX math as `$\sqrt{d}$`. Use `$$x^2 + y^2 = z^2$$` for a short display equation. Put multiline formulas and expressions containing Markdown punctuation in a math fence so Blood preserves their source.
@@ -53,9 +63,9 @@ The build runs the pinned KaTeX renderer on the article and ships native MathML 
 
 ## Diagrams
 
-Save editable files next to the guide. Use a simple filename with letters, numbers, underscores, or hyphens and an extension of `.mmd`, `.mermaid`, `.excalidraw`, or `.svg`. Put the image on its own line. Its description supplies alt text. Mermaid and Excalidraw also use it for a visible caption.
+Save editable files next to the guide. Use a simple filename with letters, numbers, underscores, or hyphens and an extension of `.mmd`, `.mermaid`, `.excalidraw`, or `.svg`. Put the image on its own line. The build centers the image description underneath the diagram. To give a figure a separate caption, start the next paragraph with an italic label such as `*Figure 1A.*`. The image description then stays available as alt text.
 
-For a standalone SVG, give it a positive viewBox and include descriptive alt text in Markdown. For example, `![Three passes produce two tokens.](fig-1a.svg)` automatically uses `fig-1a-mobile.svg` below 600 CSS pixels if that file exists. Keep both SVGs self-contained and free of scripts. Write any visible caption in the following paragraph.
+For a standalone SVG, give it a positive viewBox and include descriptive alt text in Markdown. For example, `![Three passes produce two tokens.](fig-1a.svg)` automatically uses `fig-1a-mobile.svg` below 600 CSS pixels if that file exists. Keep both SVGs self-contained and free of scripts.
 
 ```markdown
 ![Each token ID selects one row of the embedding table.](tokens.mmd)

@@ -26,18 +26,21 @@ if (input) {
     }
   })
 
-  // Give the browser a hint only for the guide the visitor is approaching.
+  // Warm the HTTP cache without parsing the article or requesting its media.
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData) {
     for (const row of rows) {
       let timer
-      function prefetch() {
-        if (row.dataset.prefetched) return
-        row.dataset.prefetched = 'true'
-        const link = document.createElement('link')
-        link.rel = 'prefetch'
-        link.as = 'document'
-        link.href = row.href
-        document.head.append(link)
+      let requested = false
+      async function prefetch() {
+        if (requested || row.origin !== location.origin) return
+        requested = true
+        try {
+          const response = await fetch(row.href, {mode: 'same-origin', priority: 'low'})
+          if (response.ok) await response.arrayBuffer()
+          else requested = false
+        } catch {
+          requested = false
+        }
       }
       row.addEventListener('pointerenter', e => {
         if (e.pointerType === 'mouse') timer = setTimeout(prefetch, 55)

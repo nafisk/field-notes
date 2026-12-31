@@ -20,7 +20,7 @@ assert not any(p.is_symlink() for p in root.rglob("*"))
 
 
 class Page(HTMLParser):
-    paired = {"details", "summary", "u", "sub", "sup", "kbd", "mark", "a"}
+    paired = {"details", "summary", "u", "sub", "sup", "kbd", "mark", "a", "figure", "figcaption", "dl", "dt", "dd"}
 
     def __init__(self, path):
         super().__init__()
@@ -112,12 +112,16 @@ assert [a["href"] for t, a in home.tags if t == "a"] == ["/nGuides/", "/nGuides/
 sections = [a["id"] for t, a in guide.tags if t == "h2"]
 assert len(sections) == 8 and sections[-1] == "prerequisites-symbols-and-definitions"
 assert guide.text.count('href="#prerequisites-symbols-and-definitions"') == 3
-assert guide.text.count('</strong><br>') == 24
+assert guide.text.count('<dt>') == guide.text.count('<dd>') == 42
+assert guide.text.count('<dl>') == 3 and '\n: ' not in guide.text
+assert '<h3 id="glossary-of-terms">Glossary of terms</h3>' in guide.text
 numbers = "1A 2A 3A 3B 4A 5A 5B 6A 7A 7B".split()
 assert [img["alt"].split(".")[0] for img in diagrams if img["alt"].startswith("Figure ")] == [
     f"Figure {number}" for number in numbers]
 assert len(mobile) == guide.text.count("<picture>") == len(numbers)
-assert len(diagrams) == 12
+assert len(diagrams) == len(numbers)
+assert re.findall(r'</picture><figcaption>(?:<em>)?Figure (\d+[A-Z])\.', guide.text) == numbers
+assert '<p><em>Figure ' not in guide.text
 assert guide.text.count("<table>") == 6
 assert 'class="language-text"' not in guide.text
 assert '<mfrac>' in guide.text and '<msqrt>' in guide.text and 'language-math' not in guide.text

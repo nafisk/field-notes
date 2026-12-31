@@ -18,6 +18,7 @@
   -webkit-font-smoothing: antialiased;
 }
 * {box-sizing: border-box}
+::selection {background: var(--link); color: var(--paper)}
 body {margin: 0; padding: 0 clamp(16px, 4vw, 36px)}
 main {
   display: flex;
@@ -79,6 +80,9 @@ article h2 {
 article h2 > span[id] {display: block; scroll-margin-top: inherit}
 article > h2:first-child {margin-top: 0}
 article h3 {font-size: 18px; margin: 1.25em 0 .5em}
+article h3:has(+ dl, + table) {color: var(--link)}
+article dt {font-weight: 600}
+article dd {margin: .15em 0 1.15em}
 article :is(h4, h5, h6) {font-size: 1em; margin: 1.25em 0 .5em}
 article hr {border: 0; border-top: 1px solid var(--line); margin: 2em 0}
 article summary {cursor: pointer; padding: .75em 0; font-weight: 550}
@@ -104,7 +108,17 @@ article > blockquote:first-child {font-style: normal; border-color: var(--link)}
 article blockquote {border-left: 2px solid var(--line); padding-left: 14px; font-style: italic}
 article img {display: block; max-width: 100%; height: auto; margin: 0 auto}
 article figure {margin: 20px 0}
-figcaption {margin-top: 6px; color: var(--muted); font-size: 14px; text-align: center}
+figcaption {
+  max-width: 66ch;
+  margin: 9px auto 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+figcaption em:first-child {font-style: normal; font-weight: 550; color: var(--ink)}
+figcaption code {padding: 0; background: none}
 article table {border-collapse: collapse; font-size: 15px; display: block; overflow: auto}
 th, td {overflow-wrap: normal; vertical-align: top; min-width: 8rem; text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--line)}
 [align="right"] {text-align: right; font-variant-numeric: tabular-nums}
@@ -130,7 +144,7 @@ th {background: var(--soft)}
 }
 article picture img {width: 100%}
 @media(max-width: 599px) {
-  article picture img {max-width: 420px}
+  article picture img, article figure:has(picture) figcaption {max-width: 420px}
 }
 article .katex:has(> math[display="block"]) {
   display: block;

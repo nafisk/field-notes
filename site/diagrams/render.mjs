@@ -18,6 +18,24 @@ mermaid.initialize({
 // stay literal and none of the page's scripts or assets need to run.
 function findDiagrams(html) {
   window.guide = new DOMParser().parseFromString(html, 'text/html')
+  // GFM leaves a term and its colon-prefixed definition in one paragraph.
+  for (const p of guide.querySelectorAll('article > p')) {
+    const separator = [...p.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.includes('\n: '))
+    if (!separator) continue
+    const term = guide.createElement('dt')
+    const definition = guide.createElement('dd')
+    const tail = separator.splitText(separator.data.indexOf('\n: '))
+    tail.deleteData(0, 3)
+    while (p.firstChild !== tail) term.append(p.firstChild)
+    definition.append(...p.childNodes)
+    let list = p.previousElementSibling
+    if (list?.tagName !== 'DL') {
+      list = guide.createElement('dl')
+      p.before(list)
+    }
+    list.append(term, definition)
+    p.remove()
+  }
   window.blocks = [...guide.querySelectorAll(
     'article img[src$=".svg"], article img[src$=".mmd"], article img[src$=".mermaid"], article img[src$=".excalidraw"], ' +
     'article pre > code.language-mermaid, article pre > code.language-excalidraw'
@@ -114,11 +132,27 @@ function insertFigure({ index, desktop, mobile, sketch }) {
   if (parent.tagName === 'PRE' || (parent.tagName === 'P' && parent.childNodes.length === 1)) {
     const figure = guide.createElement('figure')
     figure.append(visual)
-    if (node.alt && !node.getAttribute('src').endsWith('.svg')) {
-      const caption = guide.createElement('figcaption')
-      caption.textContent = node.alt
-      figure.append(caption)
+    const next = parent.nextElementSibling
+    const label = next?.firstChild
+    const caption = guide.createElement('figcaption')
+    if (next?.tagName === 'P' && label?.tagName === 'EM' && /^Figure \d+[A-Z]?\.$/.test(label.textContent)) {
+      if (node.alt?.startsWith('Figure ') && !node.alt.startsWith(label.textContent)) {
+        throw Error('Caption does not match ' + node.alt)
+      }
+      caption.append(...next.childNodes)
+      next.remove()
+    } else if (node.alt) {
+      const number = node.alt.match(/^Figure \d+[A-Z]?\./)?.[0]
+      if (number) {
+        const prefix = guide.createElement('em')
+        prefix.textContent = number
+        caption.append(prefix, node.alt.slice(number.length))
+      } else {
+        caption.textContent = node.alt
+      }
+      img.alt = root.querySelector('title')?.textContent || node.alt
     }
+    if (caption.hasChildNodes()) figure.append(caption)
     parent.replaceWith(figure)
   } else {
     node.replaceWith(visual)

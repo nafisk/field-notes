@@ -64,3 +64,17 @@ test('choose a local mobile SVG only when supplied and reserve both aspect ratio
   assert.match(result, /<source media="\(max-width: 599px\)" srcset="\/nGuides\/assets\/diagram\.[a-f0-9]{12}\.svg" width="320" height="450">/)
   assert.match(result, /<figure><img alt="B" [^>]*width="680" height="240"/)
 })
+
+test('preserve formatting in figure captions and definition lists', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'nguides-labels-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  await writeFile(join(dir, 'test.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240"/>')
+  const html = '<article><p><img src="test.svg" alt="Figure 1A. Description"></p>' +
+    '<p><em>Figure 1A.</em> The <code>KV</code> cache.</p><p>In Figure 1A, we see a cache.</p>' +
+    '<p>Key (<code>K</code>)\n: The <a href="#key">key</a>.</p><p>Value\n: A vector.</p></article>'
+  const result = await render(html, dir, dir)
+  assert.ok(result.includes('<figcaption><em>Figure 1A.</em> The <code>KV</code> cache.</figcaption></figure>'))
+  assert.ok(result.includes('<p>In Figure 1A, we see a cache.</p>'))
+  assert.ok(result.includes('<dl><dt>Key (<code>K</code>)</dt><dd>The <a href="#key">key</a>.</dd><dt>Value</dt><dd>A vector.</dd></dl>'))
+  await assert.rejects(render(html.replace('1A.</em>', '2B.</em>'), dir, dir), /Cannot render test.svg/)
+})

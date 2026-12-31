@@ -2,19 +2,19 @@
 
 Follow a single prompt from tokens and Transformer blocks through logits, the KV cache, sequential decode, and GPU memory bottlenecks.
 
-> **Before you read:** Helpful background includes matrix shapes (`[rows, columns]`), dot products, weighted sums, exponentials ($e^x$), and memory units (`BF16`, `KiB` vs. `GB`). Jump to [Prerequisites, symbols, and definitions](#prerequisites-symbols-and-definitions) at the end anytime.
+> **New to matrix shapes, dot products, or terms like RoPE and logits?** Start with [Prerequisites, symbols, and definitions](#prerequisites-symbols-and-definitions) at the end, or jump back to it anytime.
 
 ## How a reply is generated
 
 When you send `"Hello world"` to a language model and see `"!!"` appear, the model does not write the whole reply at once. It predicts one **token** (a word, fragment, or punctuation mark) per pass, feeding that token back until it selects a hidden `STOP` token that ends the reply without printing.
 
-Before your request arrives, the server has usually loaded the model's parameters, called **weights**, into GPU memory so many requests share them. Our toy model uses hand-picked weights across 2 processing blocks, while **Llama 3.1 8B** learned about eight billion weights across 32 blocks during training.
+Before your request arrives, the server has usually loaded the model's parameters, called **weights**, into GPU memory so many requests share them. Our toy model uses two blocks and weights chosen to make the arithmetic easy to follow. Its output layer was fitted to produce the three sets of logits in this example. **Llama 3.1 8B** has 32 blocks and about eight billion learned parameters.
 
 Once the CPU splits your prompt into token IDs, the GPU runs those frozen weights in two phases. First, **prefill** processes all prompt tokens in parallel, saves information about the prompt, and predicts the first `"!"`. The wait from submission until that token appears is **time to first token (TTFT)**. Then **decode** processes one generated token at a time using saved context, extending that context with each pass; the time between consecutive visible tokens is **inter-token latency (ITL)**.
 
 ![Figure 1A. The CPU sends three token IDs. Prefill predicts !, the next pass predicts another ! and the last pass selects STOP. All passes use the same weights.](fig-1a.svg)
 
-*Figure 1A.* Prefill picks the first `!`, Decode 1 feeds it back to produce the second `!`, and Decode 2 reads that token with the updated context to select `STOP`.
+*Figure 1A.* Prefill predicts the first `!`. Decode 1 reads it and predicts another `!`. Decode 2 reads the second `!` and selects `STOP`.
 
 ## Prefill begins: text, tokens, and embeddings
 
@@ -22,11 +22,9 @@ Transformer layers operate on numeric matrices rather than raw text, so the CPU 
 
 On the GPU, each ID selects one row from the model's frozen **embedding table** with no matrix multiplication. That row is the token's **embedding**, a list of numbers representing the token, and a repeated ID fetches the same row at any position. Stacking those rows in prompt order builds the **activation matrix**, the live per-request values entering the first Transformer block.
 
-![Each token ID selects one row of the embedding table.](tokens.mmd)
-
 ![Figure 2A. Each of three integer IDs selects one four-number row. The other three rows stay unread. At Llama scale the same lookup returns 24 KiB.](fig-2a.svg)
 
-In Figure 2A, our toy splits `"Hello"` into `"He"` and `"llo"` and uses sparse four-number rows for hand math. Llama 3.1 8B learns dense 4,096-number rows in 2-byte `BF16` floating-point format across 128,256 tokens, so three tokens pull just `24 KiB` from a `1,002 MiB` (`~1.05 GB`) table and leave nearly all of it unread. The comparison band holds the count at three, since a real tokenizer and chat template can change it.
+In Figure 2A, our toy splits `"Hello"` into `"He"` and `"llo"` and uses sparse four-number rows for hand math. Llama 3.1 8B learns dense 4,096-number rows in 2-byte `BF16` floating-point format across 128,256 tokens, so three tokens pull just `24 KiB` from a `1,002 MiB` (`~1.05 GB`) table and leave nearly all of it unread. The comparison holds the count at three, since a real tokenizer and chat template can change it. We use BF16 to estimate storage. The toy calculations use 64-bit floating point and round only for display, so the printed values may not add up exactly.
 
 ## Inside one Transformer block
 
@@ -38,20 +36,20 @@ A second RMSNorm rescales that first sum for the **SwiGLU feed-forward network (
 
 ![Figure 3A. Two residual additions preserve the input shape. Attention mixes positions, then the gated MLP transforms each row independently.](fig-3a.svg)
 
-*Figure 3A.* The toy model runs two blocks and Llama 3.1 8B runs 32, each using its own learned weights to shift `" world"`.
+*Figure 3A.* The toy model runs two blocks and Llama 3.1 8B runs 32, each using its own weights to update `" world"`.
 
-Self-attention is where token positions interact. In our toy block's single **attention head**, three learned matrices (`W_Q`, `W_K`, and `W_V`) project each normalized row into three views. Consider how `"llo"` contributes to `" world"`:
+Self-attention is where token positions interact. In our toy block's single **attention head**, three matrices (`W_Q`, `W_K`, and `W_V`) project each normalized row into three views. Consider how `"llo"` contributes to `" world"`:
 
-**Query (`Q`)**\
-The vector `" world"` uses to search for matches.
+Query (`Q`)
+: The vector `" world"` uses to search for matches.
 
-**Key (`K`)**\
-The vector `"llo"` advertises for comparison with that query.
+Key (`K`)
+: The vector `"llo"` advertises for comparison with that query.
 
-**Value (`V`)**\
-The information `"llo"` contributes to the blend.
+Value (`V`)
+: The information `"llo"` contributes to the blend.
 
-To score each pair, the head takes a **dot product** ($Q K^{\mathsf{T}}$), multiplying matching entries and summing them. Because dot products ignore word order on their own, **Rotary Position Embeddings (RoPE)** first rotate coordinate pairs in `Q` and `K` by an angle tied to position (`0`, `θ`, `2θ` across `"He"`, `"llo"`, and `" world"`), making scores reflect relative distance. `V` carries content rather than match scores, so it stays unrotated.
+To score each pair, the head takes a **dot product** ($Q K^{\mathsf{T}}$), multiplying matching entries and summing them. Because dot products ignore word order on their own, **Rotary Position Embeddings (RoPE)** first rotate coordinate pairs in `Q` and `K` at a different rate for each pair. In the toy model, the first pair rotates by `1` radian per position and the second by `0.01`. Both start at zero for `"He"`. The difference between the query and key positions determines their relative rotation. `V` carries content rather than match scores, so it stays unrotated.
 
 The head divides scores by the square root of its width, $\sqrt{d_{\mathrm{head}}}$ ($\sqrt{4} = 2$ here), to keep values steady, then applies a **causal mask** setting future positions to `-∞`. **Attention softmax** raises `e` to each score and divides by the row total so allowed weights sum to `100%`, while masked cells drop to `0%` because $e^{-\infty} = 0$. Finally, each position sums its weighted `V` vectors and multiplies by `W_o` to form the update returning to Figure 3A's first `+`.
 
@@ -111,10 +109,8 @@ For the toy model, final RMSNorm gives `[0.367, -1.304, 1.422, 0.379]`. Multiply
 
 In Figure 4A, `"!"` leads at `60.5%`, while zero-logit tokens still receive `3.0%` each because $e^0 = 1$. Even so, `u = 0.80` lands on `"."`, showing why a favorite can lose under sampling. Expand the probability table above to compare two settings.
 
-1. Lowering `T` from `1.0` to `0.5` with all tokens active expands `"!"` to `86.1%` (`0.006-0.867`), covering the `0.80` marker so `"!"` replaces `"."` as the sampled pick.
+1. Lowering `T` from `1.0` to `0.5` with all tokens active expands `"!"` to `86.1%` (`0.006-0.868`), covering the `0.80` marker so `"!"` replaces `"."` as the sampled pick.
 2. Keeping `T = 1.0`, **Top-k 3** retains `"!"`, `"."`, and `STOP` (`91.0%` combined before rescaling), whereas **Top-p 0.80** drops `STOP` because the pre-filter softmax probabilities for `"!"` (`60.5%`) and `"."` (`22.3%`) already sum to `82.8%`, rescaling those two survivors to `73.1%` and `26.9%`.
-
-![Each choice extends the input for the next prediction.](decoding.excalidraw)
 
 Our walkthrough follows the greedy choice, `"!"` (ID `3`). Next, the model reuses the prompt's keys and values instead of running `"Hello world"` through the blocks again.
 
@@ -146,10 +142,10 @@ Unlike parallel prefill, decode is strictly sequential: Decode 2 cannot start un
 
 ![Figure 6A. The third slot stays cached while its attention weight changes from 66.5 to 39.9 to 59.3 percent. The model emits two exclamation marks and stops.](fig-6a.svg)
 
+*Figure 6A.* Follow the third column to see how much attention the latest token gives to `" world"`. Each decode pass adds one slot to the KV cache.
+
 <details>
 <summary>Attention weights, cache slots and outputs</summary>
-
-*Figure 6A · Block 1 attention and KV cache across three passes (`IN [1, 4096] + KV -> OUT next ID (+1 KV slot)`). Follow column `3 " world"` down.*
 
 | Pass and input | `1 "He"` | `2 "llo"` | **`3 " world"`** | `4 "!"` | `5 "!"` | Output (after Block 2) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -180,20 +176,20 @@ Read down the highlighted `3 " world"` column to see why Decode 2 diverges. Both
 
 In our `"Hello world"` example, prefill processed all three prompt tokens together while each decode pass ran a single `"!"` through the same weights. The KV cache avoids recomputing the prompt, yet every block still needs its weights, and fetching them from main memory can take longer than the arithmetic.
 
-On an NVIDIA H100 SXM, high-bandwidth memory (**HBM**, or VRAM) holds `80 GB` at up to `3.35 TB/s` peak bandwidth, shared **L2 cache** holds `50 MB`, and each of `132` **streaming multiprocessors (SMs)** pairs **Tensor Cores** with `256 KB` of L1/shared SRAM (up to `228 KB` shared) and a separate `256 KB` register file. Because Llama 3.1 8B's `14.96 GiB` (`~16 GB`) of BF16 weights dwarfs on-chip memory, kernels stream small rectangles called **tiles** through L2 into the SMs. For an `N`-token prompt, **FlashAttention** computes score tiles in SRAM, updates softmax weights and a running weighted sum of values on chip, and writes final outputs without storing the full `N × N` score matrix in HBM.
+On an NVIDIA H100 SXM, high-bandwidth memory (**HBM**, or VRAM) holds `80 GB` at up to `3.35 TB/s` peak bandwidth, shared **L2 cache** holds `50 MB`, and each of `132` **streaming multiprocessors (SMs)** pairs **Tensor Cores** with `256 KB` of L1/shared SRAM (up to `228 KB` shared) and a separate `256 KB` register file. Because Llama 3.1 8B's `14.96 GiB` (`~16 GB`) of BF16 weights dwarf on-chip memory, kernels stream small rectangles called **tiles** through L2 into the SMs. For an `N`-token prompt, **FlashAttention** computes score tiles in SRAM, updates softmax weights and a running weighted sum of values on chip, and writes final outputs without storing the full `N × N` score matrix in HBM.
 
 ![Figure 7A. Weights, cached keys and values, and temporary activations reside in 80 GB of HBM. Tiles pass through 50 MB of shared L2 cache to 132 streaming multiprocessors. FlashAttention keeps intermediate scores on chip.](fig-7a.svg)
 
 *Figure 7A.* On an H100 SXM, weights stay in HBM and stream in tiles through the 50 MB L2 cache into 132 SMs.
 
-One block's `4096 × 4096` BF16 query matrix (`W_Q`, `32 MiB`) fits in L2 cache by itself, but cycling through all 32 blocks and the output layer evicts L2, so the GPU typically reloads most weights from HBM on each pass. What separates prefill from decode is how many token rows share each weight on a pass: all prompt rows are ready together, whereas each decode step supplies only one new row per sequence.
+One block's `4096 × 4096` BF16 query matrix (`W_Q`, `32 MiB`) fits in L2 cache by itself. As the GPU works through 32 blocks and the output layer, new tiles displace earlier ones from L2. The GPU typically reloads most weights from HBM on each pass. What separates prefill from decode is how many token rows share each weight on a pass: all prompt rows are ready together, whereas each decode step supplies only one new row per sequence.
 
 ![Figure 7B. Prefill applies a 32 MiB projection to 1,000 rows. Decode uses one row and does a thousandth of the arithmetic with the same weights.](fig-7b.svg)
 
+*Figure 7B.* For one sequence, Llama 3.1 8B uses the same `32 MiB` BF16 query matrix in both passes. FLOPs count floating-point operations.
+
 <details>
 <summary>Matrix dimensions, throughput and bottlenecks</summary>
-
-*Figure 7B · Same weights, different reuse (Llama 3.1 8B · one BF16 `W_Q` matrix of `32 MiB` · single sequence; FLOPs = floating-point operations).*
 
 | Aspect | Prefill (`1,000` tokens · TTFT) | Decode (`1` token · ITL in `ms/tok`) |
 | --- | --- | --- |
@@ -212,84 +208,139 @@ In Figure 7B, both passes use the same `32 MiB` matrix, yet dropping from 1,000 
 
 ## Prerequisites, symbols, and definitions
 
-### Helpful prerequisites before reading
+### Helpful background before reading
 
-**Vectors and matrix shapes (`[rows, columns]`)**\
-A vector is an ordered list of numbers, such as `[0, 0, 2, 0]` (length 4). A 2D matrix stacks vectors as rows: `[3, 4096]` means 3 rows (one per token) and 4,096 numbers per row. Multiplying a `[3, 4]` matrix by a `[4, 6]` matrix yields a `[3, 6]` matrix.
+Vectors and matrix shapes (`[rows, columns]`)
+: A vector is an ordered list of numbers, such as `" world"`'s embedding `[0, 0, 2, 0]`. A matrix stacks rows into a grid: `[3, 4096]` means 3 rows (one per prompt token) and 4,096 numbers per row. Multiplying a `[3, 4]` matrix by a `[4, 6]` matrix yields `[3, 6]`.
 
-**Dot products and weighted sums**\
-A dot product multiplies matching entries of two same-length lists and adds the results (`[2, 0] · [1, 3] = 2×1 + 0×3 = 2`). A weighted sum scales several vectors by percentages totaling `100%` and adds them into one blended vector.
+Dot products and weighted sums
+: A dot product multiplies matching entries of two equal-length lists and sums the products. For `" world"`'s query `[2, 0, 0, 0]` and `"llo"`'s key `[1, 0, 1, 0]`, the dot product is `2×1 + 0×0 + 0×1 + 0×0 = 2`. A weighted sum multiplies each vector by its weight and adds the results. In attention, the weights for each query sum to `100%`.
 
-**Exponentials ($e^x$)**\
-The constant `e` is about `2.718`. Raising `e` to any real number gives a positive result: $e^0 = 1$, larger inputs grow fast (`e^3 ≈ 20.1` vs. `e^2 ≈ 7.4`), and $e^{-\infty} = 0$.
+Exponentials ($e^x$) and root mean square (RMS)
+: The constant `e` is about `2.718`. Raising `e` to any real number gives a positive result: $e^0 = 1$, larger inputs grow fast (`e^3 ≈ 20.1` vs. `e^2 ≈ 7.4`), and $e^{-\infty} = 0$. A vector's **root mean square** squares every entry, takes the average, and takes the square root, measuring its typical magnitude.
 
-**Bytes and memory units**\
-`int32` uses 4 bytes per integer; `BF16` (16-bit brain floating point) uses 2 bytes per number. Binary units (`KiB`, `MiB`, `GiB`) scale by 1,024, whereas decimal units (`KB`, `MB`, `GB`) scale by 1,000, so `14.96 GiB ≈ 16.06 GB`.
+Bytes and memory units
+: `int32` stores one integer in 4 bytes. `BF16` stores one binary floating-point value in 2 bytes. Binary units (`KiB`, `MiB`, `GiB`) scale by `1,024` (`1 GiB = 1,024 MiB`), whereas decimal units (`KB`, `MB`, `GB`) scale by `1,000`, so `14.96 GiB ≈ 16.06 GB`.
 
-### Symbols and notation used in this guide
+### Symbols and notation
 
 | Symbol | Meaning |
 | --- | --- |
-| `" world"` | Leading space kept inside the token. Tokenizers commonly attach spaces to the start of the next word, so `"Hello world"` splits into `"He"`, `"llo"`, and `" world"`. |
 | `[rows, cols]` | Array (tensor) dimensions, such as `[3, 4096]` (3 tokens by 4,096 numbers) or `[3, 32, 128]` (3 tokens, 32 heads, 128 numbers per head). |
 | `W_Q`, `W_K`, `W_V`, `W_o` | Learned weight matrices in self-attention: query, key, value, and output projections. `W_gate`, `W_up`, and `W_down` are the SwiGLU MLP weight matrices. |
 | $Q K^{\mathsf{T}}$ | Dot product between queries `Q` and transposed keys `Kᵀ` (flipping `K`'s rows into columns so every query row scores every key row). |
-| `θ`, `2θ` | Greek letter theta representing rotation angles in RoPE: `0` for position 1, `θ` for position 2, `2θ` for position 3. |
+| `K (RoPE)` | A key vector after RoPE position rotation, saved inside the KV cache. |
+| $\theta_i$, $2\theta_i$ | Pair $i$ rotates by $\theta_i$ radians per position in RoPE. Its angles for the first three tokens are $0$, $\theta_i$, and $2\theta_i$. |
 | $\sqrt{d_{\mathrm{head}}}$ | Square root of one attention head's width ($\sqrt{4} = 2$ in the toy; $\sqrt{128}$ in Llama 3.1 8B), used to scale dot products before softmax. |
 | `-∞` | Negative infinity; placed on future positions by the causal mask so $e^{-\infty} = 0$ (`0%` attention weight). |
 | `⊙` | Element-wise multiplication: multiply matching entries of two equal-length lists (`[a, b] ⊙ [c, d] = [a×c, b×d]`). |
-| $e^{z/T}$ | Softmax weight for raw logit `z` divided by temperature `T`. |
-| `≈` | Approximately equal to, used when decimals are rounded for display. |
+| $e^{z/T}$ | Unnormalized weight for logit `z` at temperature `T > 0`. Softmax divides it by the sum of all such weights. |
+| `N`, `B` | Sequence length in tokens (`N`) and concurrent decode batch size in requests (`B`). |
+| `≈` | Approximately equal to, shown when decimals are rounded for display. |
 
-### Key terms in pipeline order
+### Glossary of terms
 
-**Token, tokenizer, and token ID**\
-A token is a piece of text (word, subword, or punctuation) from a fixed vocabulary. The tokenizer splits input text into tokens and assigns each a zero-based integer ID.
+Activation matrix
+: Live per-request grid of numbers flowing between layers, distinct from shared frozen weights. ([Embeddings](#prefill-begins-text-tokens-and-embeddings))
 
-**Weights (parameters)**\
-Fixed numbers learned during training (or hand-picked in our toy model) that stay in GPU memory and are shared across requests.
+Attention head
+: Each head uses its own query to compute a weighted blend of values. The toy has one head of width 4. In Llama 3.1 8B, the 32 query heads each have width 128. Each group of four shares one set of keys and values. ([Transformer block](#inside-one-transformer-block))
 
-**Embedding and embedding table**\
-An embedding is the list of numbers representing one token. The embedding table is a frozen lookup table storing one row per vocabulary entry.
+Batching
+: Processing `B` active decode requests together (`[B, 4096]`) so they share weight reads from HBM while each still reads its own KV cache. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**Activation matrix**\
-The live per-request grid of numbers flowing through the model's layers (distinct from shared frozen weights).
+Causal mask
+: Rule setting attention scores for future positions to `-∞` before softmax so a token cannot peek ahead. ([Transformer block](#inside-one-transformer-block))
 
-**Transformer block (layer) and residual stream**\
-One repeating processing block (32 in Llama 3.1 8B, 2 in the toy) that adds self-attention and MLP updates onto a running sum called the residual stream.
+Decode
+: Sequential generation phase that processes one newly generated token at a time using the KV cache until `STOP` or a length limit. ([Big picture](#how-a-reply-is-generated), [Decode](#decode-generating-one-token-at-a-time))
 
-**RMSNorm**\
-Root Mean Square Normalization; rescales a copy of each row using its root mean square and learned scale factors so layer inputs stay on a steady scale.
+Embedding and embedding table
+: An embedding is the numeric vector representing one token; the embedding table is the frozen lookup table holding one row per vocabulary entry. ([Embeddings](#prefill-begins-text-tokens-and-embeddings))
 
-**Self-attention and attention head**\
-The step where each position compares its Query (`Q`) against allowed Keys (`K`) to compute weights and blend Values (`V`). Multi-head attention runs several heads in parallel.
+FlashAttention
+: Attention kernel that tiles score, softmax, and value updates inside on-chip SRAM so prefill avoids storing an `N × N` score matrix in HBM. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**RoPE (Rotary Position Embeddings)**\
-Rotates pairs of entries in `Q` and `K` by position-dependent angles so attention scores reflect relative token distance.
+FLOPs
+: Floating-point operations; a count of arithmetic work (`33.6B` for a 1,000-token `W_Q` prefill projection vs. `33.6M` for 1 decode token). ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**Causal mask**\
-Prevents tokens from attending to future positions by setting future attention scores to `-∞` before softmax.
+GQA (Grouped Query Attention)
+: Attention design where groups of query heads share one key and value head; Llama 3.1 8B shares 8 KV heads across 32 query heads (4:1), cutting KV cache storage 75% compared with 32 KV heads. ([KV cache](#what-the-kv-cache-remembers))
 
-**SwiGLU MLP and SiLU**\
-A feed-forward network transforming each row independently: two projections widen each row into `gate` and `up`, the smooth `SiLU` curve scales `gate`, both multiply entry-by-entry (`⊙`), and `W_down` projects back.
+Greedy decoding
+: Selection rule that skips sampling and picks the token ID with the highest raw logit. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
 
-**LM head and logits**\
-The final projection matrix that turns the last token's vector into one unbounded raw score (logit) per vocabulary entry.
+HBM (VRAM)
+: High-bandwidth GPU main memory (`80 GB` on an H100 SXM) holding frozen weights, per-request KV caches, and temporary activations. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**Softmax and temperature (`T`)**\
-Softmax converts raw scores into probabilities summing to `100%`. Lowering `T` sharpens top candidates; raising `T` flattens the spread.
+ITL (inter-token latency)
+: Time between consecutive visible output tokens during decode, measured in `ms/token`; often paced by HBM bandwidth for a single sequence. ([Big picture](#how-a-reply-is-generated), [Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**Greedy decoding vs. sampling (`Top-k`, `Top-p`)**\
-Greedy always picks the highest logit. Sampling draws randomly from the probability distribution, optionally after `Top-k` (keep top `k` tokens) or `Top-p` (keep the smallest top set summing to at least `p`) trims the tail.
+KV cache
+: Per-block GPU memory storing past rotated keys (`K`) and unrotated values (`V`) so decode steps attend to earlier tokens without recomputing them. ([KV cache](#what-the-kv-cache-remembers))
 
-**KV cache and GQA (Grouped Query Attention)**\
-Per-block GPU memory storing past rotated `K` and unrotated `V` vectors so decode steps do not recompute earlier tokens. GQA shares one KV head across groups of query heads (4:1 in Llama 3.1 8B) to reduce cache size by 75%.
+L2 cache
+: On-chip GPU cache shared across all SMs (`50 MB` on an H100 SXM), faster than HBM but too small to hold Llama 3.1 8B's `~16 GB` of weights. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
 
-**Prefill, decode, TTFT, and ITL**\
-Prefill reads all prompt tokens in parallel (contributing to time to first token, TTFT). Decode emits one token per sequential pass (setting inter-token latency, ITL).
+LM head
+: Final learned matrix multiplying the last token's normalized vector to produce one raw logit per vocabulary token. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
 
-**HBM (VRAM), L2 cache, SM, SRAM, registers, and Tensor Cores**\
-GPU hardware hierarchy: large main memory (HBM/VRAM) feeds shared on-chip L2 cache, which streams small rectangles called **tiles** into streaming multiprocessors (SMs) holding fast L1/shared SRAM, register files, and matrix-multiply Tensor Cores.
+Logit
+: One unbounded raw score per vocabulary token output by the LM head; can be zero or negative and ranks candidates before softmax. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
 
-**FlashAttention and FLOPs**\
-FlashAttention computes tiled attention in on-chip SRAM so prefill never stores an `N × N` score matrix in HBM. FLOPs measure floating-point arithmetic operations.
+Prefill
+: First GPU phase that processes all prompt tokens in parallel, populates the KV cache, and predicts the first reply token. ([Big picture](#how-a-reply-is-generated), [Embeddings](#prefill-begins-text-tokens-and-embeddings))
+
+Query (`Q`), Key (`K`), Value (`V`)
+: Three projections of each token inside self-attention: `Q` searches for matches, `K` advertises what matches, and `V` supplies the content blended into the output. ([Transformer block](#inside-one-transformer-block))
+
+Residual stream
+: Running sum carried through every Transformer block, onto which self-attention and MLP updates are added instead of overwriting earlier values. ([Transformer block](#inside-one-transformer-block))
+
+RMSNorm
+: Root Mean Square Normalization; rescales a copy of each row using its root mean square and learned scale factors so branch inputs stay on a steady scale. ([Transformer block](#inside-one-transformer-block))
+
+RoPE (Rotary Position Embeddings)
+: Rotates each coordinate pair in `Q` and `K` at its own rate so scores reflect relative token positions. The values `V` stay unrotated. ([Transformer block](#inside-one-transformer-block), [Decode](#decode-generating-one-token-at-a-time))
+
+Sampling
+: Picking a token ID at random in proportion to post-softmax probabilities, often after temperature scaling and Top-k or Top-p filtering. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
+
+Self-attention
+: Step where each token scores its query against current and earlier keys, converts scores to weights with softmax, and blends value vectors. ([Transformer block](#inside-one-transformer-block))
+
+SM (streaming multiprocessor)
+: One of the GPU's parallel compute cores (`132` on an H100 SXM), containing L1/shared SRAM, a register file, and Tensor Cores. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+
+Softmax
+: Exponentiates each score and divides by the sum of the exponentials. The weights sum to `100%` across positions in attention or across tokens in the vocabulary. A position masked with `-∞` gets zero weight. ([Transformer block](#inside-one-transformer-block), [Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
+
+SRAM and register file
+: Small, fast on-chip memory inside each SM (on H100 SXM: `256 KB` of L1/shared SRAM with up to `228 KB` shared, plus a separate `256 KB` register file) holding active tiles during computation. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+
+SwiGLU MLP and SiLU
+: Feed-forward network refining each token row independently: two projections widen each row into `gate` and `up`, the smooth `SiLU` curve scales `gate`, both multiply entry-by-entry (`⊙`), and `W_down` projects back. ([Transformer block](#inside-one-transformer-block))
+
+Temperature (`T`)
+: Divisor applied to logits before output softmax ($e^{z/T}$); lower `T` concentrates probability on top scores, higher `T` spreads it more evenly. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
+
+Tensor Cores
+: Dedicated matrix-multiply units inside each SM that process weight and activation tiles. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+
+Tile
+: Small rectangular slice of a weight or activation matrix streamed from HBM through L2 into an SM for Tensor Core math. ([Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+
+Token, tokenizer, and token ID
+: A token is a piece of text from a fixed vocabulary (often keeping a leading space, such as `" world"`). The tokenizer splits text into tokens and assigns each a zero-based integer ID. ([Big picture](#how-a-reply-is-generated), [Embeddings](#prefill-begins-text-tokens-and-embeddings))
+
+Top-k and Top-p
+: Pre-sampling filters that trim low-probability tail tokens and rescale survivors to `100%`: Top-k keeps the `k` highest-probability tokens; Top-p keeps the smallest top set whose pre-filter probabilities reach at least `p`. ([Logits and sampling](#choosing-the-first-token-logits-softmax-and-sampling))
+
+Transformer block (layer)
+: One repeating processing unit (32 in Llama 3.1 8B, 2 in the toy) combining RMSNorm, self-attention, SwiGLU MLP, and two residual additions. ([Transformer block](#inside-one-transformer-block))
+
+TTFT (time to first token)
+: Wait from submitting a prompt until the first reply token appears; includes prefill and often becomes compute-bound on long prompts. ([Big picture](#how-a-reply-is-generated), [Inside the GPU](#inside-the-gpu-memory-tiles-and-why-decode-feels-slower))
+
+Weights (parameters)
+: Fixed numbers learned during training (or hand-picked in our toy model) that stay resident in GPU memory and are shared across requests. ([Big picture](#how-a-reply-is-generated))
