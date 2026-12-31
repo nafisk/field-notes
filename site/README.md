@@ -5,7 +5,7 @@ The [first guide](guides/01-language-models/index.md) and its diagram are the on
 From this directory, with [Blood 0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29) and Python 3 on your path, run
 
 ```sh
-blood pkg fetch --frozen
+blood pkg fetch
 blood run --frozen
 python3 check.py
 ```
