@@ -8,7 +8,7 @@
   color-scheme: dark;
   --paper: #141414;
   --ink: #ededed;
-  --link: #94baff;
+  --link: #99ceff;
   --muted: #aaa;
   --line: #393939;
   --soft: #242424;
@@ -19,7 +19,15 @@
 }
 * {box-sizing: border-box}
 body {margin: 0; padding: 0 clamp(16px, 4vw, 36px)}
-main {max-width: 748px; margin: 56px auto}
+main {
+  display: flex;
+  flex-direction: column;
+  max-width: 748px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 56px 0 24px;
+}
 .reader {max-width: 721px}
 h1, h2, h3 {line-height: 1.25; font-weight: 650; letter-spacing: -.02em}
 a {color: var(--link)}
@@ -39,9 +47,12 @@ header {margin-bottom: 15px}
 .row span:last-child {text-decoration: underline; text-underline-offset: .18em}
 .row:hover span:last-child {text-decoration-thickness: 2px}
 .number {color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums}
-.back {font-size: 14px}
-footer {margin-top: 36px; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
-.reader h1 {font-size: 28px; margin: 18px 0}
+.back {font-size: 14px; align-self: flex-start}
+.layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
+footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
+.reader h1 {font-size: 28px; margin: 18px 0 6px}
+.intro {margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line)}
+.intro p {margin: 0; line-height: 1.55; color: var(--muted)}
 .layout {position: relative}
 .contents {position: absolute; top: 0; left: calc(100% + 44px); width: 172px; height: 100%}
 .contents nav {position: sticky; top: 32px; max-height: calc(100vh - 64px); overflow: auto; font-size: 14px}
@@ -53,14 +64,25 @@ footer {margin-top: 36px; border-top: 1px solid var(--line); padding-top: 16px; 
 .layout > details {display: none}
 article {overflow-wrap: anywhere; line-height: 1.55}
 article > *, article details > :not(summary), article blockquote > * {margin: 0 0 1.15em}
-article h2 {font-size: 20px; line-height: 1.2; margin: 40px 0 11px; scroll-margin-top: 26px}
-article > p:first-child {color: var(--muted)}
+article h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 40px 0 11px;
+  scroll-margin-top: 26px;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 52%, var(--paper));
+  text-decoration-thickness: 1px;
+  text-underline-offset: .34em;
+  padding-bottom: 8px;
+}
+article > h2:first-child {margin-top: 0}
 article h3 {font-size: 18px; margin: 1.25em 0 .5em}
 article :is(h4, h5, h6) {font-size: 1em; margin: 1.25em 0 .5em}
 article hr {border: 0; border-top: 1px solid var(--line); margin: 2em 0}
 article summary {cursor: pointer; padding: .75em 0; font-weight: 550}
 article summary:focus-visible {outline-offset: -2px}
-article summary::marker {color: var(--muted)}
+summary::marker {color: var(--link)}
 article details {border-block: 1px solid var(--line)}
 article details[open] {padding-bottom: .85em}
 article details > :last-child, article blockquote > :last-child {margin-bottom: 0}
@@ -92,14 +114,14 @@ th {background: var(--soft)}
   .layout > details[open] {max-height: 70vh; overflow: auto; padding-bottom: 10px}
   .layout > details a {display: block; padding: 6px 0; font-size: 15px}
   .layout > details summary {font-size: 14px; padding: 10px 0; cursor: pointer}
-  .reader h1 {margin-bottom: 8px}
+  .intro {margin-bottom: 0}
   article h2 {scroll-margin-top: 58px}
 }
 @media(scripting: none) {
   .layout > details[open] {position: static; max-height: none}
 }
 @media(max-width: 670px) {
-  main {margin: 28px auto}
+  main {padding-top: 28px}
   .home input {font-size: 16px}
   .row {padding: 7px 0; gap: 12px}
   .reader h1 {font-size: 26px}

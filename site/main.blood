@@ -38,7 +38,8 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
     let blocks = source.split("\n\n")
     assert blocks.len() >= 3 && blocks[0].starts_with("# ")
     let title = blocks[0][2..blocks[0].len()].clone()
-    let body = source[blocks[0].len() + 2..source.len()].clone()
+    let (intro, _) = render(blocks[1], image)
+    let body = source[blocks[0].len() + blocks[1].len() + 4..source.len()].clone()
     let (html, links) = render(body, image)
     let script = web.Head.Tag.script(js)
     let home_canonical = site.canonical("/")
@@ -79,6 +80,7 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
         v.main(class: "reader", id: "top") { v =>
             v.link(home, class: "back") { v => v.text("← nGuides") }
             v.h1 { v => v.text(title) }
+            v.div(class: "intro") { v => v.html(web.Html.trusted(intro)) }
             v.div(class: "layout") { v =>
                 v.html(web.Html.trusted("<aside class=\"contents\"><nav aria-label=\"On this page\"><strong>On this page</strong>${links}</nav></aside>"))
                 v.html(web.Html.trusted("<details><summary>On this page</summary><nav aria-label=\"Sections\">${links}</nav></details>"))
