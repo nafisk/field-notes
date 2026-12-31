@@ -2,7 +2,7 @@ namespace nguides
 
 // ponytail: rely on the pinned Markdown renderer's one-line headings and single figure.
 priv fn render(body: str, image: str) -> (str, str) {
-    let html = md.to_html(body)
+    let html = decorate(md.to_html_with(body, md.Options { flavor: .Gfm, heading_ids: true }))
     let links = ""
     let lines = html.split("\n")
     for i in 0..lines.len() {
@@ -37,8 +37,8 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
     let source = markdown.replace("\r\n", "\n")
     let blocks = source.split("\n\n")
     assert blocks.len() >= 3 && blocks[0].starts_with("# ")
-    let title = blocks[0].replace("# ", "")
-    let body = source.replace("${blocks[0]}\n\n", "")
+    let title = blocks[0][2..blocks[0].len()].clone()
+    let body = source[blocks[0].len() + 2..source.len()].clone()
     let (html, links) = render(body, image)
     let script = web.Head.Tag.script(js)
     let home_canonical = site.canonical("/")
@@ -67,6 +67,7 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
                 }
             }
             v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No matching guides.</p>"))
+            v.footer { v => v.text("© 2026 Nafis Khan") }
         }
     }
     let guide_canonical = site.canonical("/language-models/")
@@ -84,7 +85,7 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
                 v.el("article") { v => v.html(web.Html.trusted(html)) }
             }
             v.footer { v =>
-                v.link(home) { v => v.text("← nGuides") }
+                v.span { v => v.text("© 2026 Nafis Khan") }
                 v.link("#top") { v => v.text("Back to top ↑") }
             }
         }

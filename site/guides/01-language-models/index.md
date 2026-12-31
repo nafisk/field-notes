@@ -60,7 +60,7 @@ The output of one block becomes the input to the next. By the last layer, the ve
 
 The model converts the last vector into a list of scores called **logits**, one per vocabulary entry. A function called softmax turns these scores into a probability distribution.
 
-Here’s an invented distribution to make the choice concrete. These numbers are illustrative.
+Suppose the model assigns the following probabilities. These numbers are illustrative.
 
 | Possible continuation | Probability |
 |:----------------------|------------:|
@@ -71,24 +71,27 @@ Here’s an invented distribution to make the choice concrete. These numbers are
 
 A greedy decoder picks the highest score. A sampling decoder draws a token from a distribution, so a less likely continuation can still win. Temperature adjusts how concentrated the distribution is before sampling.
 
-If the decoder picks “ the”, the model may continue with “ city of Paris”. Two different first choices can still give the reader the same answer.
+<details>
+<summary>Can two different choices lead to the same answer?</summary>
+
+Yes. One sequence starts with “ Paris”. Another starts with “ the” and continues with “ city of Paris”. Both name the same city. The probabilities above describe just the <u>next token</u>.
+
+</details>
 
 ## Generating the response
 
 Suppose the decoder picks “ Paris”. That token now belongs to the input. On the next step, the model predicts what follows “The capital of France is Paris”. A period would be a reasonable choice.
 
-Here’s the whole loop in pseudocode.
+In this simplified Python loop, `model(tokens)` returns one set of scores per position. We take the last set with `[-1]` and pass it to `choose`. The loop stops when the model picks the end token or we reach 100 steps.
 
-```text
+```python
 tokens = encode(prompt)
-
-while there_is_room(tokens):
-    scores = model(tokens).last_position
-    next_token = choose(scores)
-    if next_token is a stop token:
+for _ in range(100):
+    scores = model(tokens)[-1]
+    token = choose(scores)
+    if token == END:
         break
-    tokens.append(next_token)
-    emit(next_token)
+    tokens.append(token)
 ```
 
 The short version hides an important optimization. Many implementations save the keys and values from previous positions in a **KV cache**. That lets the model reuse work it already did when processing the prompt.

@@ -1,0 +1,76 @@
+namespace nguides
+
+// Tokenize only the code payload. Escape every slice again before inserting spans.
+priv fn highlight(language: str, escaped: str) -> str {
+    let lexer = syntax.start(language)
+    if lexer.language is .Plain { return escaped.clone() }
+    let lines = html.decode_entities(escaped).split("\n")
+    let spans: Vec<syntax.Span> = []
+    let output = ""
+    for i in 0..lines.len() {
+        if i > 0 { output.push("\n") }
+        let line = lines[i]
+        syntax.lex_line(mut lexer, line, mut spans)
+        for j in 0..spans.len() {
+            let span = spans[j]
+            let text = web.escape_html(line[span.start..span.end])
+            if span.tone is .Plain | .Space | .Punctuation | .Operator {
+                output.push(text)
+            } else {
+                let kind = std.text.show(span.tone).replace("Tone.", "")
+                output.push("<span class=\"${kind}\">${text}</span>")
+            }
+        }
+    }
+    output
+}
+
+// Only restore exact, attribute-free formatting tags in prose. Never unescape
+// attributes, inline code, or the full document.
+priv fn decorate(rendered: str) -> str {
+    let tags = rendered.split("<")
+    let output = tags[0].clone()
+    let i = 1u64
+    while i < tags.len() {
+        let part = tags[i]
+        i += 1
+        let end = part.find(">") ?? part.len()
+        assert end < part.len()
+        let tag = part[0..end].clone()
+        let text = part[end + 1..part.len()].clone()
+
+        // GFM renders a standalone raw block as one escaped paragraph.
+        if tag == "p" && i < tags.len() && tags[i].starts_with("/p>") {
+            let block = text.replace("&lt;details&gt;\n", "&lt;details&gt;")
+            let start = "&lt;details&gt;&lt;summary&gt;"
+            let close = "&lt;/summary&gt;"
+            if block.starts_with(start) && block.ends_with(close) {
+                let label = block[start.len()..block.len() - close.len()]
+                output.push("<details><summary>${label}</summary>\n")
+                i += 1
+                continue
+            }
+            if block == "&lt;/details&gt;" {
+                output.push("</details>\n")
+                i += 1
+                continue
+            }
+        }
+
+        output.push("<${tag}>")
+        if tag.starts_with("code class=\"language-") {
+            let language = tag.split("\"")[1].replace("language-", "")
+            output.push(highlight(language, text))
+        } else if tag == "code" || !text.contains("&lt;") {
+            output.push(text)
+        } else {
+            let prose = text.clone()
+            for name in ["u", "sub", "sup", "kbd", "mark"] {
+                prose = prose.replace("&lt;${name}&gt;", "<${name}>")
+                    .replace("&lt;/${name}&gt;", "</${name}>")
+            }
+            output.push(prose)
+        }
+    }
+    output
+}

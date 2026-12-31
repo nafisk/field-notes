@@ -48,7 +48,7 @@ if (input) {
     }
   }
 } else {
-  const menu = document.querySelector('details')
+  const menu = document.querySelector('.layout > details')
   menu.addEventListener('click', e => {
     if (e.target.closest('a')) menu.open = false
   })
@@ -73,6 +73,7 @@ if (input) {
       nav.scrollTop = current.offsetTop - nav.clientHeight / 2
     }
   }
+  document.querySelector('article').addEventListener('toggle', trackSection, true)
   window.addEventListener('scroll', trackSection, {passive:true})
   window.addEventListener('resize', trackSection)
   window.addEventListener('load', trackSection)
