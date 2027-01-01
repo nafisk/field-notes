@@ -158,6 +158,22 @@ function linkGlossary() {
     if (!slug || guide.getElementById(id)) continue
     term.id = id
     term.tabIndex = -1
+    // Leave trailing section references like "([Overview](#overview))" in the appendix.
+    const definition = term.nextElementSibling
+    const body = guide.createRange()
+    body.selectNodeContents(definition)
+    if (definition.lastChild?.data === ')') {
+      let link = definition.lastChild.previousSibling
+      while (link?.matches?.('a[href^="#"]')) {
+        const before = link.previousSibling
+        if (before?.data?.endsWith(' (')) body.setEnd(before, before.length - 2)
+        if (before?.data !== ', ') break
+        link = before.previousSibling
+      }
+    }
+    const content = guide.createElement('span')
+    content.className = 'glossary-definition'
+    body.surroundContents(content)
     for (const name of names) {
       // Parenthesized expansions share a link. Skip single-letter notation.
       const aliases = name.split(/[()]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 1)

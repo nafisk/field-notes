@@ -110,6 +110,99 @@ if (input) {
 }
 
 const article = document.querySelector('article')
+if (article?.querySelector('.glossary-link') && 'showPopover' in HTMLElement.prototype) {
+  const card = document.createElement('div')
+  card.className = 'definition-card'
+  card.popover = 'auto'
+  card.setAttribute('role', 'dialog')
+  card.setAttribute('aria-labelledby', 'definition-title')
+  card.setAttribute('aria-describedby', 'definition-text')
+  card.innerHTML = `<button aria-label="Close definition">×</button>
+    <strong id="definition-title"></strong>
+    <div id="definition-text"></div>
+    <a class="definition-link">View in glossary <span aria-hidden="true">↓</span></a>`
+  document.body.append(card)
+  const jump = card.querySelector('a')
+  const close = card.querySelector('button')
+  let active, timer, pinned
+
+  function position() {
+    if (!active) return
+    const rect = active.getBoundingClientRect()
+    const top = (menu?.offsetHeight || 0) + 12
+    if (rect.bottom < top - 12 || rect.top > innerHeight) return card.hidePopover()
+    const above = rect.top - top - 8
+    const below = innerHeight - rect.bottom - 20
+    card.style.maxHeight = Math.floor(Math.max(above, below)) + 'px'
+    const left = rect.left + (rect.width - card.offsetWidth) / 2
+    card.style.left = Math.max(12, Math.min(left, root.clientWidth - card.offsetWidth - 12)) + 'px'
+    card.style.top = (below >= card.offsetHeight ? rect.bottom + 8 : rect.top - card.offsetHeight - 8) + 'px'
+  }
+
+  function show(link, term, definition, pin) {
+    clearTimeout(timer)
+    if (active !== link) {
+      if (active) card.hidePopover()
+      active = link
+      link.setAttribute('aria-expanded', 'true')
+      card.querySelector('strong').textContent = term.textContent
+      card.querySelector('#definition-text').replaceChildren(definition.cloneNode(true))
+      jump.href = link.hash
+      card.showPopover({source: link})
+      card.scrollTop = 0
+      position()
+    }
+    pinned = pin
+    if (pin) close.focus({preventScroll: true})
+  }
+
+  function leave() {
+    clearTimeout(timer)
+    if (!pinned) timer = setTimeout(() => card.hidePopover(), 220)
+  }
+  card.addEventListener('beforetoggle', event => {
+    if (event.newState === 'closed') {
+      clearTimeout(timer)
+      active.setAttribute('aria-expanded', 'false')
+      active = null
+      pinned = false
+    }
+  })
+  card.onpointerenter = () => clearTimeout(timer)
+  card.onpointerleave = leave
+  card.addEventListener('focusout', event => {
+    if (event.relatedTarget && !card.contains(event.relatedTarget)) card.hidePopover()
+  })
+  close.onclick = () => card.hidePopover()
+  card.onclick = event => {
+    if (event.target.closest('a')) card.hidePopover()
+  }
+  window.addEventListener('resize', position)
+  window.addEventListener('scroll', position, {passive: true})
+  for (const link of article.querySelectorAll('.glossary-link')) {
+    const term = document.getElementById(decodeURIComponent(link.hash.slice(1)))
+    const definition = term?.nextElementSibling?.querySelector('.glossary-definition')
+    if (!definition) continue
+    link.setAttribute('aria-haspopup', 'dialog')
+    link.setAttribute('aria-expanded', 'false')
+    link.onpointerenter = event => {
+      if (event.pointerType !== 'mouse' || pinned) return
+      clearTimeout(timer)
+      timer = setTimeout(() => show(link, term, definition, false), 250)
+    }
+    link.onpointerleave = leave
+    // Native outside-click dismissal can run before the trigger receives its click.
+    let wasOpen
+    link.onpointerdown = () => { wasOpen = active === link && pinned }
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      if (event.detail && wasOpen) card.hidePopover()
+      else show(link, term, definition, true)
+    }
+  }
+}
+
 const positionKey = 'field-notes:position:' + location.pathname
 
 function savePosition() {

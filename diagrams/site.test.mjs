@@ -45,7 +45,7 @@ Value (V)
 ### Glossary
 
 Token and token ID
-: An item and its identifier.
+: An item and its \`identifier\`. ([Shared](#shared), [Glossary](#glossary))
 
 Value (V)
 : An attention vector.
@@ -358,12 +358,13 @@ async function checkNavigation(t, cwd) {
   const errors = []
   const fetched = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.route('https://example.test/field-notes/**', route => {
+  const serve = route => {
     const path = new URL(route.request().url()).pathname
     if (route.request().resourceType() === 'fetch') fetched.push(path)
     const file = path.slice('/field-notes/'.length) + (path.endsWith('/') ? 'index.html' : '')
     return route.fulfill({ path: join(cwd, 'dist', file) })
-  })
+  }
+  await page.route('https://example.test/field-notes/**', serve)
   await page.goto('https://example.test/field-notes/')
   await checkTitleAlignment(page)
   const search = page.getByRole('searchbox')
@@ -386,10 +387,51 @@ async function checkNavigation(t, cwd) {
   assert.deepEqual(await links.allTextContents(), ['tokens', 'token IDs', 'Value'])
   const definition = page.locator('#glossary-token')
   assert.equal(await definition.isVisible(), false)
-  await links.nth(1).click()
+  const card = page.getByRole('dialog')
+  const term = links.nth(1)
+  const top = await page.evaluate(() => scrollY)
+  await term.hover()
+  await card.waitFor({ state: 'visible', timeout: 3000 })
+  await card.hover()
+  assert.equal(await card.locator('strong').innerText(), 'Token and token ID')
+  assert.equal(await card.locator('code').textContent(), 'identifier')
+  assert.equal(await card.locator('a').count(), 1)
+  assert.equal(await card.locator('a').getAttribute('href'), '#glossary-token')
+  await term.click()
+  assert.equal(await term.getAttribute('aria-expanded'), 'true')
+  assert.equal(await definition.isVisible(), false)
+  assert.equal(await page.evaluate(() => scrollY), top)
+  assert.equal(new URL(page.url()).hash, '')
+  await page.keyboard.press('Escape')
+  assert(await card.isHidden())
+  assert.equal(await term.getAttribute('aria-expanded'), 'false')
+  assert(await term.evaluate(el => document.activeElement === el))
+  await links.last().press('Enter')
+  assert.equal(await card.locator('#definition-text').innerText(), 'An attention vector.')
+  await card.getByRole('button', { name: 'Close definition' }).click()
+  assert(await card.isHidden())
+  await term.press('Enter')
+  await page.keyboard.press('Tab')
+  assert(await card.locator('.definition-link').evaluate(el => document.activeElement === el))
+  await page.keyboard.press('Tab')
+  assert(await card.isHidden())
+  await term.press('Enter')
+  await card.getByRole('link', { name: 'View in glossary' }).click()
+  assert(await card.isHidden())
   await definition.waitFor({ state: 'visible', timeout: 3000 })
   assert.equal(await page.locator(':target').textContent(), 'Token and token ID')
   await page.goBack()
   assert.equal(new URL(page.url()).hash, '')
+
+  const phone = await browser.newPage({ hasTouch: true, viewport: {width: 320, height: 568} })
+  await phone.route('https://example.test/field-notes/**', serve)
+  await phone.goto('https://example.test/field-notes/second/')
+  const trigger = phone.locator('.glossary-link').first()
+  await trigger.tap()
+  const bounds = await phone.getByRole('dialog').boundingBox()
+  assert(bounds.x >= 0 && bounds.x + bounds.width <= 320)
+  assert(bounds.y >= 0 && bounds.y + bounds.height <= 568)
+  await trigger.tap()
+  assert(await phone.getByRole('dialog').isHidden())
   assert.deepEqual(errors, [])
 }
