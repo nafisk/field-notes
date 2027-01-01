@@ -41,13 +41,13 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
   const script = await asset('reader.js')
   const worker = await asset('sw.js')
   const css = await asset('theme.css') + await asset('style.css')
-  const url = '/nGuides/sample/'
-  const svg = '/nGuides/assets/diagram.abcdef012345.svg'
+  const url = '/field-notes/sample/'
+  const svg = '/field-notes/assets/diagram.abcdef012345.svg'
   const pageRequests = []
   let revision = 1
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'max-age=600')
-    if (req.url === '/nGuides/sw.js' || req.url.endsWith('.js')) {
+    if (req.url === '/field-notes/sw.js' || req.url.endsWith('.js')) {
       res.setHeader('Content-Type', 'application/javascript')
       return res.end(req.url.endsWith('/sw.js') ? worker : script)
     }
@@ -55,10 +55,10 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
       res.setHeader('Content-Type', 'image/svg+xml')
       return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
     }
-    if (req.url === '/nGuides/') {
+    if (req.url === '/field-notes/') {
       pageRequests.push(req.url)
       res.setHeader('Content-Type', 'text/html')
-      return res.end(`<script defer src="/nGuides/assets/reader.123456789abc.js"></script>
+      return res.end(`<script defer src="/field-notes/assets/reader.123456789abc.js"></script>
         <input type="search"><li><a class="row" href="${url}">Guide</a></li><p id="empty"></p>`)
     }
     if (req.url !== url) return res.writeHead(404).end()
@@ -69,7 +69,7 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
     const link = '<a href="#next">Next</a>'
     res.setHeader('Content-Type', 'text/html')
     res.end(`<!doctype html><html data-revision="${String(revision).padStart(16, '0')}">
-      <style>${css}</style><script defer src="/nGuides/assets/reader.123456789abc.js"></script>
+      <style>${css}</style><script defer src="/field-notes/assets/reader.123456789abc.js"></script>
       <main class="reader"><div class="layout">
         <aside class="contents"><nav><strong>On this page</strong>${link}</nav></aside>
         <details><summary>On this page</summary><nav>${link}</nav></details>
@@ -89,7 +89,7 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
     page.setDefaultTimeout(6000)
     const address = 'http://127.0.0.1:' + server.address().port + url
     const agePage = hours => page.evaluate(async hours => {
-      const cache = await caches.open('nguides-guides-v1')
+      const cache = await caches.open('field-notes-guides-v1')
       const saved = await cache.match(location.pathname)
       const headers = new Headers(saved.headers)
       headers.set('Date', new Date(Date.now() - hours * 3600000).toUTCString())
@@ -115,7 +115,7 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
     const session = await page.context().newCDPSession(page)
     await session.send('ServiceWorker.enable')
     await agePage(23)
-    const home = new URL('/nGuides/', address).href
+    const home = new URL('/field-notes/', address).href
     await page.goto(home)
     await page.waitForFunction(async () => !!await caches.match(location.pathname))
     await page.goto('about:blank')
@@ -183,7 +183,7 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
     pageRequests.length = 0
     await page.goto('about:blank')
     await page.goto(home)
-    assert.deepEqual(pageRequests, ['/nGuides/'])
+    assert.deepEqual(pageRequests, ['/field-notes/'])
     await page.close()
   }
 })

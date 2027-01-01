@@ -1,4 +1,4 @@
-const pages = 'nguides-guides-v1'
+const pages = 'field-notes-guides-v1'
 const day = 86400000
 const root = document.documentElement
 const input = document.querySelector('input[type=search]')
@@ -68,7 +68,7 @@ if (input) {
   const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))))
   if (!navigator.connection?.saveData) {
     function warm(container) {
-      for (const img of container.querySelectorAll('img[loading="lazy"][src^="/nGuides/assets/diagram."]')) {
+      for (const img of container.querySelectorAll('img[loading="lazy"][src^="/field-notes/assets/diagram."]')) {
         img.loading = 'eager'
       }
     }
@@ -110,7 +110,7 @@ if (input) {
 }
 
 const article = document.querySelector('article')
-const positionKey = 'nGuides:position:' + location.pathname
+const positionKey = 'field-notes:position:' + location.pathname
 
 function savePosition() {
   if (!window.scrollY) return
@@ -172,10 +172,10 @@ function offerUpdate() {
 // its loaded assets from the HTTP cache without requesting lazy images.
 async function seedPage() {
   const cache = await caches.open(pages)
-  const assets = await caches.open('nguides-assets-v1')
+  const assets = await caches.open('field-notes-assets-v1')
   const options = {cache: 'force-cache', mode: 'same-origin'}
   for (const {name} of performance.getEntriesByType('resource')) {
-    if (name.startsWith(location.origin + '/nGuides/assets/') && /\.[a-f0-9]{12}\.(js|woff2|svg)$/.test(name)) {
+    if (name.startsWith(location.origin + '/field-notes/assets/') && /\.[a-f0-9]{12}\.(js|woff2|svg)$/.test(name)) {
       assets.add(new Request(name, options)).catch(() => {})
     }
   }
@@ -211,12 +211,12 @@ async function checkGuide() {
   if (revision !== root.dataset.revision) offerUpdate()
 }
 
-if ('serviceWorker' in navigator && 'caches' in window && location.pathname.startsWith('/nGuides/')) {
+if ('serviceWorker' in navigator && 'caches' in window && location.pathname.startsWith('/field-notes/')) {
   window.addEventListener('load', async () => {
     try {
       if (article) restorePosition()
       if (!navigator.serviceWorker.controller) {
-        await navigator.serviceWorker.register('/nGuides/sw.js')
+        await navigator.serviceWorker.register('/field-notes/sw.js')
         if (!location.search && (input || root.dataset.revision)) await seedPage()
       } else if (article && !location.search && root.dataset.revision) {
         await checkGuide()

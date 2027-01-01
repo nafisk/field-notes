@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 @derive(std.Json)
 priv struct Passage {
@@ -65,7 +65,7 @@ priv fn add_course(mut site: web.build.Site, theme: Theme, course: Course, js: s
     }
     for i in 0..course.topics.len() {
         let topic = course.topics[i].title
-        add_page(mut site, theme, routes[i], "${topic} · ${title} · nGuides", course.title, js, css) { v =>
+        add_page(mut site, theme, routes[i], "${topic} · ${title} · Field Notes", course.title, js, css) { v =>
             practice_page(mut v, home, title, course, links, i)
         }
     }

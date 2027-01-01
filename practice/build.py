@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 site = Path(__file__).resolve().parents[1]
 out = site / 'target' / 'practice'
 default_course = Path.home() / 'Documents' / 'Agentic System Design'
-library = Path.home() / 'Documents' / 'nGuides' / 'Practice'
+library = Path.home() / 'Documents' / 'Field Notes' / 'Practice'
 
 
 def slug(text):

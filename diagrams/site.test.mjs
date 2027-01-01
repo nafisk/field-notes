@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core'
 
 test('new guide folders drive the index, routes, section links and per-guide diagrams', async t => {
   const site = resolve(import.meta.dirname, '..')
-  const cwd = await mkdtemp(join(tmpdir(), 'nguides-site-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'field-notes-site-'))
   t.after(() => rm(cwd, { recursive: true, force: true }))
   const files = (await readdir(site)).filter(f => f.endsWith('.blood'))
   for (const f of [...files, 'package.lock', 'assets', 'check.py']) {
@@ -32,6 +32,7 @@ test('new guide folders drive the index, routes, section links and per-guide dia
   run(process.execPath, join(site, 'diagrams/build.mjs'), cwd)
   run('python3', 'check.py')
   const home = await readPage('')
+  assert.match(home, /<title>Field Notes<\/title>/)
   assert.deepEqual([...home.matchAll(/class="number">([0-9]+)</g)].map(m => m[1]), ['02', '11', '100'])
   assert.match(home, /First &amp; foremost/)
   const first = await readPage('first')
@@ -76,6 +77,8 @@ test('new guide folders drive the index, routes, section links and per-guide dia
     page.setDefaultTimeout(3500)
     await page.goto(pathToFileURL(join(local, 'index.html')).href)
     assert.equal(await page.locator('.appearance, #appearance, header .back').count(), 0)
+    assert.equal(await page.locator('h1').innerText(), 'Field Notes')
+    await checkTitleAlignment(page)
     const courseTitle = 'Sample Course Multiple Choice'
     const secondRow = page.locator('.row').nth(1)
     assert.equal(await secondRow.locator('.number').innerText(), '02')
@@ -87,6 +90,8 @@ test('new guide folders drive the index, routes, section links and per-guide dia
     assert.equal(await thirdRow.locator('.number').innerText(), '03')
     await thirdRow.click()
     assert(page.url().endsWith('/databases-indexes.html'))
+    assert.equal(await page.locator('.back').innerText(), '← Field Notes')
+    assert.equal(await page.title(), 'Indexes · Databases Multiple Choice · Field Notes')
     assert.equal(await page.locator('#concepts a').count(), 1)
     assert.equal(await page.locator('.reading,.next-concept').count(), 0)
     const first = page.locator('.choice').first()
@@ -193,6 +198,18 @@ test('new guide folders drive the index, routes, section links and per-guide dia
   }
 })
 
+async function checkTitleAlignment(page) {
+  const viewport = page.viewportSize()
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const starts = await page.locator('.row span:last-child').evaluateAll(
+      spans => spans.map(span => span.getBoundingClientRect().left))
+    assert.equal(new Set(starts).size, 1, 'Titles share one column at ' + width + 'px')
+  }
+  await page.setViewportSize(viewport)
+}
+
 async function checkNavigation(t, cwd) {
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
   t.after(() => browser.close())
@@ -200,13 +217,14 @@ async function checkNavigation(t, cwd) {
   const errors = []
   const fetched = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.route('https://example.test/nGuides/**', route => {
+  await page.route('https://example.test/field-notes/**', route => {
     const path = new URL(route.request().url()).pathname
     if (route.request().resourceType() === 'fetch') fetched.push(path)
-    const file = path.slice('/nGuides/'.length) + (path.endsWith('/') ? 'index.html' : '')
+    const file = path.slice('/field-notes/'.length) + (path.endsWith('/') ? 'index.html' : '')
     return route.fulfill({ path: join(cwd, 'dist', file) })
   })
-  await page.goto('https://example.test/nGuides/')
+  await page.goto('https://example.test/field-notes/')
+  await checkTitleAlignment(page)
   const search = page.getByRole('searchbox')
   await search.fill('missing')
   assert(await page.locator('#empty').isVisible())
@@ -215,8 +233,8 @@ async function checkNavigation(t, cwd) {
   const done = page.waitForEvent('requestfinished', req => req.resourceType() === 'fetch', { timeout: 5000 })
   await page.getByRole('link', { name: /short/ }).focus()
   await done
-  assert.deepEqual(fetched, ['/nGuides/note/'])
+  assert.deepEqual(fetched, ['/field-notes/note/'])
   await search.press('Enter')
-  await page.waitForURL('https://example.test/nGuides/note/')
+  await page.waitForURL('https://example.test/field-notes/note/')
   assert.deepEqual(errors, [])
 }

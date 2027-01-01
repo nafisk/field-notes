@@ -8,8 +8,7 @@
   --muted: #aaa;
   --reference: #ccc;
   --quote: #ddd;
-  --blood: #dc1f3a;
-  --accent: #67e3c4;
+  --accent: #66b5ff;
   accent-color: var(--accent);
 
   --correct: #36e68b;

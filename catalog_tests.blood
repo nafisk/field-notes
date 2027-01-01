@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 test "changing a guide number preserves its route" {
     let (_, original) = guide_path("02-how-dns-works")?

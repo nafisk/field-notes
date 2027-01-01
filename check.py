@@ -8,7 +8,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 import re
 
 root = Path(__file__).parent / "dist"
-base = "https://nafisk.github.io/nGuides/"
+base = "https://nafisk.github.io/field-notes/"
 prefix = urlsplit(base).path
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 expected = {"index.html", "assets/OFL.txt", "sw.js"}

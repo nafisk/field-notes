@@ -1,7 +1,7 @@
 Package {
-    name: "nguides"
+    name: "fieldnotes"
     src: "."
-    entry: "nguides.main"
+    entry: "fieldnotes.main"
     caps: [.Fs, .Stdio]
     deps: [
         Dep { name: "md", source: .Blood }

@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 // Tokenize only the code payload. Escape every slice again before inserting spans.
 priv fn highlight(language: str, escaped: str) -> str {

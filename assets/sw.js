@@ -1,9 +1,9 @@
-// Cache only nGuides routes and content-addressed files. Other Pages projects
+// Cache only Field Notes routes and content-addressed files. Other Pages projects
 // share this origin, including its Cache Storage namespace.
-const assets = 'nguides-assets-v1'
-const page = /^\/nGuides\/(?:[a-z0-9-]+\/)?$/
+const assets = 'field-notes-assets-v1'
+const page = /^\/field-notes\/(?:[a-z0-9-]+\/)?$/
 const hour = 3600000
-const asset = /^\/nGuides\/assets\/(?:favicon\.[a-f0-9]{12}\.png|diagram\.[a-f0-9]{12}\.svg|reader\.[a-f0-9]{12}\.js|geist-latin\.[a-f0-9]{12}\.woff2)$/
+const asset = /^\/field-notes\/assets\/(?:favicon\.[a-f0-9]{12}\.png|diagram\.[a-f0-9]{12}\.svg|reader\.[a-f0-9]{12}\.js|geist-latin\.[a-f0-9]{12}\.woff2)$/
 
 // Ask supporting browsers to wait for our cache lookup instead of racing
 // a speculative navigation request when the worker starts up.
@@ -16,12 +16,12 @@ self.addEventListener('install', event => {
 })
 
 async function fromCache(request, isPage, event) {
-  const cache = await caches.open(isPage ? 'nguides-guides-v1' : assets)
+  const cache = await caches.open(isPage ? 'field-notes-guides-v1' : assets)
   const hit = await cache.match(request)
   if (isPage) {
     // Guides get a background check after one day. After two weeks,
     // prefer the network before retired diagrams disappear from Pages.
-    const limit = new URL(request.url).pathname === '/nGuides/' ? hour : 14 * 24 * hour
+    const limit = new URL(request.url).pathname === '/field-notes/' ? hour : 14 * 24 * hour
     const age = hit && Date.now() - Date.parse(hit.headers.get('Date'))
     if (hit && age >= 0 && age < limit && request.cache !== 'reload') return hit
     const response = await fetch(request).catch(() => null)

@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 priv struct IndexRow {
     number: str
@@ -42,13 +42,13 @@ priv fn index_row(mut v: web.View<()>, row: IndexRow) {
 priv fn homepage(mut v: web.View<()>, home: str, rows: [IndexRow]) {
     v.main(class: "home") { v =>
         v.header { v =>
-            v.h1 { v => v.link(home) { v => v.text("nGuides") } }
-            v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search guides\" autocomplete=\"off\">"))
+            v.h1 { v => v.link(home) { v => v.text("Field Notes") } }
+            v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search Field Notes\" autocomplete=\"off\">"))
         }
         v.ol { v =>
             for i in 0..rows.len() { index_row(mut v, rows[i]) }
         }
-        v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No matching guides.</p>"))
+        v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No results found.</p>"))
         footer(mut v, false)
     }
 }
@@ -70,7 +70,7 @@ priv fn contents(mut v: web.View<()>, links: str) {
 priv fn reader(mut v: web.View<()>, home: str, title: str, body: (mut web.View<()>) -> ()) {
     v.main(class: "reader", id: "top") { v =>
         v.header { v =>
-            v.link(home, class: "back") { v => v.text("← nGuides") }
+            v.link(home, class: "back") { v => v.text("← Field Notes") }
         }
         v.h1 { v => v.text(title) }
         body(mut v)

@@ -10,10 +10,10 @@ let browser
 before(async () => { browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true }) })
 after(async () => { await browser?.close() })
 const render = (html, source, assets) =>
-  renderGuide(browser, html, { source, assets, assetUrl: '/nGuides/assets/' })
+  renderGuide(browser, html, { source, assets, assetUrl: '/field-notes/assets/' })
 
 test('render source files and fences without changing escaped examples', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'nguides-'))
+  const dir = await mkdtemp(join(tmpdir(), 'field-notes-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   await writeFile(join(dir, 'lookup.mmd'), 'flowchart LR\n A[Tokens] --> B[Vectors]')
   const original = '<pre><code class="language-text">&lt;img src="literal.mmd"&gt;</code></pre>'
@@ -33,7 +33,7 @@ test('render source files and fences without changing escaped examples', async t
   const files = (await readdir(dir)).filter(name => name.endsWith('.svg'))
   assert.equal(files.length, 2)
   for (const file of files) {
-    assert.ok(result.includes('/nGuides/assets/' + file))
+    assert.ok(result.includes('/field-notes/assets/' + file))
     assert.match(await readFile(join(dir, file), 'utf8'), /<svg /)
   }
 })
@@ -63,7 +63,7 @@ test('emit native math and preserve currency and literal examples', async () => 
 })
 
 test('choose a local mobile SVG only when supplied and reserve both aspect ratios', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'nguides-svg-'))
+  const dir = await mkdtemp(join(tmpdir(), 'field-notes-svg-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   for (const name of ['one', 'one-mobile', 'two']) {
     const dims = name === 'one-mobile' ? '320 450' : '680 240'
@@ -72,12 +72,12 @@ test('choose a local mobile SVG only when supplied and reserve both aspect ratio
   const html = '<article><p><img src="one.svg" alt="A"></p><p><img src="two.svg" alt="B"></p></article>'
   const result = await render(html, dir, dir)
   assert.equal(result.match(/<picture>/g).length, 1)
-  assert.match(result, /<source media="\(max-width: 599px\)" srcset="\/nGuides\/assets\/diagram\.[a-f0-9]{12}\.svg" width="320" height="450">/)
+  assert.match(result, /<source media="\(max-width: 599px\)" srcset="\/field-notes\/assets\/diagram\.[a-f0-9]{12}\.svg" width="320" height="450">/)
   assert.match(result, /<figure><img alt="B" [^>]*width="680" height="240"/)
 })
 
 test('preserve formatting in figure captions and definition lists', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'nguides-labels-'))
+  const dir = await mkdtemp(join(tmpdir(), 'field-notes-labels-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   await writeFile(join(dir, 'test.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240"/>')
   const html = '<article><p><img src="test.svg" alt="Figure 1A. Description"></p>' +

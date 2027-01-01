@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 priv struct GuideError { message: str }
 

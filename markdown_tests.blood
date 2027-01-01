@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 test "GFM formatting keeps section IDs and text semantics" {
     let (page, links) = render("## A heading\n\n> A quote\n\n- [x] ~~done~~\n- [ ] __next__\n\n---\n\nhttps://example.com\n\n| L | R |\n| --- | ---: |\n| a | b |")

@@ -1,4 +1,4 @@
-name: nGuides Pages
+name: Field Notes Pages
 on:
   push:
     branches: [main]
@@ -72,6 +72,6 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - name: Publish nGuides
+      - name: Publish Field Notes
         id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -46,16 +46,24 @@ header, footer {display: flex; gap: 16px; align-items: center; justify-content: 
 .home h1 a:hover {text-decoration: underline}
 .home input {font: inherit; font-size: 14px; color: inherit; background: none; border: 1px solid var(--line); border-radius: 4px; width: min(42%, 174px); padding: 5px 9px}
 .home input::placeholder {color: var(--muted)}
-.home ol {list-style: none; margin: 0; padding: 0}
-.row {display: flex; align-items: baseline; gap: 18px; padding: 4px 0; text-decoration: none}
+.home ol {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home li:not([hidden]), .row {display: grid; grid-template-columns: subgrid; grid-column: 1 / -1}
+.row {align-items: baseline; padding: 4px 0; text-decoration: none}
 .row:hover {text-decoration: none}
-.row span:last-child {text-decoration: underline; text-underline-offset: .18em}
+.row span:last-child {overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .18em}
 .row:hover span:last-child {text-decoration-thickness: 2px}
 .number {color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums}
 .back {font-size: 14px}
 .layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
 footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
-.blood {color: var(--blood); font-weight: 650; white-space: nowrap; text-decoration: none}
+.blood {color: inherit; font-weight: 650; white-space: nowrap; text-decoration: none}
 .blood svg {width: .65em; height: .93em; margin-right: .26em; vertical-align: -.08em}
 .blood:is(:hover, :focus-visible) {text-decoration: underline}
 .reader h1 {font-size: 28px; margin: 18px 0 6px}
@@ -183,7 +191,8 @@ th {background: var(--soft)}
 @media(max-width: 670px) {
   main {padding-top: 28px}
   .home input {font-size: 16px}
-  .row {padding: 7px 0; gap: 12px}
+  .home ol {column-gap: 12px}
+  .row {padding: 7px 0}
   .reader h1 {font-size: 26px}
 }
 article picture img {width: 100%}

@@ -1,4 +1,4 @@
-namespace nguides
+namespace fieldnotes
 
 // ponytail: Blood owns the route-to-file mapping. Local previews use file URLs
 // so the same pages work from Finder without a server or a client router.
@@ -46,7 +46,7 @@ priv fn add_page(
 
 priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed, std.json.Bad } {
     let site = if local { web.build.Site.for_subpath("target/practice", "") }
-        else { web.build.Site.for_subpath("dist", "/nGuides") }
+        else { web.build.Site.for_subpath("dist", "/field-notes") }
     site.origin = "https://nafisk.github.io"
     site.clean = true
     site.prune = false
@@ -73,14 +73,14 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
             title: guide.title.clone(), href: page_link(site, guide.route),
         })
         if local && i == 0 { add_practice(mut site, theme, mut rows)? }
-        add_page(mut site, theme, guide.route, "${guide.title} · nGuides", guide.description, theme.reader) { v =>
+        add_page(mut site, theme, guide.route, "${guide.title} · Field Notes", guide.description, theme.reader) { v =>
             guide_page(mut v, back, guide)
         }
         routes.push("${guide.folder}\t${guide.route}\n")
     }
     site.add_raw("routes.tsv", routes)
     let home = page_link(site, "/")
-    add_page(mut site, theme, "/", "nGuides", "Guides by Nafis Khan.", theme.reader) { v =>
+    add_page(mut site, theme, "/", "Field Notes", "Guides by Nafis Khan.", theme.reader) { v =>
         homepage(mut v, home, rows)
     }
     let report = site.build()?

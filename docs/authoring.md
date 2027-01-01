@@ -1,10 +1,10 @@
-# Writing and building nGuides
+# Writing and building Field Notes
 
-[Back to nGuides](../README.md) · [Open the published site](https://nafisk.github.io/nGuides/)
+[Back to Field Notes](../README.md) · [Open the published site](https://nafisk.github.io/field-notes/)
 
 ## Add a guide
 
-Create a folder such as `guides/02-how-dns-works/` and put an `index.md` inside it. Keep any diagrams beside that file. The build adds a numbered homepage row, search and prefetch support, and a static page at `/nGuides/how-dns-works/`. No route registration is needed.
+Create a folder such as `guides/02-how-dns-works/` and put an `index.md` inside it. Keep any diagrams beside that file. The build adds a numbered homepage row, search and prefetch support, and a static page at `/field-notes/how-dns-works/`. No route registration is needed.
 
 ```markdown
 # How DNS Works
@@ -36,11 +36,11 @@ npm --prefix diagrams run build
 python3 check.py
 ```
 
-The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to preview with the project URLs. For content changes, rerun the final three commands above. The tests build temporary guides outside the project to exercise ordering, route conflicts, bookmarks, diagrams and links between guides.
+The build replaces the generated `dist/` folder. Mount it at `/field-notes/` to preview with the project URLs. For content changes, rerun the final three commands above. The tests build temporary guides outside the project to exercise ordering, route conflicts, bookmarks, diagrams and links between guides.
 
 ## Add private MCQs
 
-Use [the course template](../practice/example.json) for a new course. Copy it to `~/Documents/nGuides/Practice/` with a descriptive JSON filename and edit that copy. To extend an existing course, append to a topic's `questions` array or add a new entry to `topics`. One file creates one searchable homepage row. Topics become separate scrollable pages in array order. The sidebar, next links, scoring and retries are generated for every page.
+Use [the course template](../practice/example.json) for a new course. Copy it to `~/Documents/Field Notes/Practice/` with a descriptive JSON filename and edit that copy. To extend an existing course, append to a topic's `questions` array or add a new entry to `topics`. One file creates one searchable homepage row. Topics become separate scrollable pages in array order. The sidebar, next links, scoring and retries are generated for every page.
 
 Each question needs a stable string `id`, `stem`, four distinct `options`, an `answer` from A to D, and an `explanation` in Markdown. IDs must be unique within a topic. Keep the course title, topic title and question IDs stable for saved progress. Give a changed question a new ID if its answer choices change.
 
@@ -74,7 +74,7 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 The private homepage lists the courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Local rows use sequential numbers. Public guides retain their folder numbers.
 
-The site uses one dark palette with mint accents. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
+The site uses one dark palette with a single blue accent. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 
 ## How the build works
 
@@ -87,7 +87,7 @@ Blood inlines the stylesheet in both pages. Each page shows fallback text while 
 
 ## Guide updates and diagrams
 
-The [reader](../assets/reader.js) registers a [service worker](../assets/sw.js) under `/nGuides/` after the page loads. The browser saves the homepage, visited guides and up to 256 fingerprinted assets locally. The homepage stays fresh for one hour. A saved guide opens without an update request for 24 hours.
+The [reader](../assets/reader.js) registers a [service worker](../assets/sw.js) under `/field-notes/` after the page loads. The browser saves the homepage, visited guides and up to 256 fingerprinted assets locally. The homepage stays fresh for one hour. A saved guide opens without an update request for 24 hours.
 
 On the next visit after 24 hours, the reader shows the saved guide immediately and checks for changes in the background. When the server confirms that the guide is unchanged, the browser reuses its copy for another day. After 14 days without a successful check, the browser tries to load a current copy first. Offline, it can still show a saved page, though images the reader never loaded may be unavailable.
 

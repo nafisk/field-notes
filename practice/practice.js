@@ -6,6 +6,7 @@ const retry = document.querySelector('#retry')
 const restart = document.querySelector('#restart')
 const mobile = matchMedia('(max-width: 900px)')
 const topic = document.querySelector('#topic').textContent
+// Keep the original storage keys so existing answers and open tabs still work.
 const storageKey = 'nguides:practice:v2:' + JSON.stringify([score.dataset.course, topic])
 const emptyState = () => ({answers: {}, drafts: {}, current: 0})
 let saved = true
