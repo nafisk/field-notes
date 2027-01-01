@@ -184,6 +184,6 @@ GitHub Actions runs Blood first, then converts diagram references in its HTML to
 
 ### Animated figures in the language models guide
 
-Keep the SVGs, mobile variants and Markdown captions. Readers can switch to **Diagram** at any time, and the original figures appear in print and without JavaScript. Each figure has a stable link based on its filename, such as `#fig-6a`.
+All ten figures have animations. When adding a figure, register its scene in the player and add its ID to the [guide test](../diagrams/site.test.mjs). Keep the SVGs, mobile variants and Markdown captions. Readers can switch to **Diagram** at any time, and the original figures appear in print and without JavaScript. Each figure has a stable link based on its filename, such as `#fig-6a`.
 
 [Blood](../inference.blood) computes the probabilities and motion curve for this guide. The [player](../diagrams/motion/player.js) maps each figure ID to a scene with three steps. To change a scene, edit its drawing code, step descriptions and accessible summary together. The [shared styles](../diagrams/motion/motion.css) define the graphite palette and gold marker. The renderer bundles the player into this guide so it also works offline.

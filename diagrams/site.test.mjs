@@ -263,7 +263,7 @@ Value (V)
     assert.throws(() => run('blood', 'run', '--frozen'), /Duplicate guide number or URL/)
     await rm(join(cwd, 'guides', conflict), { recursive: true })
   }
-  await t.test('the LLM guide animates five figures and keeps the original diagrams', async t => {
+  await t.test('the LLM guide animates every figure and keeps the original diagrams', async t => {
     const folder = (await readdir(join(site, 'guides'))).find(f => /^\d+-language-models$/.test(f))
     await cp(join(site, 'guides', folder), join(cwd, 'guides/01-language-models'), { recursive: true })
     execFileSync('blood', ['run', '--frozen', 'preview.main'], { cwd, input: '[]' })
@@ -277,15 +277,23 @@ Value (V)
     await page.goto(url)
     const players = page.locator('article figure.motion')
     assert.deepEqual(await players.evaluateAll(fs => fs.map(f => f.id)),
-      ['fig-3b', 'fig-4a', 'fig-5a', 'fig-6a', 'fig-7a'])
-    assert.equal(await page.locator('.effects[aria-pressed=false]').count(), 5)
-    assert.equal(await page.locator('figure picture img:visible').count(), 5)
+      ['fig-1a', 'fig-2a', 'fig-3a', 'fig-3b', 'fig-4a', 'fig-5a', 'fig-5b', 'fig-6a', 'fig-7a', 'fig-7b'])
+    assert.equal(await page.locator('.effects[aria-pressed=false]').count(), 10)
+    assert.equal(await page.locator('figure picture img:visible').count(), 0)
+    const stepValues = {
+      'fig-1a': ['!', '!!', '!!'],
+      'fig-2a': ['ID 0 → row 0', 'ID 1 → row 1', 'ID 2 → row 2'],
+      'fig-3a': ['Input [3, 4]', 'Sum [3, 4]', 'Output [3, 4]'],
+      'fig-5b': ['8,192', '65,536', '131,072'],
+      'fig-7b': ['33.6B FLOPs', '33.6M FLOPs', '268.4M FLOPs'],
+    }
     for (const width of [320, 1360]) {
       await page.setViewportSize({ width, height: 850 })
       await page.evaluate(() => document.fonts.ready)
       // Wait for the resized canvas buffers before comparing the three step heights.
       await page.waitForFunction(() => [...document.querySelectorAll('.motion canvas')].every(c => c.width === c.clientWidth))
       for (const fig of await players.all()) {
+        const expected = stepValues[await fig.getAttribute('id')]
         const slider = fig.getByRole('slider')
         const play = fig.locator('.play')
         assert.equal(await play.innerText(), 'Play')
@@ -294,6 +302,7 @@ Value (V)
         for (const [i, step] of (await fig.locator('.controls button').all()).entries()) {
           await step.click()
           assert.equal(await step.getAttribute('aria-current'), 'true')
+          if (expected) assert.equal(await fig.locator('.io b').textContent(), expected[i])
           assert.equal(Math.floor(Number(await slider.inputValue()) / 1000), i)
           assert.equal(await fig.locator('.msg span:visible').count(), 1)
           assert.equal(await fig.evaluate(el => el.offsetHeight), height)
