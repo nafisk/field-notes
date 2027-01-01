@@ -91,6 +91,43 @@ summary::marker {color: var(--link)}
 article details {border-block: 1px solid var(--line)}
 article details[open] {padding-bottom: .85em}
 article details > :last-child, article blockquote > :last-child {margin-bottom: 0}
+article #appendix {
+  margin: 48px 0 4px;
+  border-top: 1px solid var(--line);
+  padding: 26px 0 6px;
+  text-decoration: none;
+  font-size: 22px;
+}
+article details.reference {margin: 0; border-top: 0}
+.reference > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 2px;
+  list-style: none;
+  color: var(--link);
+}
+.reference > summary::-webkit-details-marker {display: none}
+.reference > summary::before {content: attr(data-letter); color: var(--muted); font: 13px ui-monospace, monospace}
+.reference > summary h3 {margin: 0 auto 0 0; font-size: 17px; font-weight: 600; scroll-margin-top: 76px}
+.reference > summary small {color: var(--muted); font-size: 13px; font-weight: 400}
+.reference > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin: 0 5px 4px 0;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.reference[open] > summary::after {transform: rotate(225deg); margin-block: 4px 0}
+.reference > summary:hover {color: var(--ink)}
+.reference dl {padding-left: 24px}
+.reference dd {color: #ccc; margin-bottom: 1em}
+.reference dd:last-child {margin-bottom: 0}
+.reference:has(#glossary-of-terms) dt {display: list-item; list-style-type: disc}
+.reference dt::marker {color: var(--link); font-size: .85em}
 article li:has(> input[type="checkbox"]) {list-style: none}
 article input[type="checkbox"] {width: 1em; margin: 0 .4em 0 -1.4em; vertical-align: middle}
 article ul, article ol {padding-left: 1.4em}

@@ -110,8 +110,14 @@ home.check()
 guide.check()
 assert [a["href"] for t, a in home.tags if t == "a"] == ["/nGuides/", "/nGuides/language-models/"]
 sections = [a["id"] for t, a in guide.tags if t == "h2"]
-assert len(sections) == 8 and sections[-1] == "prerequisites-symbols-and-definitions"
-assert guide.text.count('href="#prerequisites-symbols-and-definitions"') == 3
+assert len(sections) == 8 and sections[-1] == "appendix"
+assert guide.text.count('href="#appendix"') == 3
+assert 'id="prerequisites-symbols-and-definitions"' in guide.text
+assert 'id="helpful-background-before-reading"' in guide.text
+assert all("open" not in attrs for tag, attrs in guide.tags if tag == "details"), "Dropdowns must start closed"
+assert guide.text.count('<details class="reference">') == 3
+assert re.findall(r'<summary data-letter="[A-C]"><h3 id="([^"]+)">.*?</h3><small>(\d+)</small>', guide.text) == [
+    ("prerequisites", "4"), ("symbols-and-notation", "11"), ("glossary-of-terms", "35")]
 assert guide.text.count('<dt>') == guide.text.count('<dd>') == 42
 assert guide.text.count('<dl>') == 3 and '\n: ' not in guide.text
 assert '<h3 id="glossary-of-terms">Glossary of terms</h3>' in guide.text

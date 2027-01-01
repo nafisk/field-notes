@@ -16,7 +16,7 @@ mermaid.initialize({
 
 // Blood has already parsed the Markdown. Work on inert HTML so quoted examples
 // stay literal and none of the page's scripts or assets need to run.
-function findDiagrams(html) {
+function prepareArticle(html) {
   window.guide = new DOMParser().parseFromString(html, 'text/html')
   // GFM leaves a term and its colon-prefixed definition in one paragraph.
   for (const p of guide.querySelectorAll('article > p')) {
@@ -35,6 +35,33 @@ function findDiagrams(html) {
     }
     list.append(term, definition)
     p.remove()
+  }
+  // Each level-three heading in the appendix starts an independent disclosure.
+  const appendix = guide.querySelector('article > h2#appendix')
+  let panel
+  let letter = 0
+  for (let item = appendix?.nextElementSibling; item && item.tagName !== 'H2';) {
+    const next = item.nextElementSibling
+    if (item.tagName === 'H3') {
+      panel = guide.createElement('details')
+      panel.className = 'reference'
+      const summary = guide.createElement('summary')
+      summary.dataset.letter = String.fromCharCode(65 + letter++)
+      item.before(panel)
+      summary.append(item)
+      panel.append(summary)
+    } else if (panel) {
+      panel.append(item)
+    }
+    item = next
+  }
+  for (const section of guide.querySelectorAll('details.reference')) {
+    const count = section.querySelectorAll(':scope > dl > dt, :scope > table > tbody > tr').length
+    if (count) {
+      const total = guide.createElement('small')
+      total.textContent = count
+      section.firstElementChild.append(total)
+    }
   }
   window.blocks = [...guide.querySelectorAll(
     'article img[src$=".svg"], article img[src$=".mmd"], article img[src$=".mermaid"], article img[src$=".excalidraw"], ' +
@@ -183,7 +210,7 @@ export async function render(html, source, assets) {
       const path = fileURLToPath(new URL('./node_modules/@excalidraw/excalidraw/dist/prod/' + match[1], import.meta.url))
       return route.fulfill({ path, headers: { 'Access-Control-Allow-Origin': '*' } })
     })
-    const diagrams = await page.evaluate(findDiagrams, html)
+    const diagrams = await page.evaluate(prepareArticle, html)
     if (html.includes('$') || html.includes('language-math')) {
       await page.addScriptTag({ path: fileURLToPath(new URL('./node_modules/katex/dist/katex.min.js', import.meta.url)) })
       await page.evaluate(typeset)

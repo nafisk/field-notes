@@ -2,7 +2,7 @@
 
 Follow a single prompt from tokens and Transformer blocks through logits, the KV cache, sequential decode, and GPU memory bottlenecks.
 
-> **New to matrix shapes, dot products, or terms like RoPE and logits?** Start with [Prerequisites, symbols, and definitions](#prerequisites-symbols-and-definitions) at the end, or jump back to it anytime.
+> **New to matrix shapes, dot products, or terms like RoPE and logits?** See the [appendix](#appendix) for prerequisites, symbols, and a glossary.
 
 ## How a reply is generated
 
@@ -208,9 +208,9 @@ One block's `4096 × 4096` BF16 query matrix (`W_Q`, `32 MiB`) fits in L2 cache 
 
 In Figure 7B, both passes use the same `32 MiB` matrix, yet dropping from 1,000 rows to one cuts arithmetic a thousandfold (`33.6B` to `33.6M` FLOPs). Prefill reuses weight tiles on chip across 1,000 rows, so computation often dominates and drives **TTFT**. In single-sequence decode, each pass still needs nearly all of the model's `16 GB` of weights plus the growing KV cache, so HBM bandwidth often sets **ITL** (`ms/token`). Batching (`[B, 4096]`) lets `B` requests share weight reads. The GPU can produce more tokens per second overall, but each request adds computation and its own KV cache reads. As the batch grows, the wait between tokens for one user can stay flat or increase.
 
-## Prerequisites, symbols, and definitions
+## Appendix
 
-### Helpful background before reading
+### Prerequisites
 
 Vectors and matrix shapes (`[rows, columns]`)
 : A vector is an ordered list of numbers, such as `" world"`'s embedding `[0, 0, 2, 0]`. A matrix stacks rows into a grid: `[3, 4096]` means 3 rows (one per prompt token) and 4,096 numbers per row. Multiplying a `[3, 4]` matrix by a `[4, 6]` matrix yields `[3, 6]`.
