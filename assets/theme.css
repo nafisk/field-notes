@@ -9,6 +9,7 @@
   --reference: #ccc;
   --quote: #ddd;
   --accent: #66b5ff;
+  --blood: #dc1f3a;
   accent-color: var(--accent);
 
   --correct: #36e68b;

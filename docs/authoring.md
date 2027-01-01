@@ -74,7 +74,7 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 The private homepage lists the courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Local rows use sequential numbers. Public guides retain their folder numbers.
 
-The site uses one dark palette with a single blue accent. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
+The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 
 ## How the build works
 

@@ -63,7 +63,7 @@ header, footer {display: flex; gap: 16px; align-items: center; justify-content: 
 .back {font-size: 14px}
 .layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
 footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
-.blood {color: inherit; font-weight: 650; white-space: nowrap; text-decoration: none}
+.blood {color: var(--blood); font-weight: 650; white-space: nowrap; text-decoration: none}
 .blood svg {width: .65em; height: .93em; margin-right: .26em; vertical-align: -.08em}
 .blood:is(:hover, :focus-visible) {text-decoration: underline}
 .reader h1 {font-size: 28px; margin: 18px 0 6px}
