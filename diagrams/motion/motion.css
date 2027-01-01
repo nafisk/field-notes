@@ -1,0 +1,162 @@
+/* Graphite. Only the path through the current operation gets the gold accent. */
+article[data-inference] {
+  --diagram-canvas: #191918;
+  --diagram-panel: #242423;
+  --diagram-line: #85847E;
+  --diagram-muted: #B9B7B0;
+  --diagram-ink: #F2F1EB;
+  --diagram-focus: #F2C887;
+}
+.motion {
+  --mono: ui-monospace, Menlo, monospace;
+  --wire: #555550;
+  --tint: #30302F;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-top: 56px;
+}
+.motion button {
+  font: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.motion :is(button,input):focus-visible {outline-color: var(--diagram-ink)}
+.motion-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.motion-heading b {color: var(--muted); font-weight: 450}
+.motion-heading div {
+  display: flex;
+  border: 1px solid var(--line);
+  padding: 2px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.motion-heading button {padding: 4px 10px; font-size: 13px; border-radius: 5px; font-weight: 500}
+.motion-heading button:hover {color: var(--diagram-ink)}
+.motion-heading button[aria-pressed=true] {color: var(--diagram-ink); background: var(--tint)}
+.motion .viewer {
+  position: relative;
+  border-radius: 10px;
+  background: var(--diagram-canvas);
+  padding: 16px;
+  overflow: hidden;
+  color: var(--diagram-ink);
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--wire);
+}
+.motion .viewer::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: radial-gradient(ellipse at center, color-mix(in srgb,var(--diagram-ink) 3%,transparent), transparent 70%),
+              radial-gradient(color-mix(in srgb,var(--diagram-line) 13%,transparent) .74px,transparent .85px);
+  background-size: auto, 14px 14px;
+  pointer-events: none;
+  z-index: -1;
+}
+.motion .top {display: flex; align-items: center; min-height: 38px; gap: 12px; line-height: 1.3; margin-bottom: 6px}
+.motion .label, .motion .pass {font: 11px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .065em}
+.motion .label {color: var(--diagram-muted)}
+.motion .io {display: flex; align-items: center; gap: 10px}
+.motion .io b {font-size: 16px; font-weight: 550; letter-spacing: -.02em; white-space: nowrap}
+.motion .picked {min-width: 3.3em}
+.motion .out {font: 600 19px var(--mono); display: inline-flex; align-items: center; white-space: pre; min-width: 34px}
+.motion .out:not(.finished)::after {content: ""; background: var(--diagram-muted); width: 1px; height: 17px; margin-left: 3px; opacity: .65}
+.motion .chevron {color: var(--diagram-line)}
+.motion .spacer {flex: 1}
+.motion canvas {display: block; width: 100%}
+.motion .play {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-weight: 530;
+  font-size: 13px;
+  padding: 7px 11px;
+  border: 1px solid var(--diagram-line);
+  border-radius: 20px;
+  background: var(--diagram-panel);
+  min-height: 34px;
+}
+.motion .play:hover {background: var(--tint)}
+.motion .play svg {width: 13px; height: 13px; fill: currentColor}
+.motion .effects {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 4px;
+  color: var(--diagram-muted);
+  font-size: 13px;
+  font-weight: 510;
+  border-radius: 6px;
+}
+.motion .effects svg {width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round}
+.motion .effects[aria-pressed=true] svg, .motion .effects:hover {color: var(--diagram-ink)}
+.motion .effects[aria-pressed=true] .slash {display: none}
+.motion .effects[aria-pressed=false] .stars {opacity: .5}
+.motion .controls, .motion .rails {display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; align-items: center}
+.motion .controls {margin-top: 4px}
+.motion .controls button {font-size: 13px; min-height: 36px; color: var(--diagram-muted); line-height: 1.3; font-weight: 550; text-align: left}
+.motion .controls b {font: 500 10px var(--mono); letter-spacing: .03em; padding-right: 7px}
+.motion .controls button:hover, .motion .controls button[aria-current=true] {color: var(--diagram-ink)}
+.motion .controls button[aria-current=true] {font-weight: 680}
+.motion .rails {position: relative; height: 12px}
+.motion .rails span {height: 2px; background: var(--wire); border-radius: 8px}
+.motion .rails i {width: 100%; height: 100%; display: block; transform-origin: 0 50%; transform: scaleX(0); background: var(--diagram-muted); border-radius: 8px}
+.motion .rails input {appearance: none; background: transparent; width: 100%; height: 24px; margin: 0; position: absolute; inset: -6px 0 0; cursor: ew-resize}
+.motion .rails input::-webkit-slider-thumb {appearance: none; width: 3px; height: 11px; border-radius: 1px; background: var(--diagram-muted)}
+.motion .rails input::-moz-range-thumb {width: 3px; height: 11px; border: 0; border-radius: 1px; background: var(--diagram-muted)}
+.motion .rails input::-moz-range-track {background: transparent}
+.motion .explanation {display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 14px 1px 0}
+.motion .pass {padding-top: 5px}
+/* Overlap the three descriptions to reserve the tallest one as the animation runs. */
+.motion .msg {display: grid; font-size: 15px; color: var(--reference); line-height: 1.56; margin: 0}
+.motion .msg span {grid-area: 1/1; visibility: hidden}
+.motion .msg span.now {visibility: visible}
+.motion .msg b {color: var(--ink); font-weight: 580}
+.motion .msg code {font: 600 .95em var(--mono); color: var(--ink); padding: 0; background: none}
+@media(max-width: 590px) {
+  .motion .top {gap: 8px}
+  .motion .io {flex-direction: column; align-items: flex-start; gap: 3px}
+  .motion .label {font-size: 10px}
+  .motion .io b {font-size: 14px}
+  .motion .controls button {font-size: 12px}
+  .motion .controls b, .motion .effects span {display: none}
+  .motion .effects {width: 31px; padding: 0; flex-shrink: 0}
+  .motion .explanation {grid-template-columns: 1fr; gap: 5px; padding-top: 8px}
+  .motion .msg {font-size: 14px}
+  .motion .chevron {width: 15px}
+  .motion .out {min-width: 31px; height: 21px}
+}
+@media(max-width: 430px) {
+  .motion-heading b {display: none}
+}
+@media(max-width: 380px) {
+  .motion .viewer {padding-inline: 12px}
+  .motion .play {padding: 7px 9px}
+  .motion .top {gap: 6px}
+  .motion .io b {font-size: 13px}
+}
+@media(max-width: 335px) {
+  .motion .top {gap: 4px}
+  .motion .play {gap: 4px; padding: 6px 8px}
+  .motion .effects {width: 26px}
+}
+@media screen {
+  .motion-body:not([hidden]) ~ :is(picture,img,figcaption) {display: none}
+}
+@media print {
+  .motion-heading, .motion-body {display: none}
+  .motion {break-inside: avoid}
+}

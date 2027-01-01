@@ -1,0 +1,70 @@
+namespace fieldnotes
+
+// Use the guide's displayed Block 1 scores and its exact six output logits.
+priv fn distribution(scores: [f64], temperature: f64) -> Vec<f64> {
+    let weights: Vec<f64> = []
+    let sum = 0.0f64
+    for i in 0..scores.len() {
+        let w = (scores[i] / temperature).exp()
+        weights.push(w)
+        sum += w
+    }
+    for i in 0..weights.len() { weights[i] = weights[i] / sum }
+    move weights
+}
+
+@derive(std.Json)
+priv struct Prediction {
+    attention: Vec<f64>
+    winner: u64
+    output: Vec<f64>
+}
+
+priv fn predict(scores: [f64], logits: [f64]) -> Prediction {
+    let winner = 0u64
+    for i in 1..logits.len() {
+        if logits[i] > logits[winner] { winner = i }
+    }
+    let p = distribution(logits, 1.0)
+    Prediction { attention: distribution(scores, 1.0), winner, output: move p }
+}
+
+@derive(std.Json)
+priv struct Inference {
+    passes: Vec<Prediction>
+    samples: Vec<Vec<f64>>
+    curve: Vec<f32>
+}
+
+priv fn inference() -> Inference {
+    let logits: [f64; 6] = [0.0, 0.0, 0.0, 3.0, 2.0, 1.0]
+    let passes: Vec<Prediction> = [
+        predict([0.0, 1.0, 2.0], logits),
+        predict([-0.5, 1.5, 1.5, 0.5], [0.0, 0.0, 0.0, 2.0, 1.0, 1.8]),
+        predict([0.576, 1.461, 2.493, -0.566, 0.5], [0.0, 0.0, 0.0, 1.0, 2.0, 3.0]),
+    ]
+    // Interpolate between these samples during playback. Chapter stops use exact distributions.
+    let samples: Vec<Vec<f64>> = []
+    for i in 10..31u64 {
+        samples.push(distribution(logits, i.to_f64() / 20.0))
+    }
+    let spring = motion.Spring { duration: 0.30, bounce: 0.0 }
+    let segment = motion.segment(spring, 0.0, 0.0, 1.0)
+    let curve: Vec<f32> = []
+    for i in 0..25u64 {
+        curve.push(motion.pose(segment, i.to_f32() / 60.0).x)
+    }
+    curve[0] = 0.0
+    curve[24] = 1.0
+    Inference { passes: move passes, samples: move samples, curve: move curve }
+}
+
+test "the animation follows both decode steps and the fixed sampling draw" {
+    let data = inference()
+    assert data.passes[0].winner == 3 && data.passes[1].winner == 3 && data.passes[2].winner == 5
+    assert (data.passes[0].attention[2] - 0.66524).abs() < 0.0001
+    assert (data.passes[1].attention[2] - 0.39949).abs() < 0.0001
+    assert (data.passes[2].attention[2] - 0.593).abs() < 0.001
+    assert (data.samples[0][3] - 0.86126).abs() < 0.0001
+    assert (data.samples[10][3] - 0.60512).abs() < 0.0001
+}
