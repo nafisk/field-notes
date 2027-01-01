@@ -146,6 +146,62 @@ function typeset() {
   }
 }
 
+// Work on the finished article so math, diagrams and code stay intact.
+function linkGlossary() {
+  const panel = guide.querySelector('details.reference:has(> summary > :is(#glossary-of-terms, #glossary))')
+  if (!panel) return
+  const terms = new Map()
+  for (const term of panel.querySelectorAll(':scope > dl > dt')) {
+    const names = term.textContent.split(/,\s*(?:and\s+)?|\s+and\s+/i)
+    const slug = names[0].split('(')[0].trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')
+    const id = 'glossary-' + slug
+    if (!slug || guide.getElementById(id)) continue
+    term.id = id
+    term.tabIndex = -1
+    for (const name of names) {
+      // Parenthesized expansions share a link. Skip single-letter notation.
+      const aliases = name.split(/[()]/).map(s => s.trim().toLowerCase()).filter(s => s.length > 1)
+      for (const alias of aliases) {
+        if (!terms.has(alias)) terms.set(alias, {id, name})
+      }
+    }
+  }
+  if (!terms.size) return
+  const words = [...terms.keys()].sort((a, b) => b.length - a.length).map(RegExp.escape)
+  const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(' + words.join('|') + ')s?(?![\\p{L}\\p{N}_])', 'giu')
+  const linked = new Set()
+  const walker = guide.createTreeWalker(guide.querySelector('article'), NodeFilter.SHOW_TEXT)
+  // Prefer explicit introductions such as bold terms or a definition label.
+  // This keeps a casual mention of "values" from claiming the link for Value.
+  const labels = []
+  const prose = []
+  while (walker.nextNode()) {
+    const node = walker.currentNode
+    const parent = node.parentElement
+    if (parent.closest('#appendix')) break
+    if (parent.closest('p, li, dt, dd') && !parent.closest('a, code, pre, math, kbd, details, figure, table, blockquote')) {
+      const group = parent.closest('strong, dt') ? labels : prose
+      group.push(node)
+    }
+  }
+  for (const node of [...labels, ...prose]) {
+    const parts = []
+    let start = 0
+    for (const match of node.data.matchAll(pattern)) {
+      const { id, name } = terms.get(match[1].toLowerCase())
+      if (linked.has(name)) continue
+      linked.add(name)
+      const link = guide.createElement('a')
+      link.className = 'glossary-link'
+      link.href = '#' + id
+      link.textContent = match[0]
+      parts.push(node.data.slice(start, match.index), link)
+      start = match.index + match[0].length
+    }
+    if (parts.length) node.replaceWith(...parts, node.data.slice(start))
+  }
+}
+
 function insertFigure({ index, desktop, mobile, sketch }) {
   function parse({ svg }) {
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement
@@ -263,6 +319,7 @@ export async function renderGuide(browser, html, { source, assets, assetUrl }) {
         throw Error('Cannot render ' + (src ?? 'code block ' + (index + 1)), { cause: error })
       }
     }
+    await page.evaluate(linkGlossary)
     return await page.evaluate(() => '<!doctype html>' + guide.documentElement.outerHTML)
   } finally {
     await page.close()

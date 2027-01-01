@@ -153,7 +153,10 @@ def check_language_models(home, guide):
     assert guide.text.count('<details class="reference">') == 3
     assert re.findall(r'<summary data-letter="[A-C]"><h3 id="([^"]+)">.*?</h3><small>(\d+)</small>', guide.text) == [
         ("prerequisites", "4"), ("symbols-and-notation", "11"), ("glossary-of-terms", "35")]
-    assert guide.text.count('<dt>') == guide.text.count('<dd>') == 42
+    assert sum(tag == 'dt' for tag, _ in guide.tags) == guide.text.count('<dd>') == 42
+    definitions = {a["id"] for t, a in guide.tags if t == "dt" and "id" in a}
+    assert len(definitions) == 35
+    assert definitions == {a["href"][1:] for t, a in guide.tags if t == "a" and a.get("class") == "glossary-link"}
     assert guide.text.count('<dl>') == 3 and '\n: ' not in guide.text
     assert '<h3 id="glossary-of-terms">Glossary of terms</h3>' in guide.text
     numbers = "1A 2A 3A 3B 4A 5A 5B 6A 7A 7B".split()

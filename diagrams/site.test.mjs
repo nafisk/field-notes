@@ -27,7 +27,29 @@ test('new guide folders drive the index, routes, section links and per-guide dia
   const readPage = path => readFile(join(cwd, 'dist', path, 'index.html'), 'utf8')
   const short = '# A short note\n\nDescription.\n\nBody without sections.'
   await guide('100-note', short)
-  await guide('11-second', '# Second\n\nAnother description.\n\n## Shared\n\n![Other](chart.svg)')
+  await guide('11-second', `# Second
+
+Another description.
+
+## Shared
+
+![Other](chart.svg)
+
+The values of [tokens](#shared) and \`token\` differ. Tokenization creates **tokens** and token IDs.
+
+Value (V)
+: A vector.
+
+## Appendix
+
+### Glossary
+
+Token and token ID
+: An item and its identifier.
+
+Value (V)
+: An attention vector.
+`)
   await guide('02-first', '# First & foremost\r\n\r\nFirst description.\r\n\r\n## Shared\r\n\r\n![One](chart.svg)\r\n\r\n[Next](../second/#shared)')
   await writeFile(join(cwd, 'guides/02-first/bookmarks.json'), '{"shared":["old-heading"]}')
   run('blood', 'run', '--frozen')
@@ -240,5 +262,19 @@ async function checkNavigation(t, cwd) {
   assert.deepEqual(fetched, ['/field-notes/note/'])
   await search.press('Enter')
   await page.waitForURL('https://example.test/field-notes/note/')
+  await page.goto('https://example.test/field-notes/second/')
+  const brand = page.locator('footer .blood')
+  assert.deepEqual(await brand.evaluate(el => [
+    getComputedStyle(el).color, getComputedStyle(el.querySelector('path')).fill
+  ]), ['rgb(220, 31, 58)', 'rgb(220, 31, 58)'])
+  const links = page.locator('.glossary-link')
+  assert.deepEqual(await links.allTextContents(), ['tokens', 'token IDs', 'Value'])
+  const definition = page.locator('#glossary-token')
+  assert.equal(await definition.isVisible(), false)
+  await links.nth(1).click()
+  await definition.waitFor({ state: 'visible', timeout: 3000 })
+  assert.equal(await page.locator(':target').textContent(), 'Token and token ID')
+  await page.goBack()
+  assert.equal(new URL(page.url()).hash, '')
   assert.deepEqual(errors, [])
 }
