@@ -2,14 +2,15 @@
 :root {
   color-scheme: dark;
   --paper: #141414;
-  --soft: #242424;
+  --soft: #212121;
   --line: #393939;
   --ink: #ededed;
-  --muted: #aaa;
+  --muted: #afafaf;
   --reference: #ccc;
   --quote: #ddd;
   --blood: #dc1f3a;
-  --accent: #67e3c4;
+  --accent: #66b5ff;
+  --topic: #ffa3ce;
   accent-color: var(--accent);
 
   --correct: #36e68b;
