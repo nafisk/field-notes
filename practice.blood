@@ -31,9 +31,7 @@ priv struct Course {
     topics: Vec<Topic>
 }
 
-priv fn add_practice(mut site: web.build.Site, theme: Theme, mut rows: Vec<IndexRow>) -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed, std.json.Bad } {
-    let input = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
-    let courses = std.json.decode<Vec<Course>>(input)?
+priv fn add_practice(mut site: web.build.Site, theme: Theme, mut rows: Vec<IndexRow>, courses: [Course]) -> () needs { std.sys.Fs } fails { GuideError, std.sys.IoError, std.Malformed } {
     let js = site.add_asset("practice.js", "practice/practice.js")?
     let css = std.sys.Fs.read_text("practice/practice.css")?
     for i in 0..courses.len() {
@@ -180,6 +178,12 @@ priv fn feedback(mut v: web.View<()>, q: Question, publisher: str) {
         }
         v.div(class: "reason") { v => markdown(mut v, q.explanation) }
         if !q.passages.is_empty() {
+            if q.passages[0].paragraphs.is_empty() {
+                for i in 0..q.passages.len() {
+                    v.p(class: "source-link") { v => source_link(mut v, q.passages[i], publisher) }
+                }
+                return
+            }
             v.details(class: "reading") { v =>
                 v.summary { v =>
                     v.text(if q.passages.len() == 1 { "Read the source passage" } else { "Read the source passages" })
@@ -190,14 +194,18 @@ priv fn feedback(mut v: web.View<()>, q: Question, publisher: str) {
     }
 }
 
+priv fn source_link(mut v: web.View<()>, passage: Passage, publisher: str) {
+    v.link(passage.url) { v =>
+        v.attr("target", "_blank")
+        v.attr("rel", "noopener noreferrer")
+        v.text("${publisher} · ${passage.heading} ↗")
+    }
+}
+
 priv fn source_passage(mut v: web.View<()>, passage: Passage, publisher: str) {
     v.el("figure") { v =>
         v.el("figcaption") { v =>
-            v.link(passage.url) { v =>
-                v.attr("target", "_blank")
-                v.attr("rel", "noopener noreferrer")
-                v.text("${publisher} · ${passage.heading} ↗")
-            }
+            source_link(mut v, passage, publisher)
         }
         v.blockquote { v =>
             v.attr("cite", passage.url)

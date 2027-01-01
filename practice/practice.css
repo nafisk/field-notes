@@ -101,6 +101,7 @@ article section h2 {width: fit-content; margin: 0 0 10px}
 .explanation p {margin: 6px 0}
 .explanation .answer {font-weight: 550}
 .reason {line-height: 1.65}
+.explanation .source-link {margin: 12px 0 0; font-size: 14px}
 article .reading {margin-top: 14px; border-bottom: 0; padding: 8px 0 0}
 article .reading summary {font-size: 14px; padding: 5px 0; font-weight: 500; color: var(--accent)}
 .reading summary:hover {text-decoration: underline; text-underline-offset: .18em}

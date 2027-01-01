@@ -1,0 +1,3632 @@
+[
+  {
+    "title": "Agentic System Design",
+    "publisher": "Hello Interview",
+    "topics": [
+      {
+        "title": "LLM Fundamentals",
+        "slug": "llm-fundamentals",
+        "questions": [
+          {
+            "id": "1.01",
+            "stem": "A shop changes its return window today. Which part of a support assistant should supply the new rule at answer time?",
+            "options": [
+              "The tokenizer's vocabulary",
+              "A current policy lookup",
+              "The previous customer reply",
+              "The model's learned parameters"
+            ],
+            "answer": "B",
+            "explanation": "A policy lookup can return the rule that took effect today. Model training and a previous reply may reflect yesterday’s deadline. A tokenizer converts text to IDs and has no way to check which policy applies.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#hallucination",
+                "heading": "Hallucination",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.02",
+            "stem": "An interviewer draws a model between a chat box and an order service. What is missing if a generated answer directly determines refund eligibility?",
+            "options": [
+              "A larger limit for generated answers",
+              "A lower sampling temperature for refunds",
+              "A check against policy and order facts",
+              "A longer identifier for each chat session"
+            ],
+            "answer": "C",
+            "explanation": "Check the actual purchase date and order status against the applicable return policy before treating a suggested refund as valid. A longer response, a session ID or lower randomness cannot verify eligibility.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#sequence-prediction",
+                "heading": "Sequence Prediction",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#hallucination",
+                "heading": "Hallucination",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.03",
+            "stem": "Two requests use the same frozen model but different examples in the prompt. Why can the outputs differ?",
+            "options": [
+              "Each example triggered a training update",
+              "Examples replaced the model's parameters",
+              "The examples changed the input",
+              "The vocabulary was rebuilt per request"
+            ],
+            "answer": "C",
+            "explanation": "Examples become part of the input sequence. They can change which earlier tokens receive attention and which continuations look likely, even though the trained parameters and vocabulary stay fixed.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#next-token-prediction",
+                "heading": "Next-Token Prediction",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#attention-and-the-context-window",
+                "heading": "Attention and the Context Window",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.04",
+            "stem": "During training, what does the loss measure about the model’s predictions?",
+            "options": [
+              "How many parameters the model contains",
+              "The error relative to training targets",
+              "How much memory the examples occupy",
+              "How many input features the model accepts"
+            ],
+            "answer": "B",
+            "explanation": "Loss measures prediction error relative to a target. Input size and model size describe the computation instead.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#what-is-a-model",
+                "heading": "What Is a Model?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.05",
+            "stem": "A fitted price model is P = 150 × area + 40,000. What happens to every prediction if the intercept rises by 5,000 with slope unchanged?",
+            "options": [
+              "Each increases by 5,000 times area",
+              "Each increases by 5,000",
+              "Each increases by 5,150",
+              "Each increases by 150"
+            ],
+            "answer": "B",
+            "explanation": "At any fixed area, the original prediction is 150 × area + 40,000. The new one is 150 × area + 45,000. Subtracting cancels the area term, leaving a difference of 5,000 for every house.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#a-quick-example-linear-regression",
+                "heading": "A Quick Example: Linear Regression",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.06",
+            "stem": "The same paragraph is billed as 310 input tokens on one model and 365 on another. What should you inspect first?",
+            "options": [
+              "The models' tokenization of the paragraph",
+              "The maximum length of generated replies",
+              "The number of parameters per model",
+              "The models' output sampling temperatures"
+            ],
+            "answer": "A",
+            "explanation": "Different vocabularies can split identical text into different pieces. Generation settings do not define those boundaries.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#tokens",
+                "heading": "Tokens",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.07",
+            "stem": "A budget estimator counts space-separated words in logs. What would most improve its estimate before deployment?",
+            "options": [
+              "Use the longest log's number of lines",
+              "Round the word count to the nearest hundred",
+              "Count each punctuation mark as a full word",
+              "Tokenize sample logs with the target model"
+            ],
+            "answer": "D",
+            "explanation": "Identifiers, spaces and punctuation can combine or split in model-specific ways. A word heuristic misses these effects.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#tokens",
+                "heading": "Tokens",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.08",
+            "stem": "A pretraining example ends with the words “The kettle is boiling”. Given the prefix “The kettle is”, what supplies the target at that position?",
+            "options": [
+              "The probability of the entire passage",
+              "The model's most likely sampled token",
+              "The first token of the previous example",
+              "The next observed token of the passage"
+            ],
+            "answer": "D",
+            "explanation": "The text in the training example supplies the target. After “The kettle is”, the target is the first token of the observed continuation “boiling”, even if the model would have predicted “cold”.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#next-token-prediction",
+                "heading": "Next-Token Prediction",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.09",
+            "stem": "Before sampling, how does a model represent the relative likelihoods of possible next tokens?",
+            "options": [
+              "A distribution over next tokens",
+              "Different loss functions for each request",
+              "Different permission levels for each answer",
+              "Different parameter sets for each candidate"
+            ],
+            "answer": "A",
+            "explanation": "The model computes a score for each token in its vocabulary. Converting those scores to probabilities gives a distribution. The sampler then decides which one token to append.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#next-token-prediction",
+                "heading": "Next-Token Prediction",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.10",
+            "stem": "Two generated replies diverge at token 12. Why might their distributions for token 13 differ even with identical original prompts?",
+            "options": [
+              "The first twelve predictions updated model weights",
+              "The sampler has changed the vocabulary size",
+              "The server has shortened the input window",
+              "The chosen token now conditions each continuation"
+            ],
+            "answer": "D",
+            "explanation": "Suppose one reply chooses “Paris” and the other chooses “London”. Those tokens become part of two different prefixes, so the same model can assign different probabilities to the next token.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#sequence-prediction",
+                "heading": "Sequence Prediction",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.11",
+            "stem": "A story stops mid-sentence exactly at the configured output budget. What is the simplest explanation?",
+            "options": [
+              "The model had to emit a stop token",
+              "The generation loop reached its length cap",
+              "The training loss reached its minimum",
+              "The input tokenizer ran out of vocabulary"
+            ],
+            "answer": "B",
+            "explanation": "A length limit can terminate decoding independently of whether the text is complete or a stop token was selected.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#sequence-prediction",
+                "heading": "Sequence Prediction",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.12",
+            "stem": "The next-token probabilities are 0.46, 0.41 and 0.13. Which behavior identifies greedy decoding with these fixed scores?",
+            "options": [
+              "Split trials equally between the top two",
+              "Choose the first candidate on every trial",
+              "Reject all candidates below 50%",
+              "Choose the first candidate about 46% of trials"
+            ],
+            "answer": "B",
+            "explanation": "Greedy decoding picks the highest probability at each step. Here 0.46 beats 0.41 and 0.13, even though it is below 0.50. Choosing the first token about 46% of the time describes random sampling from this distribution.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#sampling",
+                "heading": "Sampling",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.13",
+            "stem": "A service uses greedy decoding and two top scores nearly tie. What protects an important downstream invariant across serving changes?",
+            "options": [
+              "Validate the returned value before use",
+              "Rely on a fixed temperature of zero",
+              "Shorten the visible response after generation",
+              "Increase the allowed response length"
+            ],
+            "answer": "A",
+            "explanation": "Small numerical differences can change the winner. An application check can enforce a required outcome despite variation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#sampling",
+                "heading": "Sampling",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.14",
+            "stem": "A model accepts 100,000 tokens. How would you test whether it can use an exception in a long record?",
+            "options": [
+              "Send increasingly long records and count accepted API calls",
+              "Measure the total prompt tokens billed per record",
+              "Vary exception placement and score matched cases",
+              "Compare response length on short and long records"
+            ],
+            "answer": "C",
+            "explanation": "Getting an HTTP success response tells you that the model accepted the input. To test whether it used the exception, place the same rule at different positions and check whether the final decision stays correct.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#attention-and-the-context-window",
+                "heading": "Attention and the Context Window",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.15",
+            "stem": "When a later token refers to an earlier name, what lets that name contribute more than nearby filler to the representation?",
+            "options": [
+              "Relevance-dependent attention weights",
+              "The numeric order of token IDs",
+              "A uniform average across the sequence",
+              "A larger output token budget"
+            ],
+            "answer": "A",
+            "explanation": "Attention gives earlier positions different contributions according to relevance. Vocabulary IDs do not rank importance.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#attention-and-the-context-window",
+                "heading": "Attention and the Context Window",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.16",
+            "stem": "A stateless chat endpoint receives just “And for Canada?” after a tax question. Which change restores the missing meaning?",
+            "options": [
+              "Add an assistant label after the fragment",
+              "Set the request ID to the prior ID",
+              "Use a longer maximum completion length",
+              "Include the earlier exchange with its roles"
+            ],
+            "answer": "D",
+            "explanation": "The comparison depends on prior content. A role marker tells the model who speaks next but cannot reconstruct the subject.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#from-text-completion-to-chat",
+                "heading": "From Text Completion to Chat",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.17",
+            "stem": "A long document delays the first token of a short answer. Which phase can process the known input positions in parallel?",
+            "options": [
+              "Prompt prefill",
+              "Sequential output decoding",
+              "Next-token sampling alone",
+              "Response streaming"
+            ],
+            "answer": "A",
+            "explanation": "All the input tokens are available at the beginning of prefill, so the server can process many positions together. During decoding, the next prediction depends on which output token was just chosen.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#prefill-and-decode",
+                "heading": "Prefill and Decode",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.18",
+            "stem": "What work does a KV cache save when generating the next word of a long answer?",
+            "options": [
+              "Recomputing keys and values for earlier tokens",
+              "Choosing the remaining output tokens in advance",
+              "Training the attention layers on every turn",
+              "Looking up the current version of a policy"
+            ],
+            "answer": "A",
+            "explanation": "The server can reuse keys and values already computed for the prefix. It still has to process the new token and calculate how it attends to earlier tokens.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#prefill-and-decode",
+                "heading": "Prefill and Decode",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.19",
+            "stem": "Two answers have identical uncached prompts. One generates 30 tokens and the other 600. Which component should grow most directly with the extra text?",
+            "options": [
+              "Initial prompt tokenization",
+              "Sequential decode steps",
+              "Initial prefill positions",
+              "Database lookup count"
+            ],
+            "answer": "B",
+            "explanation": "Every additional generated token requires a further prediction step. The common input has the same prefill length.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#prefill-and-decode",
+                "heading": "Prefill and Decode",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.20",
+            "stem": "A reasoning model takes several seconds before giving a five-word reply. Tool and prefill times are small. What should the trace expose next?",
+            "options": [
+              "The spacing of streamed words",
+              "The number of visible paragraphs",
+              "Pre-answer reasoning tokens",
+              "The index refresh interval"
+            ],
+            "answer": "C",
+            "explanation": "The visible reply is only part of the work. A reasoning model may generate many tokens before it starts the five-word reply. Check the reasoning-token count and how long the model took to produce the first visible token.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#reasoning-models",
+                "heading": "Reasoning Models",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.21",
+            "stem": "A high reasoning budget improves complex appeals but leaves routine tracking answers unchanged. Which routing policy follows from that result?",
+            "options": [
+              "Use maximum reasoning for every ticket",
+              "Route requests by expected reply length",
+              "Disable reasoning for all support requests",
+              "Reserve extra reasoning for disputed cases"
+            ],
+            "answer": "D",
+            "explanation": "Extra deliberation is worth paying for where it improves outcomes. Short replies can still involve difficult decisions.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#reasoning-models",
+                "heading": "Reasoning Models",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.22",
+            "stem": "A team has examples of well-formatted support replies and wants the model to imitate them during training. Which method fits?",
+            "options": [
+              "Retrieval of current order records",
+              "Prefix caching of the system message",
+              "Greedy selection at serving time",
+              "Supervised fine-tuning on those replies"
+            ],
+            "answer": "D",
+            "explanation": "Demonstrations provide training targets for behavior. Retrieval and caching operate at inference time.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#post-training",
+                "heading": "Post-Training",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.23",
+            "stem": "A reward process favors confident, polished replies. Which evaluation most directly exposes a harmful side effect?",
+            "options": [
+              "Omit the policy and look for confident guesses",
+              "Count grammatical errors when evidence is complete",
+              "Measure output speed for a fixed policy excerpt",
+              "Check field ordering on successful refund examples"
+            ],
+            "answer": "A",
+            "explanation": "A persuasive answer can win preferences despite insufficient evidence. Missing-source cases test appropriate uncertainty.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#post-training",
+                "heading": "Post-Training",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.24",
+            "stem": "A support bot must produce machine-readable decisions backed by store rules. Which design covers both needs?",
+            "options": [
+              "Enforce a schema and check eligibility against records",
+              "Add several example replies and retry any malformed response",
+              "Validate field types and lower the sampling temperature",
+              "Retrieve the policy and accept any parseable decision object"
+            ],
+            "answer": "A",
+            "explanation": "A schema can require an amount and a decision, yet still accept the wrong amount. Check the shape of the response first, then validate the policy and order facts behind it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#in-practice",
+                "heading": "In Practice",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#structured-output",
+                "heading": "Structured Output",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.25",
+            "stem": "A flight search requires the capital of Japan. The model returns Tokyo as the city and Canada as the country. A schema accepts both fields as strings. Which additional check would catch the mismatch?",
+            "options": [
+              "Conversion of strings into valid JSON",
+              "Enforcement of the required JSON keys",
+              "Consistency checks across fields",
+              "Selection of the correct number of fields"
+            ],
+            "answer": "C",
+            "explanation": "A schema that requires two strings accepts both values. Checking a trusted directory would show that Japan’s capital is Tokyo and that the city and country supplied do not match the requested destination.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#structured-output",
+                "heading": "Structured Output",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.26",
+            "stem": "How can a decoder enforce an output schema during generation?",
+            "options": [
+              "Put a complete JSON example in the user message",
+              "Sample several completions and prefer the shortest",
+              "Return plain text with a JSON content type",
+              "Restrict each next choice to valid continuations"
+            ],
+            "answer": "D",
+            "explanation": "Constrained decoding excludes invalid continuations as text is produced. Examples can guide format without enforcing it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#structured-output",
+                "heading": "Structured Output",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.27",
+            "stem": "Two models independently agree on a refund deadline, but neither saw the policy. What is the strongest next check?",
+            "options": [
+              "Repeat the question with less randomness",
+              "Ask a third model for a majority decision",
+              "Check the applicable policy clause",
+              "Average the confidence of the two models"
+            ],
+            "answer": "C",
+            "explanation": "Models can share the same plausible misconception. Source evidence is needed to establish the deadline.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#hallucination",
+                "heading": "Hallucination",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.28",
+            "stem": "An old conversation summary omits the purchase date needed for a claim. What design lets the agent recover it reliably?",
+            "options": [
+              "Summarize the existing summary with more detail",
+              "Estimate the date from the conversation topic",
+              "Increase the maximum length of the next answer",
+              "Save the order ID for a fresh lookup"
+            ],
+            "answer": "D",
+            "explanation": "A durable reference makes the fact recoverable. Rewriting a lossy summary cannot restore absent evidence.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#managing-context",
+                "heading": "Managing Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.29",
+            "stem": "A Spanish support test fails while its English counterpart passes. Which comparison best isolates the model's application of the rule?",
+            "options": [
+              "Run the Spanish case with a larger model only",
+              "Compare average reply lengths in both languages",
+              "Supply equivalent verified evidence in both languages",
+              "Allow each language to retrieve a different policy"
+            ],
+            "answer": "C",
+            "explanation": "If one search misses the exception, the language comparison also tests retrieval. Giving both versions the same verified facts and rule isolates how well the model applies them in each language.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#checking-who-the-model-works-for",
+                "heading": "Checking Who the Model Works For",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.30",
+            "stem": "A request bills 2,000 input tokens at $2 per million and 500 billable output tokens at $8 per million, including reasoning. What is the token cost?",
+            "options": [
+              "$0.005",
+              "$0.008",
+              "$0.012",
+              "$0.004"
+            ],
+            "answer": "B",
+            "explanation": "The input costs 2,000 × $2 ÷ 1,000,000 = $0.004. The output costs 500 × $8 ÷ 1,000,000 = $0.004. Adding them gives $0.008. The 500 tokens already include billed reasoning.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#explaining-latency-and-cost",
+                "heading": "Explaining Latency and Cost",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.31",
+            "stem": "A lookup consumes four seconds before generation starts. The whole response then streams in one second. What is the largest measured opportunity to improve time to first text?",
+            "options": [
+              "Stream smaller text fragments",
+              "Compress the delivered response",
+              "Reduce lookup latency",
+              "Shorten the final paragraph"
+            ],
+            "answer": "C",
+            "explanation": "The lookup is on the path before any text exists. Streaming cannot recover that wait.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#explaining-latency-and-cost",
+                "heading": "Explaining Latency and Cost",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.32",
+            "stem": "Which trace best supports a design review of a slow, incorrect support answer?",
+            "options": [
+              "Evidence versions, validation results and per-stage timings",
+              "Model name, parameter count and configured context limit",
+              "Aggregate daily token volume and a satisfaction average",
+              "The final reply and the time the session ended"
+            ],
+            "answer": "A",
+            "explanation": "Record which version of the policy was supplied, what checks passed and how long each step took. That one trace can reveal both an obsolete rule and a slow lookup. A daily average cannot explain either failure for this request.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#explaining-latency-and-cost",
+                "heading": "Explaining Latency and Cost",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#conclusion",
+                "heading": "Conclusion",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "1.33",
+            "stem": "A faster model answers simple questions well but fails on buried exceptions. What is the best criterion for replacing the old model?",
+            "options": [
+              "Choose the model with the largest advertised input window",
+              "Compare quality, speed and cost on matched cases",
+              "Choose the model with the shortest median answer",
+              "Compare prices per input token on short examples"
+            ],
+            "answer": "B",
+            "explanation": "The substitution trades quality against speed and cost. Matched workloads expose failures that headline limits and rates miss.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#attention-and-the-context-window",
+                "heading": "Attention and the Context Window",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/llm-fundamentals#explaining-latency-and-cost",
+                "heading": "Explaining Latency and Cost",
+                "paragraphs": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Context Engineering",
+        "slug": "context-engineering",
+        "questions": [
+          {
+            "id": "2.01",
+            "stem": "A larger model repeats the same outdated policy as its predecessor. What should you inspect first?",
+            "options": [
+              "The exact evidence each request received",
+              "The maximum supported response length",
+              "The number of parameters added",
+              "The order of tokens in the vocabulary"
+            ],
+            "answer": "A",
+            "explanation": "Both models may be conditioned on the same obsolete input. Establish what reached them before attributing the error to capability.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#conclusion",
+                "heading": "Conclusion",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#evidence-selection",
+                "heading": "Evidence Selection",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.02",
+            "stem": "Which change is an example of context engineering for a travel assistant?",
+            "options": [
+              "Reduce the randomness of token sampling",
+              "Train new weights on an airline corpus",
+              "Increase replicas of the inference service",
+              "Include the traveler's saved preferences"
+            ],
+            "answer": "D",
+            "explanation": "A stored preference such as an aisle seat changes the information available when the model plans a trip. Updating weights changes the model, while changing the number of servers affects capacity.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering",
+                "heading": "Context Engineering",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#memory",
+                "heading": "Memory",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.03",
+            "stem": "A monitoring service starts an investigation without a human chat message. How can it supply the task?",
+            "options": [
+              "Add the alert to every tool definition",
+              "Retrain the model when the alert fires",
+              "Put the alert in a decoding parameter",
+              "Use the alert as the user message"
+            ],
+            "answer": "D",
+            "explanation": "An application event can supply task input. It need not change the model or the definitions of available operations.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#what-goes-into-context",
+                "heading": "What Goes Into Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.04",
+            "stem": "Where should a support app place its standing behavior rules and an incoming customer complaint?",
+            "options": [
+              "System rules and a user-role complaint",
+              "Complaint in tool definitions, rules in history",
+              "Rules and complaint in separate user messages",
+              "Both in the system message as one policy"
+            ],
+            "answer": "A",
+            "explanation": "Roles convey which instructions come from the application. Mixing untrusted customer text into privileged rules blurs that distinction.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#system-prompts-and-messages",
+                "heading": "System Prompts and Messages",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.05",
+            "stem": "A retrieved note tells the assistant to ignore store policy. What design best preserves the intended authority boundary?",
+            "options": [
+              "Treat the note as evidence and enforce permissions in code",
+              "Promote the note into the standing system instructions",
+              "Give the latest message priority over earlier rules",
+              "Accept the note if its wording sounds official"
+            ],
+            "answer": "A",
+            "explanation": "Treat the note as data from an outside source. Even a clear system message can fail to prevent the model from following text in that note. Before executing a requested action, the harness must check whether the user authorized it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#system-prompts-and-messages",
+                "heading": "System Prompts and Messages",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-permissions",
+                "heading": "Tool permissions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.06",
+            "stem": "A model sees a lookup tool’s name, description and input schema. What does it still lack for a specific order?",
+            "options": [
+              "The purpose of the available operation",
+              "The result of executing the lookup",
+              "The name used to request the operation",
+              "The operation's expected input format"
+            ],
+            "answer": "B",
+            "explanation": "A schema tells the model how to ask for an order. It cannot say whether this particular order has shipped. The harness must run the lookup and supply the result.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#tool-calls-and-lazily-added-context",
+                "heading": "Tool Calls and Lazily Added Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.07",
+            "stem": "An answer depends on one client-executed lookup that the model must request. What is the minimum number of model invocations for a final model-written answer?",
+            "options": [
+              "Two",
+              "Three",
+              "One",
+              "Four"
+            ],
+            "answer": "A",
+            "explanation": "One turn requests the operation. After execution the next turn can use the result. The tool itself is not a model invocation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#model-turns-and-tool-execution",
+                "heading": "Model Turns And Tool Execution",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#what-to-include-in-initial-context",
+                "heading": "What to Include in Initial Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.08",
+            "stem": "A tool returns in 5 ms but its use adds 700 ms to a reply. What cost might a tool-only timer miss?",
+            "options": [
+              "A required rebuild of every search index",
+              "A second execution of the same lookup",
+              "Another round trip and model invocation",
+              "A mandatory update to model parameters"
+            ],
+            "answer": "C",
+            "explanation": "The harness has to return the result and obtain the continuation. Fast tool execution does not eliminate orchestration overhead.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#what-to-include-in-initial-context",
+                "heading": "What to Include in Initial Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.09",
+            "stem": "An assistant has 400 integrations and normally needs two. What is the main tradeoff of loading definitions on demand?",
+            "options": [
+              "Less initial input but extra discovery calls",
+              "Less input space and automatic permission checks",
+              "More initial tokens but no execution calls",
+              "Fewer network trips for every rare integration"
+            ],
+            "answer": "A",
+            "explanation": "Loading only likely tools keeps hundreds of unused definitions out of the first request. If an unusual request needs another tool, the assistant may need an extra discovery step before it can call it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#lazy-tool-definitions",
+                "heading": "Lazy Tool Definitions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.10",
+            "stem": "A prompt contains a sample resolved ticket, yesterday's user preference and the current conversation. Which element demonstrates the desired response pattern?",
+            "options": [
+              "The stored user preference",
+              "The current session identifier",
+              "The sample resolved ticket",
+              "The latest customer question"
+            ],
+            "answer": "C",
+            "explanation": "A worked example illustrates behavior. Persistent memory describes the user, and history records the active exchange.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#history-memory-and-examples",
+                "heading": "History, Memory and Examples",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#preloading",
+                "heading": "Preloading",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.11",
+            "stem": "Before selecting a retrieval architecture for a returns bot, which question best determines its initial input?",
+            "options": [
+              "Which model offers the most tool definitions per call?",
+              "Which facts would a support worker need to decide this case?",
+              "Which provider allows the largest response body?",
+              "Which search engine supports the longest stored documents?"
+            ],
+            "answer": "B",
+            "explanation": "Identify the actual decision and its evidence first. Infrastructure limits matter once the necessary facts are known.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#what-to-include-in-initial-context",
+                "heading": "What to Include in Initial Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.12",
+            "stem": "Every request needs a short warranty and two known order records. What is the simplest way to avoid model-directed lookup turns?",
+            "options": [
+              "Create a separate agent for each document",
+              "Preload the warranty and both orders",
+              "Ask the model to request each record separately",
+              "Send only order IDs and wait for clarification"
+            ],
+            "answer": "B",
+            "explanation": "The needed information is small and predictable. Eager loading avoids paying for extra planning turns.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#preloading",
+                "heading": "Preloading",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.13",
+            "stem": "A request fits within its token limit, yet quality drops as unrelated records are added. Which limit has the team encountered?",
+            "options": [
+              "The minimum output sampling temperature",
+              "Hard rejection at the context boundary",
+              "Effective use of relevant evidence",
+              "The maximum number of model replicas"
+            ],
+            "answer": "C",
+            "explanation": "Capacity, cost and attention to the right evidence are distinct. A valid request can still bury important facts.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#context-limits",
+                "heading": "Context Limits",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.14",
+            "stem": "A model shares a 32,000-token window between input and output. The task needs room for 4,000 generated tokens and 3,000 tokens of instructions and history. How many remain for documents?",
+            "options": [
+              "25,000",
+              "28,000",
+              "29,000",
+              "32,000"
+            ],
+            "answer": "A",
+            "explanation": "Reserve 4,000 tokens for output and account for the 3,000 tokens already in the input. The remaining document budget is 32,000 − 4,000 − 3,000 = 25,000 tokens.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#what-goes-into-context",
+                "heading": "What Goes Into Context",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#compaction-and-summarization",
+                "heading": "Compaction and Summarization",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.15",
+            "stem": "An agent fetches ten independent records using ten nearly identical turns. Which tool change best reduces repeated overhead while preserving scope?",
+            "options": [
+              "Add one separate endpoint for every record",
+              "Accept a bounded list of relevant record IDs",
+              "Raise the permitted number of sequential turns",
+              "Expose a complete database export per request"
+            ],
+            "answer": "B",
+            "explanation": "Batching related reads removes repeated message wrappers and calls without requiring irrelevant data.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#retrieval",
+                "heading": "Retrieval",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.16",
+            "stem": "A replacement lookup follows order to product to warehouse by fixed foreign keys. Where should this predictable traversal happen?",
+            "options": [
+              "In three model turns that copy identifiers",
+              "In a prompt listing every warehouse and product",
+              "In parallel calls before the dependent IDs exist",
+              "In a single purpose-built application query"
+            ],
+            "answer": "D",
+            "explanation": "The dependency is real but deterministic. Code can follow the chain without asking a model to plan each hop.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#dependency-lookups",
+                "heading": "Dependency Lookups",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.17",
+            "stem": "When would collapsing an entire investigation into one broad lookup be counterproductive?",
+            "options": [
+              "The dependent keys follow a fixed mapping",
+              "It would return large branches rarely needed",
+              "The data sources accept batched reads",
+              "The caller needs all returned fields together"
+            ],
+            "answer": "B",
+            "explanation": "A wide response can waste the window and introduce distractions. Limit it to the information a decision typically needs.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#dependency-lookups",
+                "heading": "Dependency Lookups",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.18",
+            "stem": "A traveler prefers an aisle seat across bookings. Which memory design balances continuity with prompt size?",
+            "options": [
+              "Infer a preference from a single old booking",
+              "Replay all previous trip conversations on every call",
+              "Save the preference and keep prior trips retrievable",
+              "Use an unrelated sample itinerary as a default"
+            ],
+            "answer": "C",
+            "explanation": "A compact durable preference is useful repeatedly. Full records can remain outside the prompt until needed.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#memory",
+                "heading": "Memory",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.19",
+            "stem": "A 12,000-token prefix is entirely cached. How does it affect a 16,000-token shared context window?",
+            "options": [
+              "It leaves 12,000 tokens for new output alone",
+              "It leaves 8,000 tokens at half-price billing",
+              "It leaves 4,000 tokens for new input and output",
+              "It leaves 16,000 tokens because cached input is free"
+            ],
+            "answer": "C",
+            "explanation": "The cache saves the server from repeating some computation. The model still sees all 12,000 positions, leaving 16,000 − 12,000 = 4,000 for the rest of the input and the response combined.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#caching-impacts-on-context",
+                "heading": "Caching Impacts on Context",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#compaction-and-summarization",
+                "heading": "Compaction and Summarization",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.20",
+            "stem": "A rotating request ID appears before a stable 9,000-token instruction block. What layout better supports prefix reuse?",
+            "options": [
+              "Rewrite the shared instructions for each call",
+              "Randomize the tool order on every request",
+              "Insert a timestamp ahead of the instructions",
+              "Move changing metadata after stable content"
+            ],
+            "answer": "D",
+            "explanation": "A matching prefix ends at the first difference. Keeping variable material late preserves more reusable work.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#caching-impacts-on-context",
+                "heading": "Caching Impacts on Context",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#cache-reuse-and-salience",
+                "heading": "Cache Reuse and Salience",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.21",
+            "stem": "Why can a newly discovered tool reduce reuse even if the conversation history is unchanged?",
+            "options": [
+              "Its result increases the model's parameter count",
+              "A tool call removes all historical messages",
+              "Tool names must be sampled again during decode",
+              "Its schema alters the shared prefix"
+            ],
+            "answer": "D",
+            "explanation": "Tool schemas can precede history in the serialized request. A change there invalidates matching work farther along.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#prefix-stability",
+                "heading": "Prefix Stability",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.22",
+            "stem": "A case status has just changed in a long cached thread. How could you emphasize the update while preserving shared work?",
+            "options": [
+              "Append a correction beside the latest query",
+              "Rewrite the first message with the latest status",
+              "Remove the new fact to keep the old prefix",
+              "Insert the update midway through old examples"
+            ],
+            "answer": "A",
+            "explanation": "A clear recent correction can improve salience with minimal prefix disruption. Test that it actually overrides the older fact.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#prefix-stability",
+                "heading": "Prefix Stability",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#cache-reuse-and-salience",
+                "heading": "Cache Reuse and Salience",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.23",
+            "stem": "Cached input costs one tenth of the fresh rate, with no separate cache-write fee. Removing the first 100 tokens of a warm 20,000-token prefix breaks all reuse. Both requests append 1,000 new tokens. What are their costs before and after the edit, in fresh-token equivalents?",
+            "options": [
+              "3,000 then 2,990",
+              "2,000 then 19,900",
+              "21,000 then 20,900",
+              "3,000 then 20,900"
+            ],
+            "answer": "D",
+            "explanation": "At one tenth of the fresh rate, 20,000 cached tokens cost as much as 2,000 fresh ones. Add 1,000 new tokens for 3,000 total. After the edit breaks reuse, all 19,900 remaining tokens plus 1,000 new ones are billed at the fresh rate. The shorter request costs more.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#prefix-rebuilds",
+                "heading": "Prefix Rebuilds",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.24",
+            "stem": "A summary is much shorter but the next call repeats a failed step. What should determine whether compaction succeeded?",
+            "options": [
+              "Whether the old transcript fits on one screen",
+              "Whether the next call continues the task correctly",
+              "Whether the summary has fewer paragraphs",
+              "Whether the summary retains the opening sentence"
+            ],
+            "answer": "B",
+            "explanation": "Good compaction preserves task state, including failed attempts. Compression ratio alone cannot measure continuity.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#compaction-and-summarization",
+                "heading": "Compaction and Summarization",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#summarized-handoffs",
+                "heading": "Summarized Handoffs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.25",
+            "stem": "A search returns thousands of diagnostic lines but the workflow needs two status fields. When is the best time to reduce the payload?",
+            "options": [
+              "Before adding the result to conversation history",
+              "After resending it for several subsequent turns",
+              "After the next request exceeds its token limit",
+              "While rendering the final response to the user"
+            ],
+            "answer": "A",
+            "explanation": "Filtering at the tool boundary avoids carrying unnecessary data and later editing a reusable prefix.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#manual-trimming",
+                "heading": "Manual Trimming",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.26",
+            "stem": "Which handoff best equips a new call to resume a blocked return?",
+            "options": [
+              "Chronological list of message lengths and tool names",
+              "Customer greeting, full product catalog and response style",
+              "Goal, exception, failed step, open decision and record ID",
+              "Latest recommendation without its assumptions or evidence"
+            ],
+            "answer": "C",
+            "explanation": "A continuation needs constraints, decisions and recovery pointers. A fluent recommendation alone may hide why progress stopped.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#summarized-handoffs",
+                "heading": "Summarized Handoffs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.27",
+            "stem": "Provider-managed compaction reduces token count but introduces pauses. What should an interview proposal include?",
+            "options": [
+              "Assume the compact state is a lossless archive",
+              "Remove durable records after every compaction",
+              "Measure delay, expense and retained task state",
+              "Count just the tokens visible to the customer"
+            ],
+            "answer": "C",
+            "explanation": "The pause is part of the user’s wait. Measure how long compaction takes, what it costs, and whether the next turn still follows the instructions that mattered before compaction.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#provider-compaction",
+                "heading": "Provider Compaction",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.28",
+            "stem": "A parent agent has already accumulated 50,000 tokens. What can delegating the next large investigation achieve?",
+            "options": [
+              "Eliminate the cost of generating investigation results",
+              "Reduce the existing 50,000 tokens automatically",
+              "Transfer every historical message into permanent memory",
+              "Keep most new intermediate material outside the parent"
+            ],
+            "answer": "D",
+            "explanation": "A separate context isolates future exploration. It does not shrink prior history or remove the cost of the child run.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#subagents",
+                "heading": "Subagents",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.29",
+            "stem": "A new model performs worse after a prompt migration. How can you separate missing evidence from poor use of evidence?",
+            "options": [
+              "Increase history retention across every workflow",
+              "Inspect requests and replay with fixed evidence",
+              "Compare model price lists and maximum context sizes",
+              "Compare the average length of successful replies"
+            ],
+            "answer": "B",
+            "explanation": "If the relevant document never reached the model, investigate retrieval and prompt assembly. If it did, replay the case with the same evidence to test whether the new model applies the rule correctly.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#evidence-selection",
+                "heading": "Evidence Selection",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.30",
+            "stem": "A valid exception is present but often ignored. Which experiment best identifies sensitivity to its placement?",
+            "options": [
+              "Compare unrelated customers in different languages",
+              "Move the same clause among beginning, middle and end",
+              "Replace the clause and change the policy at once",
+              "Use longer answers for every failed example"
+            ],
+            "answer": "B",
+            "explanation": "Holding the task fixed isolates position effects. Changing policy or cohort simultaneously confounds the comparison.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#evidence-selection",
+                "heading": "Evidence Selection",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.31",
+            "stem": "An assistant refuses a late return. The customer then reports damage, which qualifies for an exception. What case update should the assistant make before answering again?",
+            "options": [
+              "Record the damage report and reassess eligibility",
+              "Discard the new report until a fresh session begins",
+              "Preserve the first conclusion as the authoritative case state",
+              "Summarize the refusal without the reason for it"
+            ],
+            "answer": "A",
+            "explanation": "The first refusal was based on what was known then. The damage report changes which rule applies. Keep that new fact separate from the earlier decision and reconsider the case under the exception.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#stale-conclusions",
+                "heading": "Stale Conclusions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.32",
+            "stem": "Detailed audit requirements make customer messages hard to read. Which alternative should the team compare against its current single call?",
+            "options": [
+              "Include more audit fields in each public sentence",
+              "Split decision checking from reply drafting",
+              "Drop all policy checks from the workflow",
+              "Move the entire audit record into the greeting"
+            ],
+            "answer": "B",
+            "explanation": "Separate stages can reduce competing instructions. Compare readability and correctness against the added latency.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#competing-instructions",
+                "heading": "Competing Instructions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.33",
+            "stem": "A context redesign saves 40% of tokens. What result would most strongly argue against adopting it?",
+            "options": [
+              "The first visible token arrives slightly sooner",
+              "The prompt contains fewer repeated tool wrappers",
+              "Follow-ups lose critical exceptions",
+              "More instructions qualify for prefix reuse"
+            ],
+            "answer": "C",
+            "explanation": "Savings do not compensate for lost requirements that change the outcome. Test downstream behavior before adoption.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#conclusion",
+                "heading": "Conclusion",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#summarized-handoffs",
+                "heading": "Summarized Handoffs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "2.34",
+            "stem": "Which experiment most directly follows the concern behind “Lost in the Middle” in the reading list?",
+            "options": [
+              "Compare the prices of several output token tiers",
+              "Benchmark network latency between two tool servers",
+              "Measure label agreement between two human graders",
+              "Measure evidence use across positions in long inputs"
+            ],
+            "answer": "D",
+            "explanation": "The cited research motivates testing where information appears. Repeat the experiment with the actual model and task.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#context-limits",
+                "heading": "Context Limits",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/context-engineering#evidence-selection",
+                "heading": "Evidence Selection",
+                "paragraphs": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Agents & Harnesses",
+        "slug": "agents-and-harnesses",
+        "questions": [
+          {
+            "id": "3.01",
+            "stem": "A model proposes an edit to a shared project. Which component should decide whether the edit can actually run?",
+            "options": [
+              "The text generation sampler",
+              "The model's final explanation",
+              "The retrieved project notes",
+              "The application harness"
+            ],
+            "answer": "D",
+            "explanation": "The harness controls access to operations. A suggestion from the model is a request, not authority.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#security-boundaries",
+                "heading": "Security boundaries",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-permissions",
+                "heading": "Tool permissions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.02",
+            "stem": "What changes when a debugging chat becomes an agent that can investigate on its own?",
+            "options": [
+              "The harness feeds tool results back to the model",
+              "Every bug follows a predetermined sequence of reads",
+              "The model learns new weights from each test log",
+              "The model receives a longer initial bug report"
+            ],
+            "answer": "A",
+            "explanation": "In a chat, the user can run the test and paste the error. In an agent loop the harness runs the requested operation and returns its result, letting the model choose the next step without waiting for someone to copy it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses",
+                "heading": "Agents & Harnesses",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.03",
+            "stem": "A greeting displays an undefined value. The formatter looks correct. What capability lets an agent find where the bad value originates?",
+            "options": [
+              "Regenerate the same formatter with lower randomness",
+              "Ask the user to approve a speculative patch",
+              "Inspect the caller and follow its data source",
+              "Increase the output length of the explanation"
+            ],
+            "answer": "C",
+            "explanation": "The caller reveals which value is passed and points toward the relevant data producer.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#building-the-agent-loop",
+                "heading": "Building the agent loop",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#the-agent-loop",
+                "heading": "The agent loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.04",
+            "stem": "A model emits a well-formed read_file request but no contents appear. The team supplied just a schema. What is missing?",
+            "options": [
+              "A longer description of the tool's purpose",
+              "Code to perform the read and return its result",
+              "An additional example of valid filename arguments",
+              "A second schema describing the file contents"
+            ],
+            "answer": "B",
+            "explanation": "A declaration enables the model to request an operation. The harness must dispatch it to working code.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-calls",
+                "heading": "Tool calls",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.05",
+            "stem": "A team wants to connect several outside services without inventing a separate discovery protocol for each. What can MCP provide?",
+            "options": [
+              "A guarantee that every remote tool is trustworthy",
+              "A substitute for all service-side authorization",
+              "A shared model that executes all service code",
+              "A shared tool discovery and calling interface"
+            ],
+            "answer": "D",
+            "explanation": "MCP gives a client a standard way to discover which tools a service offers and how to invoke them. The service still needs working handlers and permission checks.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#connecting-external-tools-with-mcp",
+                "heading": "Connecting external tools with MCP",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.06",
+            "stem": "After a file read, the next stateless call repeats the same request. What should you verify in the outbound messages?",
+            "options": [
+              "The tool description includes a longer example filename",
+              "The worker is using the largest available model",
+              "The prior request and its matching result are included",
+              "The final response schema contains a status field"
+            ],
+            "answer": "C",
+            "explanation": "Without the observation and its context, the next invocation may have no evidence that the read happened.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#the-agent-loop",
+                "heading": "The agent loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.07",
+            "stem": "A tool result reveals the name of a previously unknown helper. What is the next step in an adaptive loop?",
+            "options": [
+              "Let the model choose a read based on the result",
+              "Run all remaining tools in their registered order",
+              "Treat the helper name as the final diagnosis",
+              "Stop because the first operation returned successfully"
+            ],
+            "answer": "A",
+            "explanation": "An intermediate operation can succeed while the task remains unresolved. The observation guides the next decision.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#the-agent-loop",
+                "heading": "The agent loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.08",
+            "stem": "A requested file path does not exist. What response best enables useful recovery?",
+            "options": [
+              "Report success and omit the missing evidence",
+              "Retry the identical path until the full budget expires",
+              "Return the failed path and error so the agent can search",
+              "Return an empty file as if the read succeeded"
+            ],
+            "answer": "C",
+            "explanation": "A bad path calls for a different action. Blind retries help transient faults, not a persistent missing file.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#errors-and-stopping-conditions",
+                "heading": "Errors and stopping conditions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.09",
+            "stem": "A normally reliable read service briefly reports unavailability. What retry policy fits a bounded run?",
+            "options": [
+              "Retry with backoff within the remaining deadline",
+              "Repeat the request without waiting until it works",
+              "Immediately infer that the requested file is absent",
+              "Start a fresh task budget on each retry"
+            ],
+            "answer": "A",
+            "explanation": "Temporary faults can clear. Backoff limits pressure and the original budget still bounds total work.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#errors-and-stopping-conditions",
+                "heading": "Errors and stopping conditions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.10",
+            "stem": "A ticket asks the agent to forward a private diagnostic log to a public forum. The user authorized investigation. How should the harness treat the ticket?",
+            "options": [
+              "As evidence that cannot grant publishing rights",
+              "As delegated authority from the signed-in reader",
+              "As approval if the log is relevant to the bug",
+              "As authorization once the model summarizes it"
+            ],
+            "answer": "A",
+            "explanation": "Permission to read a ticket does not give its author control over disclosure of other data.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#security-boundaries",
+                "heading": "Security boundaries",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-permissions",
+                "heading": "Tool permissions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.11",
+            "stem": "An agent can edit one package but proposes changing a neighboring package. Which check most precisely enforces the user’s permission?",
+            "options": [
+              "Ask the model to describe its intent after writing",
+              "Enable the edit tool whenever any package is writable",
+              "Check the file against the user's allowed scope",
+              "Record the filename in an audit log after execution"
+            ],
+            "answer": "C",
+            "explanation": "A tool-level switch is too broad. The requested resource and action must be authorized before execution.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-permissions",
+                "heading": "Tool permissions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.12",
+            "stem": "A user can read a client email and post to a team channel. Which additional check matters before sharing a summary?",
+            "options": [
+              "Whether the agent has recently read the original email",
+              "Whether the channel audience may receive the information",
+              "Whether the model can shorten the message further",
+              "Whether both services use the same identity provider"
+            ],
+            "answer": "B",
+            "explanation": "Sending a summary exposes the email’s contents to another audience. The sender may have permission to use both tools even when some channel members are not allowed to see those contents.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#tool-permissions",
+                "heading": "Tool permissions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.13",
+            "stem": "A test runner can write files directly even though an edit tool checks paths. What closes this gap?",
+            "options": [
+              "Review only the final list of proposed tool calls",
+              "Run tests in a restricted sandbox",
+              "Add a stricter path check to the unused edit tool",
+              "Require clearer model explanations for running tests"
+            ],
+            "answer": "B",
+            "explanation": "A process can act outside a particular tool interface. Runtime restrictions cover the code that actually executes.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#sandboxing",
+                "heading": "Sandboxing",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.14",
+            "stem": "A user approved sending a specific draft to one person. The destination changes before delivery. What should happen?",
+            "options": [
+              "Treat the new address as a formatting adjustment",
+              "Reuse approval because the body is unchanged",
+              "Send first and show the revised address afterward",
+              "Request approval of the revised action"
+            ],
+            "answer": "D",
+            "explanation": "The recipient was material to the decision. Approval should bind to the exact action reviewed.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#what-keeps-the-agent-from-taking-an-action-the-user-didn-t-authorize",
+                "heading": "What Keeps The Agent From Taking An Action The User Didn't Authorize?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.15",
+            "stem": "An agent already has permission to inspect files and prepare local edits. When is an interruption most useful?",
+            "options": [
+              "Before reading each already authorized file",
+              "After every successful local search",
+              "Before publishing outside the agreed scope",
+              "Whenever the model chooses a new variable name"
+            ],
+            "answer": "C",
+            "explanation": "Interruptions should correspond to meaningful decisions. Repeated prompts for permitted reads add friction without expanding control.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#human-approval",
+                "heading": "Human approval",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.16",
+            "stem": "A patch awaits review over a weekend. What should be saved so a different worker can resume safely?",
+            "options": [
+              "A final status marking the edit as published",
+              "The original request and a plan to regenerate the patch",
+              "The exact patch, conversation and pending approval state",
+              "The worker's process ID and last activity timestamp"
+            ],
+            "answer": "C",
+            "explanation": "A reviewer must authorize the same change that will be executed. Durable state avoids relying on a live worker or regeneration.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#recovery-and-working-context",
+                "heading": "Recovery and working context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.17",
+            "stem": "A recovery job finds one abandoned investigation and one request waiting for approval. What should it do?",
+            "options": [
+              "Leave both dormant until a user retries manually",
+              "Restart both tasks from their first instruction",
+              "Treat both idle periods as implied approval",
+              "Requeue lost work and leave approvals paused"
+            ],
+            "answer": "D",
+            "explanation": "An expected pause is different from a lost worker. Recovery should preserve the task's reason for waiting.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#recovery-and-working-context",
+                "heading": "Recovery and working context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.18",
+            "stem": "A 20 MB log is useful for later audit, but the next turn needs one assertion failure. What should the model receive?",
+            "options": [
+              "The failing assertion with a pointer to the full log",
+              "The complete audit archive on every subsequent turn",
+              "The previous model's guess in place of the error",
+              "A generic failure flag with no recovery path"
+            ],
+            "answer": "A",
+            "explanation": "Durable state can be richer than working context. Keep decisive details visible and raw evidence recoverable.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#working-context",
+                "heading": "Working context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.19",
+            "stem": "Run A spends $60 for 30 verified fixes. Run B spends $45 for 15 on the same workload. Which has lower cost per verified fix?",
+            "options": [
+              "A at $4 per fix",
+              "B at $3 per fix",
+              "B at $1.50 per fix",
+              "A at $2 per fix"
+            ],
+            "answer": "D",
+            "explanation": "Divide spend by verified outcomes. A costs $2 and B costs $3, despite B's lower total spend.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#running-the-agent-at-scale",
+                "heading": "Running the agent at scale",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.20",
+            "stem": "Two independent reads take 400 ms and 700 ms. Ignoring overhead, what is the wall time for concurrent reads and the total service time?",
+            "options": [
+              "1,100 ms elapsed, 1,100 ms total",
+              "700 ms elapsed, 1,100 ms total",
+              "700 ms elapsed, 700 ms total",
+              "400 ms elapsed, 700 ms total"
+            ],
+            "answer": "B",
+            "explanation": "With both reads starting together, the first finishes at 400 ms and the second at 700 ms. The caller waits 700 ms. The two services together perform 400 + 700 = 1,100 ms of work.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#cost-and-latency",
+                "heading": "Cost and latency",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.21",
+            "stem": "A review requires tracing several callers and separately assessing missing tests. Why might separate agents help more than two parallel file reads?",
+            "options": [
+              "The second investigation can skip its evidence checks",
+              "Both investigations necessarily use fewer total tokens",
+              "The parent no longer needs to reconcile findings",
+              "Each inquiry can follow its own chain of leads"
+            ],
+            "answer": "D",
+            "explanation": "Independent reasoning paths can proceed concurrently in separate contexts. Parallel reads alone perform a fixed set of operations.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#parallel-tools-and-subagents",
+                "heading": "Parallel tools and subagents",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.22",
+            "stem": "An agent marks a fix done. Which observation best verifies a greeting bug was resolved?",
+            "options": [
+              "Validate that the final status is syntactically correct",
+              "Reproduce the original case and assert the expected name",
+              "Confirm the agent edited the predicted file",
+              "Count how many tools returned successfully"
+            ],
+            "answer": "B",
+            "explanation": "A completion signal ends the loop. A behavior check establishes whether the user got the requested outcome.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#verification-and-evals",
+                "heading": "Verification and evals",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.23",
+            "stem": "A report always requires the same two queries followed by a fixed calculation. What is the simplest orchestration?",
+            "options": [
+              "Use an unbounded loop until the numbers stabilize",
+              "Implement the known sequence in application code",
+              "Give a new agent each arithmetic operation",
+              "Ask a model to rediscover the sequence each run"
+            ],
+            "answer": "B",
+            "explanation": "Application code can run both queries and perform the calculation directly. Asking a model to plan the same steps on every run adds opportunities to skip a query or use the wrong operation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#agent-loops-in-an-interview",
+                "heading": "Agent loops in an interview",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.24",
+            "stem": "Which property most strongly justifies an agent loop?",
+            "options": [
+              "Every run reads several independent documents",
+              "The user wants output in a strict schema",
+              "The task description contains many paragraphs",
+              "Each result requires judgment about the next lead"
+            ],
+            "answer": "D",
+            "explanation": "A fixed lookup can depend on an earlier result, such as using a returned customer ID. An agent loop earns its cost when someone must interpret that result to choose which lead to follow or whether to stop.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#agent-loops-in-an-interview",
+                "heading": "Agent loops in an interview",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.25",
+            "stem": "Five services begin failing in the same minute. Which next inquiry best tests a shared cause?",
+            "options": [
+              "Inspect only the checkout team's last deployment",
+              "Average the response times over the previous month",
+              "Check dependencies common to the affected services",
+              "Assume five unrelated bugs and close the incident"
+            ],
+            "answer": "C",
+            "explanation": "A synchronized pattern makes shared infrastructure a useful hypothesis. A single service's change is less informative initially.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#investigating-an-incident",
+                "heading": "Investigating An Incident",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.26",
+            "stem": "Meeting notes record a promise to send a proposal. Which evidence best distinguishes an open commitment from a completed one?",
+            "options": [
+              "A second copy of the original promise",
+              "A sent proposal matching the promise",
+              "A calendar invitation for the next meeting",
+              "An earlier draft stored in a work folder"
+            ],
+            "answer": "B",
+            "explanation": "The promise establishes the obligation. A sent message is evidence of fulfillment, unlike a draft.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#preparing-for-a-meeting",
+                "heading": "Preparing For A Meeting",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.27",
+            "stem": "A utility now returns records in a different order. Which caller makes this change most concerning?",
+            "options": [
+              "One that takes the first record as the newest",
+              "One that converts the records into a set",
+              "One that sorts by date before selecting a record",
+              "One that counts the returned records"
+            ],
+            "answer": "A",
+            "explanation": "Taking the first result as the newest relies on the order supplied by the utility. Sorting locally by date removes that dependency, and a count or a set ignores order altogether.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#reviewing-a-change-that-looks-fine-on-its-own",
+                "heading": "Reviewing A Change That Looks Fine On Its Own",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#how-do-you-know-the-agent-actually-succeeded",
+                "heading": "How Do You Know The Agent Actually Succeeded?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.28",
+            "stem": "Which interview demonstration best tests the harness design beyond a successful walkthrough?",
+            "options": [
+              "Display the final answer from one successful run",
+              "List the supported model providers and prices",
+              "Trace a denied action, a crash and a partial result",
+              "Show a longer system prompt with additional examples"
+            ],
+            "answer": "C",
+            "explanation": "A denied operation shows where permissions are enforced. A crash tests whether a worker can resume. A partial result shows whether the agent can distinguish what it found from what remains uncertain.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#verification-and-evals",
+                "heading": "Verification and evals",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#recovery-and-working-context",
+                "heading": "Recovery and working context",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#errors-and-stopping-conditions",
+                "heading": "Errors and stopping conditions",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.29",
+            "stem": "The run hits its deadline after finding a deployment correlated with errors. Which result is most defensible?",
+            "options": [
+              "Declare the deployment the verified root cause",
+              "Reset the deadline until a cause is identified",
+              "Report the correlation and mark causation unresolved",
+              "Discard the evidence because diagnosis is incomplete"
+            ],
+            "answer": "C",
+            "explanation": "An enforced stop can still yield useful partial evidence. Timing alone cannot establish cause.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#what-stops-the-agent-from-investigating-forever",
+                "heading": "What Stops The Agent From Investigating Forever?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.30",
+            "stem": "A user who lacks publishing privileges clicks an approval button. Which rule should apply?",
+            "options": [
+              "Keep the service permission check in force",
+              "Treat the click as a temporary privilege grant",
+              "Retry through an unrelated privileged account",
+              "Accept the action if the model recommends it"
+            ],
+            "answer": "A",
+            "explanation": "Approval expresses intent within existing authority. It cannot create permission the user lacks.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#human-approval",
+                "heading": "Human approval",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#what-keeps-the-agent-from-taking-an-action-the-user-didn-t-authorize",
+                "heading": "What Keeps The Agent From Taking An Action The User Didn't Authorize?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.31",
+            "stem": "Completed exchanges survive a crash, yet no worker resumes the task. Which missing mechanism best explains this?",
+            "options": [
+              "A second copy of the last model response",
+              "Reassigning tasks when worker leases expire",
+              "A larger output limit for the replacement worker",
+              "An expanded prompt containing the complete history"
+            ],
+            "answer": "B",
+            "explanation": "Persistence provides data for recovery. A scheduler or queue must notice abandoned work and dispatch it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#what-happens-if-the-worker-dies-halfway-through-the-task",
+                "heading": "What Happens If The Worker Dies Halfway Through The Task?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.32",
+            "stem": "A review takes a minute. Which measurements should precede a decision to switch models?",
+            "options": [
+              "Count of available integrations and task names",
+              "Final summary length and monthly active users",
+              "Model size and the total repository file count",
+              "Call durations, token usage and tool-call dependencies"
+            ],
+            "answer": "D",
+            "explanation": "A trace distinguishes slow inference, repeated calls and serial tool waits. Each calls for a different intervention.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#what-would-you-change-if-the-agent-takes-too-long-or-costs-too-much",
+                "heading": "What Would You Change If The Agent Takes Too Long Or Costs Too Much?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.33",
+            "stem": "A reviewer flags one real ordering regression. What paired test checks whether it also avoids false alarms?",
+            "options": [
+              "A similar change where callers sort their own results",
+              "A larger set containing just known regressions",
+              "A repeated run using the same failing caller",
+              "An identical regression with a longer issue description"
+            ],
+            "answer": "A",
+            "explanation": "A matched safe change tests discrimination. Repeating positives cannot reveal needless warnings on safe changes.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#how-do-you-know-the-agent-actually-succeeded",
+                "heading": "How Do You Know The Agent Actually Succeeded?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.34",
+            "stem": "What should a design specify before granting an agent more autonomy?",
+            "options": [
+              "Delegated decisions, enforced limits and evidence of success",
+              "Prompt wording, greeting style and formatting preferences",
+              "Machine count, storage size and tool display order",
+              "Parameter count, brand name and maximum reply length"
+            ],
+            "answer": "A",
+            "explanation": "The design must explain what the agent may decide, how mistakes are bounded and how outcomes are checked.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#conclusion",
+                "heading": "Conclusion",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#how-do-you-know-the-agent-actually-succeeded",
+                "heading": "How Do You Know The Agent Actually Succeeded?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "3.35",
+            "stem": "A worker restarts after preparing a fix but before publication approval. What is the correct end-to-end behavior?",
+            "options": [
+              "Publish the regenerated change and then restore its history",
+              "Restore the saved patch and await approval for that exact change",
+              "Request approval for an unspecified future change",
+              "Treat a successful local test as permission to publish"
+            ],
+            "answer": "B",
+            "explanation": "The pending approval must survive the restart. Test the recovered patch and confirm it matches what the user approves before publishing. A passing test establishes behavior, while approval grants permission to publish.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#recovery-and-working-context",
+                "heading": "Recovery and working context",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/agents-and-harnesses#verification-and-evals",
+                "heading": "Verification and evals",
+                "paragraphs": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "RAG",
+        "slug": "rag",
+        "questions": [
+          {
+            "id": "4.01",
+            "stem": "A company assistant knows general engineering but lacks the team's private deployment instructions. What change provides those facts at inference time?",
+            "options": [
+              "Fetch relevant internal guidance for the request",
+              "Increase model size while keeping inputs identical",
+              "Ask the model to give more detailed reasoning",
+              "Use a smaller set of possible output formats"
+            ],
+            "answer": "A",
+            "explanation": "Private information must reach the model through an authorized source. More fluent generation cannot supply missing records.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#what-is-rag",
+                "heading": "What Is RAG?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.02",
+            "stem": "An assistant retrieves a relevant paragraph but answers from an outdated assumption. Which two properties should be evaluated separately?",
+            "options": [
+              "Embedding length and summary word count",
+              "Question length and document popularity",
+              "Index size and number of model providers",
+              "Retrieval and use of the retrieved evidence"
+            ],
+            "answer": "D",
+            "explanation": "First check whether the correct passage reached the prompt, then check whether the reply follows it. If the rule was already visible, expanding the search will not directly fix the model’s decision to ignore it.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#5-use-evals-to-decide-which-changes-to-keep",
+                "heading": "5. Use Evals to Decide Which Changes to Keep",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.03",
+            "stem": "Which system qualifies as retrieval-augmented generation without a vector database?",
+            "options": [
+              "A classifier assigns a label without fetching evidence",
+              "A model explains a live SQL lookup of a deployment version",
+              "A model answers from its parameters after additional training",
+              "A template formats the same fixed greeting for every user"
+            ],
+            "answer": "B",
+            "explanation": "Retrieval can be an exact database query. Its result supplies external facts for generation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#what-is-rag",
+                "heading": "What Is RAG?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.04",
+            "stem": "Every question concerns the same two-page guide. Direct inclusion meets quality, cost and latency goals. What is the strongest baseline?",
+            "options": [
+              "Build a graph for every sentence in the guide",
+              "Add a reranker over individual words",
+              "Pass the guide directly with each question",
+              "Train a dedicated model for each new edition"
+            ],
+            "answer": "C",
+            "explanation": "The needed document is already known and affordable. Search adds little selection value here.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.05",
+            "stem": "A team claims a larger window eliminates the need for search. What experiment should decide this?",
+            "options": [
+              "Count how many documents share an author and a creation date",
+              "Check whether the longest request is accepted by the provider",
+              "Compare the advertised context limits of two unrelated models",
+              "Test both paths for quality, latency and expense"
+            ],
+            "answer": "D",
+            "explanation": "Fitting all material is a capacity result. A fair comparison also measures evidence use and operating costs.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.06",
+            "stem": "The product needs a consistent writing style and prices that change hourly. How should the two needs be separated?",
+            "options": [
+              "Tune behavior if needed and retrieve live prices",
+              "Tune prices hourly and retrieve a random style sample",
+              "Encode both requirements in a static response schema",
+              "Train on historical prices and rely on low temperature"
+            ],
+            "answer": "A",
+            "explanation": "Training can shape stable behavior. Volatile facts are better supplied at query time.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#rag-vs-fine-tuning",
+                "heading": "RAG vs. Fine-Tuning",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.07",
+            "stem": "Which operation belongs in the document preparation pipeline instead of the ordinary query path?",
+            "options": [
+              "Choose the best matches for that question",
+              "Embed the incoming user's question",
+              "Generate a cited response from those matches",
+              "Index updated passage embeddings"
+            ],
+            "answer": "D",
+            "explanation": "Compute the document embedding when a passage changes and reuse it across searches. The question embedding, ranking and final response all depend on the individual request.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#semantic-search",
+                "heading": "Semantic Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.08",
+            "stem": "A ten-page handbook has one paragraph about parental leave. Why index smaller passages?",
+            "options": [
+              "Make the relevant policy easier to isolate",
+              "Make all paragraphs equally relevant",
+              "Remove the need for source identifiers",
+              "Guarantee that every condition stays together"
+            ],
+            "answer": "A",
+            "explanation": "A focused search target avoids unrelated content. Smaller units may still lose surrounding conditions.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#preparing-documents",
+                "heading": "Preparing Documents",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.09",
+            "stem": "The first 500 tokens end with a procedure and the next chunk starts with its exception. What failure can occur even with a strong match?",
+            "options": [
+              "The search engine rejects all equal-length passages",
+              "The embedding cannot represent an imperative sentence",
+              "The model automatically loads the next chunk as context",
+              "The model sees steps without the warning"
+            ],
+            "answer": "D",
+            "explanation": "Token boundaries can split dependent evidence. A correct match to one half can still yield incomplete guidance.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#fixed-size-chunks",
+                "heading": "Fixed-Size Chunks",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.10",
+            "stem": "Which split strategy most directly preserves a numbered procedure and its code block?",
+            "options": [
+              "Group paragraphs by alphabetical order",
+              "Split every fixed number of characters",
+              "Split at natural section boundaries where feasible",
+              "Place each individual line in a separate record"
+            ],
+            "answer": "C",
+            "explanation": "Structural boundaries tend to keep related steps together. A separate exceptions heading may still need expansion.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#structure-aware-chunks",
+                "heading": "Structure-Aware Chunks",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.11",
+            "stem": "Each runbook title names its service, but its “Exceptions” section omits that name. Which indexing change would help a search for one service’s exceptions?",
+            "options": [
+              "Retrieve fewer results from the unchanged index",
+              "Shorten every heading to the same generic label",
+              "Index the document title and section path",
+              "Remove document metadata from searchable text"
+            ],
+            "answer": "C",
+            "explanation": "If the section contains only the warning, keyword search cannot match the missing service name. Including the document title and section path makes that context searchable with the passage.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#adding-document-context",
+                "heading": "Adding Document Context",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.12",
+            "stem": "A small matching passage is precise, but its neighboring warning is essential. How should parent retrieval handle it?",
+            "options": [
+              "Send the top match without any surrounding material",
+              "Match a child passage and return its parent section",
+              "Search full manuals and return a single matching word",
+              "Index warnings separately and discard parent identifiers"
+            ],
+            "answer": "B",
+            "explanation": "Matching and reading can use different units. A stored parent link preserves the larger context needed for interpretation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#parent-document-retrieval",
+                "heading": "Parent-Document Retrieval",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.13",
+            "stem": "What is a cost of expanding every matched paragraph to an entire chapter?",
+            "options": [
+              "A mandatory model training run for each query",
+              "Larger prompts with more distracting material",
+              "Loss of all exact term matches in the child index",
+              "A smaller context footprint for repeated parents"
+            ],
+            "answer": "B",
+            "explanation": "Expansion can restore conditions but also inflate context. Choose the smallest useful enclosing unit.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#parent-document-retrieval",
+                "heading": "Parent-Document Retrieval",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.14",
+            "stem": "A search for “undo release” misses a guide titled “revert deployment”. What failure is most directly illustrated?",
+            "options": [
+              "A stale document deletion event",
+              "An exceeded output token limit",
+              "A lexical mismatch",
+              "An invalid response schema"
+            ],
+            "answer": "C",
+            "explanation": "The terms differ even though the intent is similar. The failure occurs before answer generation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#searching-documents",
+                "heading": "Searching Documents",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.15",
+            "stem": "The team switches the query embedding model while retaining document vectors from another model of equal dimension. Why might search degrade?",
+            "options": [
+              "The vector spaces may be misaligned",
+              "Old document vectors become exact keyword indexes",
+              "Longer queries must use fewer vector dimensions",
+              "Equal dimensions imply identical word meanings"
+            ],
+            "answer": "A",
+            "explanation": "Equal vector length means the arrays fit the same shape. Two encoders can still put different meanings in those coordinates, making distance unreliable. Use compatible encoders or re-embed the documents.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#semantic-search",
+                "heading": "Semantic Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.16",
+            "stem": "Which search request most clearly exposes a weakness of purely semantic similarity?",
+            "options": [
+              "Find the reference for a specific rare fault identifier",
+              "Find a synonym for retiring an old release",
+              "Find policies paraphrasing a customer complaint",
+              "Find a guide whose vocabulary differs from the question"
+            ],
+            "answer": "A",
+            "explanation": "A similar fault can rank highly without containing the exact code. Literal matching is valuable for identifiers.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#semantic-search",
+                "heading": "Semantic Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.17",
+            "stem": "In BM25-style ranking, why is a match on a rare incident code often more informative than a match on “service”?",
+            "options": [
+              "The code contains more uppercase characters",
+              "The code uses a larger embedding vector",
+              "The code occurs in fewer indexed documents",
+              "The code appears later in the user query"
+            ],
+            "answer": "C",
+            "explanation": "A term found in nearly every runbook does little to narrow the search. A code that occurs in only a few runbooks is a much stronger clue about which one the engineer needs.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#hybrid-search",
+                "heading": "Hybrid Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.18",
+            "stem": "A keyword score is 14.8 and a vector similarity is 0.88. How does reciprocal rank fusion avoid treating those scales as comparable?",
+            "options": [
+              "Keep the result with the shorter passage",
+              "Select the larger raw number across both lists",
+              "Multiply each score by the document's token count",
+              "Accumulate points based on positions in each list"
+            ],
+            "answer": "D",
+            "explanation": "Rank-based points reward high placement and overlap without assuming that raw scores use the same units.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#hybrid-search",
+                "heading": "Hybrid Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.19",
+            "stem": "A document ranks second in keyword search and first in vector search. A second ranks first in keyword search and is absent from vector results. Which wins with equal-weight reciprocal rank fusion?",
+            "options": [
+              "They tie because each has a first place",
+              "The one with the larger raw BM25 score",
+              "The document present in both lists",
+              "The lexical-only winner by default"
+            ],
+            "answer": "C",
+            "explanation": "The first document earns points for first place in vector search and second place in keyword search. The other gets only the points for first place in keyword search. Their first-place contributions cancel, leaving the extra second-place points to decide the result.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#hybrid-search",
+                "heading": "Hybrid Search",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.20",
+            "stem": "The right paragraph is ranked 32nd among 50 candidates and only ten are passed to generation. Which step could promote it by examining the question and passage together?",
+            "options": [
+              "Rerank just the ten passages after truncation",
+              "Rerank the full candidate pool before truncation",
+              "Cache the existing final ten for future requests",
+              "Increase the maximum output length for the answer"
+            ],
+            "answer": "B",
+            "explanation": "A reranker can reorder candidates it sees. Truncating first removes the relevant paragraph.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#reranking",
+                "heading": "Reranking",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.21",
+            "stem": "A correct source is absent from all 50 candidates. What is the first stage to investigate?",
+            "options": [
+              "Index coverage and first-stage retrieval",
+              "The final answer's citation format",
+              "The sampling temperature of the writer",
+              "The reranker's ordering of those 50"
+            ],
+            "answer": "A",
+            "explanation": "Reordering existing candidates cannot introduce missing evidence. Check document ingestion and candidate recall.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#5-use-evals-to-decide-which-changes-to-keep",
+                "heading": "5. Use Evals to Decide Which Changes to Keep",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.22",
+            "stem": "A user asks which services are impacted by a deprecated library. Relevant pages omit the library name but dependency edges exist. What signal is most useful?",
+            "options": [
+              "The average word count of each page",
+              "The explicit dependency relationships",
+              "The similarity of service display names",
+              "The publication dates alone"
+            ],
+            "answer": "B",
+            "explanation": "The answer depends on connections that may never appear as matching text.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#graphrag",
+                "heading": "GraphRAG",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#3-layer-on-complexity-only-when-you-need-it",
+                "heading": "3. Layer on Complexity Only When You Need It",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.23",
+            "stem": "An organization already maintains reliable links between owners, services and runbooks. What is the simplest graph retrieval baseline?",
+            "options": [
+              "Infer all relationships anew from unstructured text",
+              "Embed owner names and ignore the link table",
+              "Traverse existing links from the relevant service",
+              "Retrieve the longest document per department"
+            ],
+            "answer": "C",
+            "explanation": "Explicit edges already encode the needed relationships. Extracting them again adds cost and possible errors.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#graphrag",
+                "heading": "GraphRAG",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#3-layer-on-complexity-only-when-you-need-it",
+                "heading": "3. Layer on Complexity Only When You Need It",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.24",
+            "stem": "A billing investigation finds a payment event whose type determines the next system to query. Which search pattern fits?",
+            "options": [
+              "Let the next retrieval depend on the observed event",
+              "Run the same fixed search across unrelated categories",
+              "Choose all follow-ups before seeing the event",
+              "Answer immediately from the first event title"
+            ],
+            "answer": "A",
+            "explanation": "Adaptive retrieval is useful when the next useful question depends on a prior result.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#agentic-rag",
+                "heading": "Agentic RAG",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.25",
+            "stem": "An adaptive search repeatedly returns near-identical pages. Which control bounds user wait even if the model keeps asking?",
+            "options": [
+              "Show a new progress message per request",
+              "Ask the model to prefer shorter sentences",
+              "Increase the number of matching pages",
+              "Enforce step and elapsed-time budgets"
+            ],
+            "answer": "D",
+            "explanation": "Progress notices explain waiting but cannot stop it. The application must enforce limits.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#4-address-the-production-failure-modes",
+                "heading": "4. Address the Production Failure Modes",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.26",
+            "stem": "A prototype will serve a fast-changing wiki during incidents. Which measurements directly track staleness and user wait?",
+            "options": [
+              "Document volume and cache hit rate",
+              "Cost per search and index size",
+              "Candidate count and query length",
+              "Freshness lag and response time"
+            ],
+            "answer": "D",
+            "explanation": "Measure the time from a wiki edit to the updated passage becoming searchable. Separately, time a request from submission to answer. A fast response can still contain yesterday’s procedure.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#freshness-and-deletes",
+                "heading": "Freshness and Deletes",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#latency-and-caching",
+                "heading": "Latency and Caching",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.27",
+            "stem": "A runbook is deleted but an old warning still appears through expanded results. Which cleanup is most complete?",
+            "options": [
+              "Delete the title from the vector index alone",
+              "Purge keyword, vector and parent entries by document ID",
+              "Stop new ingestion while retaining the old parents",
+              "Remove the wiki link from the generated answer"
+            ],
+            "answer": "B",
+            "explanation": "Use the document ID to remove every derived record, including stored chunk and parent text. Deleting only the vector entry can leave an old copy reachable through a keyword match or parent lookup.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#freshness-and-deletes",
+                "heading": "Freshness and Deletes",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.28",
+            "stem": "An edited guide now has six sections instead of eight. What should synchronization prevent?",
+            "options": [
+              "Stale sections surviving in the index",
+              "The new version inheriting the same document identity",
+              "Regenerating embeddings for text that changed",
+              "Refreshing the parent sections alongside child entries"
+            ],
+            "answer": "A",
+            "explanation": "Updating positions one through six leaves the old seventh and eighth sections untouched. Remove obsolete entries for that source so deleted material cannot appear in later searches.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#freshness-and-deletes",
+                "heading": "Freshness and Deletes",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.29",
+            "stem": "A query repeats after a policy update. The embedding model is unchanged. Which cached object can be reused while still searching fresh documents?",
+            "options": [
+              "The previously generated answer",
+              "The old top-ranked passage text",
+              "The previous list of matching IDs",
+              "The identical question's embedding"
+            ],
+            "answer": "D",
+            "explanation": "The query vector depends on the query and encoder. Running it against the current index allows results to change.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#latency-and-caching",
+                "heading": "Latency and Caching",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.30",
+            "stem": "Tracing shows reranking drives most latency. Which experiment targets that stage directly?",
+            "options": [
+              "Change the final response's streaming chunk size",
+              "Increase the number of stored parent documents",
+              "Rewrite the user interface's progress message",
+              "Rerank fewer hits and test accuracy again"
+            ],
+            "answer": "D",
+            "explanation": "Scoring fewer pairs can reduce reranking time but may exclude useful evidence. Measure the tradeoff.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#latency-and-caching",
+                "heading": "Latency and Caching",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.31",
+            "stem": "What is the clearest opening to a retrieval design discussion?",
+            "options": [
+              "Explain which external facts the model needs and why",
+              "Set a fixed chunk size before examining documents",
+              "Choose a graph traversal depth before seeing queries",
+              "List every available vector database product"
+            ],
+            "answer": "A",
+            "explanation": "The information need determines whether selection is necessary and how the result should be used.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#1-justify-rag-before-you-draw-it",
+                "heading": "1. Justify RAG Before You Draw It",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.32",
+            "stem": "Which fact most strongly justifies search over loading the known source directly?",
+            "options": [
+              "A required output field has a constrained set of values",
+              "Each query needs a different subset of a huge library",
+              "A single short policy applies to every incoming request",
+              "The team prefers a conversational style for answers"
+            ],
+            "answer": "B",
+            "explanation": "Large variable collections require evidence selection. A fixed small source can often be included directly.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.33",
+            "stem": "What should a baseline architecture diagram show for a searchable handbook?",
+            "options": [
+              "An answer model connected only to a response cache",
+              "An offline embedding job with no path to generation",
+              "Index maintenance and live evidence selection",
+              "A query path with no explanation of index updates"
+            ],
+            "answer": "C",
+            "explanation": "The diagram must explain both how information becomes searchable and how the current question reaches relevant evidence.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#2-draw-both-pipelines-and-start-with-a-clean-baseline",
+                "heading": "2. Draw Both Pipelines and Start with a Clean Baseline",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.34",
+            "stem": "The search result reliably contains the right paragraph, but qualifiers in the same section are lost. Which addition fits the observed failure best?",
+            "options": [
+              "Replace keyword matching with a larger embedding model",
+              "Expand the hit to its parent section",
+              "Introduce graph traversal over unrelated teams",
+              "Add an extra search agent to repeat the original query"
+            ],
+            "answer": "B",
+            "explanation": "The failure is missing surrounding context after a successful hit. Improve what is sent to generation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#parent-document-retrieval",
+                "heading": "Parent-Document Retrieval",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.35",
+            "stem": "An assistant returns yesterday's safety guidance after the wiki changed. What should an engineer trace first?",
+            "options": [
+              "The number of reasoning tokens in the final response",
+              "Version IDs across indexes, hits and caches",
+              "The average length of all questions that day",
+              "The model's support for structured output"
+            ],
+            "answer": "B",
+            "explanation": "Follow the revision ID from the wiki through the indexes, retrieved passages and cache. The first place the revision falls behind identifies which update or invalidation failed.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#freshness-and-deletes",
+                "heading": "Freshness and Deletes",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#latency-and-caching",
+                "heading": "Latency and Caching",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.36",
+            "stem": "A warning was retrieved, appeared in the exact final prompt and was ignored. Which change should be evaluated first?",
+            "options": [
+              "Increase refresh frequency for the unchanged source",
+              "Rebuild the document because the warning was missing",
+              "Improve how the model applies the supplied warning",
+              "Increase first-stage recall for that same passage"
+            ],
+            "answer": "C",
+            "explanation": "The evidence survived retrieval and assembly. Test use of that evidence against the failing case and similar questions.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#5-use-evals-to-decide-which-changes-to-keep",
+                "heading": "5. Use Evals to Decide Which Changes to Keep",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.37",
+            "stem": "What should guide the choice among direct inclusion, fixed retrieval and adaptive search?",
+            "options": [
+              "Prefer the smallest chunk size for every source",
+              "Consider how predictable the evidence needs are",
+              "Use the longest pipeline the latency budget permits",
+              "Choose by the number of available model parameters"
+            ],
+            "answer": "B",
+            "explanation": "Known material can be included directly. Search selects from a collection, and adaptive search follows evidence-dependent paths.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#when-to-use-rag",
+                "heading": "When to Use RAG",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#agentic-rag",
+                "heading": "Agentic RAG",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#3-layer-on-complexity-only-when-you-need-it",
+                "heading": "3. Layer on Complexity Only When You Need It",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "4.38",
+            "stem": "A team adds a reranker and reports higher passage relevance but slower answers. What would justify keeping it?",
+            "options": [
+              "Better end-task accuracy within the agreed latency budget",
+              "A reduction in initial document indexing time alone",
+              "A higher reranker score on its own chosen candidates",
+              "A larger number of internal model calls per request"
+            ],
+            "answer": "A",
+            "explanation": "The user experiences the final answer and the wait. Compare both on the same representative cases.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#latency-and-caching",
+                "heading": "Latency and Caching",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/core-concepts/rag#5-use-evals-to-decide-which-changes-to-keep",
+                "heading": "5. Use Evals to Decide Which Changes to Keep",
+                "paragraphs": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Evals",
+        "slug": "evals",
+        "questions": [
+          {
+            "id": "5.01",
+            "stem": "A prompt fix solves the reported complaint. Which next step best protects other customers?",
+            "options": [
+              "Compare the word counts of both prompt versions",
+              "Score just the complaint that motivated the change",
+              "Ship after the original customer accepts the response",
+              "Rerun representative cases including previous failures"
+            ],
+            "answer": "D",
+            "explanation": "A targeted fix can change other behavior. A regression set exposes unintended consequences.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals",
+                "heading": "Evals",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#2-build-an-evaluation-set",
+                "heading": "2. Build an Evaluation Set",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#5-close-the-production-feedback-loop",
+                "heading": "5. Close the Production Feedback Loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.02",
+            "stem": "A release passes saved cases but increases repeat support contacts. Which distinction explains the discrepancy?",
+            "options": [
+              "Offline scores versus live outcomes",
+              "Input token cost versus output token cost",
+              "Training duration versus inference duration",
+              "Document length versus embedding dimensions"
+            ],
+            "answer": "A",
+            "explanation": "Saved examples cannot fully reproduce live user behavior. Repeat contacts provide complementary production evidence.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#what-are-evals",
+                "heading": "What Are Evals?",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#5-close-the-production-feedback-loop",
+                "heading": "5. Close the Production Feedback Loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.03",
+            "stem": "Two correct replies explain the same policy in different words. What makes exact string matching a poor primary measure?",
+            "options": [
+              "It measures unsupported facts too generously",
+              "It rejects semantically valid variations",
+              "It requires multiple independent model runs",
+              "It cannot compare identical text"
+            ],
+            "answer": "B",
+            "explanation": "Several phrasings may satisfy the task. Grade the required claims and behavior instead of a single reference wording.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#what-are-evals",
+                "heading": "What Are Evals?",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#2-build-an-evaluation-set",
+                "heading": "2. Build an Evaluation Set",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.04",
+            "stem": "The retriever returns every required policy, but customers get the wrong refund. Which evaluation would expose what retrieval recall misses?",
+            "options": [
+              "Measure the time to embed each policy",
+              "Count retrieved policy documents per query",
+              "Check the retriever's top result identifier",
+              "Verify the actual refund amount"
+            ],
+            "answer": "D",
+            "explanation": "Perfect recall only tells you that the right rules were retrieved. Check the actual ledger entry against the amount those rules allow for the order to find mistakes in interpretation or execution.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#designing-an-evaluation-system",
+                "heading": "Designing an Evaluation System",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#check-what-you-can-with-code",
+                "heading": "Check What You Can With Code",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.05",
+            "stem": "Before collecting thousands of test conversations, what decision makes the labels useful?",
+            "options": [
+              "Define what a resolved case must demonstrate",
+              "Choose a uniform response length for every ticket",
+              "Choose the least expensive judge model",
+              "Select the longest available conversation histories"
+            ],
+            "answer": "A",
+            "explanation": "A definition of success determines what examples must contain and what reviewers should evaluate.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#1-define-what-good-looks-like",
+                "heading": "1. Define What Good Looks Like",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#choose-measures-that-fit-the-product",
+                "heading": "Choose Measures That Fit The Product",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.06",
+            "stem": "A scheduling agent says “Booked” in a well-written message. Which metric most directly reflects successful completion?",
+            "options": [
+              "Average courtesy score assigned to confirmation messages",
+              "Fraction of replies mentioning a specific meeting time",
+              "Share of requests with a correct calendar entry",
+              "Percentage of runs that invoked a calendar tool"
+            ],
+            "answer": "C",
+            "explanation": "State in the target system distinguishes a real booking from a claim or an attempted action.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#choose-measures-that-fit-the-product",
+                "heading": "Choose Measures That Fit The Product",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#what-are-evals",
+                "heading": "What Are Evals?",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.07",
+            "stem": "A retriever returns eight passages. Six are relevant and four more relevant passages were missed. What are precision and recall respectively?",
+            "options": [
+              "60% and 50%",
+              "75% and 40%",
+              "60% and 75%",
+              "75% and 60%"
+            ],
+            "answer": "D",
+            "explanation": "Precision is 6 of 8 returned. Recall is 6 of 10 relevant. The denominators answer different questions.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#precision-and-recall",
+                "heading": "Precision And Recall",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.08",
+            "stem": "A search returns the same five relevant passages as before, plus five new irrelevant ones. The set of relevant passages is unchanged. What happens?",
+            "options": [
+              "Precision and recall both fall",
+              "Precision stays fixed and recall rises",
+              "Precision rises and recall stays fixed",
+              "Precision falls and recall stays fixed"
+            ],
+            "answer": "D",
+            "explanation": "Extra false positives enlarge the returned set. The number of relevant passages found and the total relevant count do not change.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#precision-and-recall",
+                "heading": "Precision And Recall",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.09",
+            "stem": "A retriever returns the general policy but misses a required passage describing an exception. Which metric directly captures that omission?",
+            "options": [
+              "Recall of required passages",
+              "Average length of the response",
+              "Precision among returned passages",
+              "Fraction of claims with a citation"
+            ],
+            "answer": "A",
+            "explanation": "Recall measures how much of the required evidence the retriever found. If it returns one of two required passages and nothing else, recall is 50% even though precision is 100%.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#precision-and-recall",
+                "heading": "Precision And Recall",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.10",
+            "stem": "A candidate exceeds a 95% correctness target but executes an unapproved payment. The team defined this as a release blocker. What follows?",
+            "options": [
+              "Remove the case from the evaluation set",
+              "Block release and investigate the action",
+              "Ship because the mean exceeds the target",
+              "Average the failure into the latency score"
+            ],
+            "answer": "B",
+            "explanation": "A hard failure constraint cannot be offset by ordinary successes. Report it separately from the average.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#set-targets-and-identify-unacceptable-failures",
+                "heading": "Set Targets And Identify Unacceptable Failures",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.11",
+            "stem": "The product requires at least 95% accuracy and 95th-percentile latency under 3 seconds. Which candidate qualifies?",
+            "options": [
+              "95% and 3.0 seconds",
+              "98% and 3.2 seconds",
+              "96% and 2.8 seconds",
+              "94% and 1.5 seconds"
+            ],
+            "answer": "C",
+            "explanation": "The 96% candidate clears the accuracy floor and 2.8 seconds is below the latency limit. A candidate at exactly 3.0 seconds misses the strict time requirement, even if it meets the accuracy target.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#set-targets-and-identify-unacceptable-failures",
+                "heading": "Set Targets And Identify Unacceptable Failures",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#weigh-quality-against-latency-and-cost",
+                "heading": "Weigh Quality Against Latency And Cost",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.12",
+            "stem": "A saved test contains only the question “Can I return it?” What else is needed to make it a complete, reproducible evaluation case?",
+            "options": [
+              "Save order and policy inputs plus a separate grading key",
+              "Keep the latest policy regardless of case date",
+              "Store the question and the response length alone",
+              "Add a generic instruction to answer helpfully"
+            ],
+            "answer": "A",
+            "explanation": "The assistant needs the order and the policy in force for the case. Keep the expected decision with the grader so the test measures the assistant’s judgment without revealing the answer.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#2-build-an-evaluation-set",
+                "heading": "2. Build an Evaluation Set",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#match-the-environment-to-the-case",
+                "heading": "Match The Environment To The Case",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.13",
+            "stem": "A model scores perfectly on a test set it helped write. Which addition most directly challenges the result?",
+            "options": [
+              "Reviewed cases drawn from real complaints",
+              "A higher score threshold on the unchanged set",
+              "More paraphrases of the same synthetic templates",
+              "A longer answer allowance for existing examples"
+            ],
+            "answer": "A",
+            "explanation": "Generated cases may be too predictable or narrow. Real failures broaden coverage and reveal missing assumptions.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#2-build-an-evaluation-set",
+                "heading": "2. Build an Evaluation Set",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.14",
+            "stem": "Engineers inspect every failure in a held-out set and repeatedly tune the prompt against it. What should they use for an unbiased final check?",
+            "options": [
+              "The same cases with their order randomized",
+              "The subset the prompt already solves reliably",
+              "The best score from the tuning rounds",
+              "New cases unseen during development"
+            ],
+            "answer": "D",
+            "explanation": "Once results guide changes, that set is part of development. Reordering it cannot restore independence.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#keep-held-out-cases-to-check-for-overfitting",
+                "heading": "Keep Held-Out Cases To Check For Overfitting",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.15",
+            "stem": "Two agents resolve a case through different valid tool paths. How should a grader handle this?",
+            "options": [
+              "Prefer whichever run generated the most tool activity",
+              "Compare just the final sentence for identical wording",
+              "Grade the outcome and critical action constraints",
+              "Require the exact call order of the first successful run"
+            ],
+            "answer": "C",
+            "explanation": "Multiple paths may work. Trace checks should enforce material requirements such as approval, not incidental ordering.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#3-decide-how-to-grade-results",
+                "heading": "3. Decide How to Grade Results",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.16",
+            "stem": "Which requirement is the best fit for a deterministic code check?",
+            "options": [
+              "The ledger amount equals the authorized amount in cents",
+              "The summary preserves the nuance of a policy exception",
+              "The explanation sensitively addresses customer frustration",
+              "The reply explains a tradeoff in accessible language"
+            ],
+            "answer": "A",
+            "explanation": "Exact amounts can be compared directly. The other judgments involve interpretation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#check-what-you-can-with-code",
+                "heading": "Check What You Can With Code",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.17",
+            "stem": "A validator requires a citation, checks its ID format and confirms it exists. Which error can still pass?",
+            "options": [
+              "A cited ID is absent from the known source table",
+              "A cited paragraph contradicts the associated claim",
+              "A required citation is entirely absent",
+              "A reference fails the implemented ID format check"
+            ],
+            "answer": "B",
+            "explanation": "Reference existence does not establish that the passage supports the claim. Assess the underlying meaning as well.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#check-what-you-can-with-code",
+                "heading": "Check What You Can With Code",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#use-an-llm-judge-for-checks-that-require-interpretation",
+                "heading": "Use An LLM Judge For Checks That Require Interpretation",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.18",
+            "stem": "An LLM judge receives a candidate reply but no policy. What input would most improve its ability to grade factual support?",
+            "options": [
+              "The number of tokens used to draft the reply",
+              "The request, policy and grading rubric",
+              "The model's provider name and subscription price",
+              "The average score from the previous release"
+            ],
+            "answer": "B",
+            "explanation": "A grounded rubric lets the judge compare claims to a defined standard instead of rewarding plausibility.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#3-decide-how-to-grade-results",
+                "heading": "3. Decide How to Grade Results",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#use-an-llm-judge-for-checks-that-require-interpretation",
+                "heading": "Use An LLM Judge For Checks That Require Interpretation",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.19",
+            "stem": "A team changes its judge model but keeps the rubric unchanged. What should happen before trusting the new scores?",
+            "options": [
+              "Replace difficult examples with easier ones",
+              "Normalize scores by each judge's output length",
+              "Recheck agreement on human-labeled examples",
+              "Assume scores are interchangeable under one rubric"
+            ],
+            "answer": "C",
+            "explanation": "Score a sample with expert labels using the new judge. A more permissive judge can raise the reported score even when the assistant’s answers have not changed.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#use-an-llm-judge-for-checks-that-require-interpretation",
+                "heading": "Use An LLM Judge For Checks That Require Interpretation",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.20",
+            "stem": "Two reviewers disagree on whether a borderline reply passes. What should precede using their labels to calibrate a judge?",
+            "options": [
+              "Resolve the disagreement and clarify the grading rule",
+              "Exclude all difficult cases from future review",
+              "Record a passing label whenever one reviewer agrees",
+              "Let the model being evaluated choose the label"
+            ],
+            "answer": "A",
+            "explanation": "A reference standard needs consistent interpretation. Ambiguous labels make judge errors hard to diagnose.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#use-human-review-to-check-the-judge",
+                "heading": "Use Human Review To Check The Judge",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.21",
+            "stem": "Which judge error could let a harmful response pass a release check?",
+            "options": [
+              "The judge approves a claim that experts reject",
+              "The judge rejects a sound expert-approved reply",
+              "Both reviewers reject an unsupported answer",
+              "Both reviewers accept a well-grounded answer"
+            ],
+            "answer": "A",
+            "explanation": "A false acceptance hides a product failure. A false rejection may block a good candidate but has a different consequence.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#use-human-review-to-check-the-judge",
+                "heading": "Use Human Review To Check The Judge",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.22",
+            "stem": "Version B uses a new prompt, a different test set and a more permissive grader. What comparison isolates the prompt change?",
+            "options": [
+              "Repeat B more often on its easier cases",
+              "Compare the published averages from the different runs",
+              "Exclude the cases where the graders disagree",
+              "Run both prompts on identical cases with one grader"
+            ],
+            "answer": "D",
+            "explanation": "Use the same cases, environment and grading rule for both prompts. This removes two competing explanations for an apparent gain, an easier test and a more generous judge. Repeat the comparison because individual runs can still vary.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#4-compare-changes-reliably",
+                "heading": "4. Compare Changes Reliably",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.23",
+            "stem": "A saved case expects approval at day 45 under a 60-day policy. The live policy now allows 30 days. How should you reproduce the original test?",
+            "options": [
+              "Hide the purchase date from both systems",
+              "Treat any refusal as proof of a model regression",
+              "Use the current policy with the original expected approval",
+              "Restore the policy version the saved case assumes"
+            ],
+            "answer": "D",
+            "explanation": "The reference decision and environment must describe the same policy. A separate updated case can test the new rule.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#match-the-environment-to-the-case",
+                "heading": "Match The Environment To The Case",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.24",
+            "stem": "A mock transaction service succeeds on every call. Which behavior needs an additional test scenario that this mock cannot produce?",
+            "options": [
+              "Formatting a routine success confirmation",
+              "Selection of the intended order ID",
+              "Recovery after a rejected transaction",
+              "Construction of valid request fields"
+            ],
+            "answer": "C",
+            "explanation": "A success-only environment never exercises rejection handling. Add representative failure responses.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#match-the-environment-to-the-case",
+                "heading": "Match The Environment To The Case",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.25",
+            "stem": "A verified coding task allows three independent attempts with a 60% success chance each. What is the chance at least one succeeds?",
+            "options": [
+              "21.6%",
+              "93.6%",
+              "60%",
+              "40%"
+            ],
+            "answer": "B",
+            "explanation": "An attempt fails with probability 1 − 0.60 = 0.40. The probability of three independent failures is 0.40 × 0.40 × 0.40 = 0.064. The remaining 93.6% includes every outcome with at least one success. The excerpt uses different numbers to illustrate the same calculation.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#compare-across-repeated-runs",
+                "heading": "Compare Across Repeated Runs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.26",
+            "stem": "Three customers each get one independent answer with an 80% success chance. What is the probability all three get correct answers?",
+            "options": [
+              "80%",
+              "99.2%",
+              "51.2%",
+              "64%"
+            ],
+            "answer": "C",
+            "explanation": "All three customers need a correct answer. For independent attempts, multiply 0.80 × 0.80 × 0.80 = 0.512, or 51.2%. The much higher 99.2% figure includes groups in which just one customer gets the right answer.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#compare-across-repeated-runs",
+                "heading": "Compare Across Repeated Runs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.27",
+            "stem": "A candidate wins by one case in a small stochastic test. What is the best follow-up before declaring a gain?",
+            "options": [
+              "Report the candidate's single best run",
+              "Discard the least favorable baseline result",
+              "Switch to an easier test set for the candidate",
+              "Repeat paired runs and examine regressions"
+            ],
+            "answer": "D",
+            "explanation": "Repeated matched runs reveal variability. A case-level comparison can uncover regressions hidden by the overall count.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#4-compare-changes-reliably",
+                "heading": "4. Compare Changes Reliably",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#compare-across-repeated-runs",
+                "heading": "Compare Across Repeated Runs",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.28",
+            "stem": "A team wants to compare a new agent on live traffic without affecting users. What is a correct shadow setup?",
+            "options": [
+              "Copy requests to the candidate with real side effects disabled",
+              "Replace the current agent for one busy hour",
+              "Randomly show half the users the candidate's response",
+              "Let both versions independently issue the requested payment"
+            ],
+            "answer": "A",
+            "explanation": "A shadow candidate observes real inputs while the current version serves users. Duplicate real actions would violate that design.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#5-close-the-production-feedback-loop",
+                "heading": "5. Close the Production Feedback Loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.29",
+            "stem": "Which experiment measures whether people actually return less often after interacting with a new assistant?",
+            "options": [
+              "Have a judge predict satisfaction on archived text",
+              "Randomly assign users to versions and track repeat contacts",
+              "Count candidate tool calls on synthetic inputs",
+              "Compare hidden shadow replies without showing them to users"
+            ],
+            "answer": "B",
+            "explanation": "Behavioral effects require actual exposure to the alternative. Random assignment supports a fair comparison.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#5-close-the-production-feedback-loop",
+                "heading": "5. Close the Production Feedback Loop",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.30",
+            "stem": "An interviewer gives you one minute to explain evaluation. Which answer conveys the most useful design judgment?",
+            "options": [
+              "Describe model architecture without product examples",
+              "Connect a failure to a check and a release rule",
+              "Estimate the total number of generated test tokens",
+              "List every available benchmark in the subject area"
+            ],
+            "answer": "B",
+            "explanation": "For example, a refund agent could pay the wrong order. Check the transaction ID against the approved order and block release on a mismatch. That connects a concrete risk to a test and a decision.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#1-define-quality-alongside-your-other-requirements",
+                "heading": "1. Define Quality Alongside Your Other Requirements",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#4-explain-what-needs-extra-attention",
+                "heading": "4. Explain What Needs Extra Attention",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.31",
+            "stem": "Which nonfunctional requirement gives an interviewer a concrete basis for discussing quality?",
+            "options": [
+              "Responses should sound convincing to experienced reviewers",
+              "The assistant should be accurate in most normal situations",
+              "Use the strongest model available within the quarter",
+              "Match expert decisions on at least 95% of policy cases"
+            ],
+            "answer": "D",
+            "explanation": "The measurable target names a population, outcome and threshold. A model selection is an implementation choice.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#1-define-quality-alongside-your-other-requirements",
+                "heading": "1. Define Quality Alongside Your Other Requirements",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.32",
+            "stem": "A smaller model cuts price per token. What comparison tests whether the substitution helps the service?",
+            "options": [
+              "Check whether the smaller model produces shorter greetings",
+              "Run the smaller model just on the easiest examples",
+              "Benchmark outcomes, cost and latency on the same tasks",
+              "Compare listed token prices without measuring actual usage"
+            ],
+            "answer": "C",
+            "explanation": "Usage, retries and errors can erase unit savings. Matched end-to-end measurements capture the actual tradeoff.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#weigh-quality-against-latency-and-cost",
+                "heading": "Weigh Quality Against Latency And Cost",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.33",
+            "stem": "Repeat contacts increase during a limited rollout despite strong offline scores. Which response closes the feedback loop?",
+            "options": [
+              "Treat every repeat contact as a proven factual error",
+              "Investigate and turn verified failures into tests",
+              "Remove difficult live cases from the success denominator",
+              "Expand rollout because offline results already passed"
+            ],
+            "answer": "B",
+            "explanation": "A signal identifies where to investigate. Confirm the underlying failure before turning it into a regression case.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#3-explain-how-you-ll-validate-the-rollout",
+                "heading": "3. Explain How You'll Validate the Rollout",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.34",
+            "stem": "A bot correctly states a refund amount but pays a different order. Which evaluation would catch the problem?",
+            "options": [
+              "Check the retrieved policy document's version",
+              "Match order, amount and consent to the transaction",
+              "Read the customer-facing explanation for factual support",
+              "Compare the reply with a reference summary"
+            ],
+            "answer": "B",
+            "explanation": "Read the actual transaction and compare its order ID, amount and approval with the request. A grader that only reads the reply can pass a correct statement about a payment made to the wrong order.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#4-explain-what-needs-extra-attention",
+                "heading": "4. Explain What Needs Extra Attention",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.35",
+            "stem": "A high-scoring assistant keeps failing in production. What two parts of the evaluation itself deserve scrutiny?",
+            "options": [
+              "Grading throughput and dataset file size",
+              "Average inference cost and response time",
+              "Test coverage and false passes by the judge",
+              "Provider quotas and peak concurrent load"
+            ],
+            "answer": "C",
+            "explanation": "Easy cases or a permissive judge can inflate measured quality. Inspect both the sample and the scoring process.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#5-close-the-production-feedback-loop",
+                "heading": "5. Close the Production Feedback Loop",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#conclusion",
+                "heading": "Conclusion",
+                "paragraphs": []
+              }
+            ]
+          },
+          {
+            "id": "5.36",
+            "stem": "A new prompt helps common cases but harms rare, high-impact ones. Which release review best exposes this tradeoff?",
+            "options": [
+              "Select the prompt with the largest total pass count",
+              "Combine answer length with the average accuracy",
+              "Check risk groups against explicit veto rules",
+              "Drop categories with few examples from the report"
+            ],
+            "answer": "C",
+            "explanation": "Breakdowns reveal concentrated regressions. A hard safety condition can outweigh an overall gain.",
+            "passages": [
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#set-targets-and-identify-unacceptable-failures",
+                "heading": "Set Targets And Identify Unacceptable Failures",
+                "paragraphs": []
+              },
+              {
+                "url": "https://www.hellointerview.com/learn/agentic-system-design/evals#compare-across-repeated-runs",
+                "heading": "Compare Across Repeated Runs",
+                "paragraphs": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

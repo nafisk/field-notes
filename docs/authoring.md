@@ -38,6 +38,12 @@ python3 check.py
 
 The build replaces the generated `dist/` folder. Mount it at `/field-notes/` to preview with the project URLs. For content changes, rerun the final three commands above. The tests build temporary guides outside the project to exercise ordering, route conflicts, bookmarks, diagrams and links between guides.
 
+## Publish MCQs
+
+The Pages build reads only [public.json](../practice/public.json) for practice content. Each course has a title, publisher, and topics. Each topic needs a unique slug for its public URL, a title, and questions. The first topic opens from the homepage. Keep slugs and question IDs stable when editing.
+
+Use original questions and explanations. A source reference contains a heading, an HTTPS URL, and an empty `paragraphs` array. Keep saved excerpts outside the repository. The site checker verifies the public links, answer keys, and absence of source passages before deployment.
+
 ## Add private MCQs
 
 Use [the course template](../practice/example.json) for a new course. Copy it to `~/Documents/Field Notes/Practice/` with a descriptive JSON filename and edit that copy. To extend an existing course, append to a topic's `questions` array or add a new entry to `topics`. One file creates one searchable homepage row. Topics become separate scrollable pages in array order. The sidebar, next links, scoring and retries are generated for every page.
@@ -53,7 +59,7 @@ python3 practice/build.py
 open target/practice/index.html
 ```
 
-The default build includes the existing `~/Documents/Agentic System Design` course when present, followed by the JSON files in the practice folder in filename order. To preview just a subset, pass one or more course files or saved course directories as arguments. Each build replaces the preview. Keep source files and generated HTML private. The public build only writes guides to `dist/`.
+The default build includes the existing `~/Documents/Agentic System Design` course when present, followed by the JSON files in the practice folder in filename order. To preview just a subset, pass one or more course files or saved course directories as arguments. Each build replaces the preview. Keep source files and generated HTML private. The public build writes guides and the explicitly published courses to `dist/`.
 
 ### Saved answers and retries
 
@@ -72,7 +78,7 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 ## Homepage and colors
 
-The private homepage lists the courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Local rows use sequential numbers. Public guides retain their folder numbers.
+Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers when courses are present. A guides-only homepage uses the guide folder numbers.
 
 The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 

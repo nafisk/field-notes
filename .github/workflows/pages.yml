@@ -9,6 +9,7 @@ on:
       - 'assets/**'
       - 'diagrams/**'
       - 'guides/**'
+      - 'practice/**'
       - .github/workflows/pages.yml
   pull_request:
     paths:
@@ -18,6 +19,7 @@ on:
       - 'assets/**'
       - 'diagrams/**'
       - 'guides/**'
+      - 'practice/**'
       - .github/workflows/pages.yml
   workflow_dispatch:
 

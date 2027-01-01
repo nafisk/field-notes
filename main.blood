@@ -62,6 +62,9 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
     }
     if !local { site.add_raw_file("sw.js", "assets/sw.js")? }
     site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
+    let input = if local { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? }
+        else { std.sys.Fs.read_text("practice/public.json")? }
+    let courses = std.json.decode<Vec<Course>>(input)?
     let rows: Vec<IndexRow> = []
     let routes = asset_link(site.url("/assets/"), "../", local)
     routes.push("\n")
@@ -69,10 +72,10 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
     for i in 0..guides.len() {
         let guide = guides[i]
         rows.push(IndexRow {
-            number: if local { display_number(rows.len()) } else { guide.number.clone() },
+            number: if !courses.is_empty() { display_number(rows.len()) } else { guide.number.clone() },
             title: guide.title.clone(), href: page_link(site, guide.route),
         })
-        if local && i == 0 { add_practice(mut site, theme, mut rows)? }
+        if i == 0 && !courses.is_empty() { add_practice(mut site, theme, mut rows, courses)? }
         add_page(mut site, theme, guide.route, "${guide.title} · Field Notes", guide.description, theme.reader) { v =>
             guide_page(mut v, back, guide)
         }
@@ -80,7 +83,7 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
     }
     site.add_raw("routes.tsv", routes)
     let home = page_link(site, "/")
-    add_page(mut site, theme, "/", "Field Notes", "Guides by Nafis Khan.", theme.reader) { v =>
+    add_page(mut site, theme, "/", "Field Notes", "Illustrated guides and practice questions by Nafis Khan.", theme.reader) { v =>
         homepage(mut v, home, rows)
     }
     let report = site.build()?

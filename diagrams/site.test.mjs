@@ -15,6 +15,8 @@ test('new guide folders drive the index, routes, section links and per-guide dia
   for (const f of [...files, 'package.lock', 'assets', 'check.py']) {
     await cp(join(site, f), join(cwd, f), { recursive: true })
   }
+  await mkdir(join(cwd, 'practice'))
+  await writeFile(join(cwd, 'practice/public.json'), '[]')
   async function guide(folder, markdown) {
     const dir = join(cwd, 'guides', folder)
     await mkdir(dir, { recursive: true })
@@ -47,7 +49,9 @@ test('new guide folders drive the index, routes, section links and per-guide dia
   assert.match(first, /href="\.\.\/second\/#shared"/)
   await checkNavigation(t, cwd)
   await t.test('local question banks drive practice pages and leave published routes alone', async t => {
-    await cp(join(site, 'practice'), join(cwd, 'practice'), { recursive: true })
+    await cp(join(site, 'practice'), join(cwd, 'practice'), {
+      recursive: true, force: false
+    })
     const course = join(cwd, 'Sample Course')
     await mkdir(join(course, 'Lessons'), { recursive: true })
     const url = 'https://www.hellointerview.com/learn/test/example'

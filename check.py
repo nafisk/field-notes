@@ -6,12 +6,19 @@ from math import ceil
 from xml.etree import ElementTree
 from urllib.parse import unquote, urljoin, urlsplit
 import re
+import json
 
 root = Path(__file__).parent / "dist"
 base = "https://nafisk.github.io/field-notes/"
 prefix = urlsplit(base).path
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 expected = {"index.html", "assets/OFL.txt", "sw.js"}
+practice = root.parent / "practice"
+courses = json.loads((practice / "public.json").read_text())
+if courses:
+    script, = [f for f in files if re.fullmatch(r"assets/practice\.[0-9a-f]{12}\.js", f)]
+    assert (root / script).read_bytes() == (practice / "practice.js").read_bytes()
+    expected.add(script)
 assert (root / "sw.js").read_bytes() == (root.parent / "assets/sw.js").read_bytes()
 for name, suffix in [("reader", "js"), ("geist-latin", "woff2"), ("favicon", "png")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
@@ -36,7 +43,9 @@ class Page(HTMLParser):
         self.in_nav = False
         self.open_tags = []
         self.url = base + path
-        self.text = (root / path / "index.html").read_text(encoding="utf-8")
+        self.quiz = path.endswith(".html")
+        file = root / path if self.quiz else root / path / "index.html"
+        self.text = file.read_text(encoding="utf-8")
         self.feed(self.text)
         self.ids = [a["id"] for _, a in self.tags if "id" in a]
         self.diagrams = [a for tag, a in self.tags if tag == "img"]
@@ -64,7 +73,8 @@ class Page(HTMLParser):
         assert all("open" not in a for tag, a in self.tags if tag == "details"), self.url
         assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
         assert [a["href"] for t, a in self.tags if t == "link" and a.get("rel") == "icon"] == [prefix + favicon]
-        assert f"<style>{css}</style>" in self.text and prefix + font in css
+        extra = (practice / "practice.css").read_text() if self.quiz else ""
+        assert f"<style>{css}{extra}</style>" in self.text and prefix + font in css
         assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
         assert sum(t == "h1" for t, _ in self.tags) == 1
         assert "<footer>" in self.text and "© 2026 Nafis Khan" in self.text
@@ -165,6 +175,27 @@ home = Page("")
 assert 'katex' not in home.text.replace(f'<style>{css}</style>', '')
 pages = {"index.html": home}
 routes = [a["href"] for tag, a in home.tags if tag == "a" and a.get("class") == "row"]
+course_rows = [prefix + c["topics"][0]["slug"] + ".html" for c in courses]
+assert [r for r in routes if r.endswith(".html")] == course_rows
+routes = [r for r in routes if not r.endswith(".html")]
+for course in courses:
+    for topic in course["topics"]:
+        path = topic["slug"] + ".html"
+        assert re.fullmatch(r"[a-z0-9-]+\.html", path) and path not in pages
+        page = pages[path] = Page(path)
+        expected.add(path)
+        assert [a["src"] for t, a in page.tags if t == "script"] == [prefix + script]
+        questions = topic["questions"]
+        keys = [(q["id"], q["answer"]) for q in questions]
+        assert len({key for key, _ in keys}) == len(questions)
+        assert [(a["data-id"], a["data-answer"]) for t, a in page.tags if t == "section"] == keys
+        assert all(q["stem"].strip() and q["explanation"].strip() and
+                   len({o.strip().casefold() for o in q["options"] if o.strip()}) == 4 for q in questions)
+        assert "<blockquote" not in page.text, "Keep saved passages local"
+        refs = [ref for q in questions for ref in q["passages"]]
+        assert all(not ref["paragraphs"] and ref["url"].startswith("https://") for ref in refs)
+        assert [a["href"] for t, a in page.tags if t == "a" and a.get("target") == "_blank"] == [
+            ref["url"] for ref in refs]
 sources = [p for p in (root.parent / "guides").iterdir() if p.is_dir() and not p.name.startswith(".")]
 assert len(routes) == len(sources) == len(set(routes)), "Missing or duplicate guide on homepage"
 for route in routes:
@@ -175,18 +206,16 @@ for route in routes:
 
 for path, page in pages.items():
     page.check(pages)
-    if page is not home:
+    if page is not home and not page.quiz:
         check_guide(page)
     if path == "language-models/index.html":
         check_language_models(home, page)
 assert files == expected, files ^ expected
-print(f"Verified homepage, {len(routes)} guide(s), {sum(len(p.diagrams) for p in pages.values())} diagrams and all local assets.")
+print(f"Verified homepage, {len(routes)} guide(s), {sum(p.quiz for p in pages.values())} quizzes, {sum(len(p.diagrams) for p in pages.values())} diagrams and all local assets.")
 
 
 def retain_diagrams(fetch, today):
     """Keep old lazy images available for readers with cached HTML."""
-    import json
-
     index = "assets/diagrams.json"
     current = {path: None for path in expected if path.endswith(".svg")}
     previous = json.loads(fetch(index))
