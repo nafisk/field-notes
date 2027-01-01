@@ -136,6 +136,8 @@ Use `<u>underlined text</u>` for emphasis beyond the usual Markdown syntax. Inli
 
 For a collapsible appendix, add `## Appendix` and start each dropdown with a `###` heading.
 
+Under `### Glossary` or `### Glossary of terms`, each definition becomes a link target. The build links the first bold mention or definition label in the guide, falling back to the first mention in prose. It recognizes simple plurals and parenthesized expansions such as `TTFT (time to first token)`. Existing links, code, equations, captions, and the appendix stay untouched.
+
 For a definition list, put each term on a line of its own. Start the next line with a colon and a space. Leave a blank line between entries.
 
 ```markdown

@@ -63,8 +63,8 @@ header, footer {display: flex; gap: 16px; align-items: center; justify-content: 
 .back {font-size: 14px}
 .layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
 footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
-.blood {color: var(--blood); font-weight: 650; white-space: nowrap; text-decoration: none}
-.blood svg {width: .65em; height: .93em; margin-right: .26em; vertical-align: -.08em}
+.blood {color: var(--blood); font-weight: 700; white-space: nowrap; text-decoration: none}
+.blood svg {width: .74em; height: 1.06em; vertical-align: -.1em; margin-right: .3em}
 .blood:is(:hover, :focus-visible) {text-decoration: underline}
 .reader h1 {font-size: 28px; margin: 18px 0 6px}
 .intro {margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line)}
@@ -97,6 +97,15 @@ article > h2:first-child {margin-top: 0}
 article h3 {font-size: 18px; margin: 1.25em 0 .5em}
 article h3:has(+ dl, + table) {color: var(--accent)}
 article dt {font-weight: 600}
+.glossary-link {
+  color: inherit;
+  text-decoration: underline dotted var(--accent) 1px;
+  text-underline-offset: .22em;
+}
+.glossary-link:is(:hover, :focus-visible) {color: var(--accent); text-decoration-style: solid}
+.reference dt[id] {scroll-margin-top: 92px}
+.reference dt:target {color: var(--accent)}
+.reference dt:target + dd {color: var(--ink)}
 article dd {margin: .15em 0 1.15em}
 article :is(h4, h5, h6) {font-size: 1em; margin: 1.25em 0 .5em}
 article hr {border: 0; border-top: 1px solid var(--line); margin: 2em 0}
