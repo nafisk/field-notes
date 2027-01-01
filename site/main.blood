@@ -23,11 +23,11 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
     site.emit_sitemap = false
     let home = site.url("/")
     let guide = site.url("/language-models/")
-    let css = site.add_asset("style.css", "assets/style.css")?
+    let font = site.add_asset("geist-latin.woff2", "assets/geist-latin.woff2")?
+    let css = std.sys.Fs.read_text("assets/style.css")?
+    let style = web.Head.Tag { kind: "style", attrs: [], body: css.replace("geist-latin.woff2", font) }
     let js = site.add_asset("reader.js", "assets/reader.js")?
-    site.add_raw_file("assets/geist-sans-variable.woff2", "assets/geist-sans-variable.woff2")?
     site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
-    let font = site.url("/assets/geist-sans-variable.woff2")
     let markdown = std.sys.Fs.read_text("guides/01-language-models/index.md")?
     let source = markdown.replace("\r\n", "\n")
     let blocks = source.split("\n\n")
@@ -42,11 +42,9 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoE
         title: "nGuides",
         description: "Guides by Nafis Khan.",
         canonical: home_canonical,
-        styles: [css.clone()],
-        preload_fonts: [font.clone()],
         color_scheme: "dark",
         theme_color: "#141414",
-        more: [script.clone()],
+        more: [style, script],
     }
     site.add_page("/", head) { v =>
         v.main(class: "home") { v =>
@@ -97,7 +95,7 @@ pub fn main() -> u8 {
             generate()?
             0u8
         } catch {
-            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in guide"); 1u8 }
+            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in site source"); 1u8 }
             err => {
                 std.sys.Stdio.eprintln("Site build failed: ${err}")
                 1u8

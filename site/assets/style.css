@@ -1,8 +1,13 @@
 @font-face {
   font-family: Geist;
-  src: url("geist-sans-variable.woff2") format("woff2");
+  src: url("geist-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  size-adjust: 108%;
 }
 :root {
   color-scheme: dark;
@@ -14,7 +19,7 @@
   --soft: #242424;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.65 Geist, system-ui, sans-serif;
+  font: 16px/1.65 Geist, "Geist Fallback", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 * {box-sizing: border-box}

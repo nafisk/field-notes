@@ -16,7 +16,13 @@ python3 check.py
 
 The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to preview with the project URLs. The checks enforce the two-page release and its eight sections. When intentionally adding content, update the route list in [main.blood](main.blood) and the expected pages in [check.py](check.py).
 
-[Geist](assets/OFL.txt) is served locally under the SIL Open Font License.
+Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](assets/OFL.txt). Hovering over a guide, focusing it or touching it fetches only its HTML. The browser can reuse the cached HTML and font when the reader opens the guide.
+
+The full Geist font stays in the repository. Only the subset ships. To extend its character coverage, update the Unicode ranges below and regenerate the file with FontTools (tested with 4.39.4). Normal builds use the committed subset.
+
+```sh
+pyftsubset assets/geist-sans-variable.woff2 --unicodes='U+0020-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2211-2212,U+221E,U+2248' --flavor=woff2 --output-file=assets/geist-latin.woff2
+```
 
 ## Writing a guide
 
@@ -83,4 +89,4 @@ flowchart LR
 
 An `excalidraw` code block accepts complete scene JSON. A separate file is easier to edit in the drawing app. Use local shapes and text. Remote resources, links in exported images, and interactive HTML are unsupported. Keep sensitive data out of the sources, which are visible in the public repository.
 
-GitHub Actions runs Blood first, then converts diagram references in its HTML to local SVG images with reserved dimensions and lazy loading. The reader needs no rendering library. Only generated images go into the Pages artifact. To rebuild after an edit, rerun the final three commands above. The renderer operates on the fresh output of Blood.
+GitHub Actions runs Blood first, then converts diagram references in its HTML to local SVG images with reserved dimensions. The browser gives the first diagram high priority and loads later ones lazily. The reader needs no rendering library. Only generated images go into the Pages artifact. To rebuild after an edit, rerun the final three commands above. The renderer operates on the fresh output of Blood.

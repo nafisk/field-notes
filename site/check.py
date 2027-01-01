@@ -10,12 +10,14 @@ import re
 root = Path(__file__).parent / "dist"
 base = "https://nafisk.github.io/nGuides/"
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-expected = {"index.html", "language-models/index.html",
-            "assets/geist-sans-variable.woff2", "assets/OFL.txt"}
-for name, suffix in [("reader", "js"), ("style", "css")]:
+expected = {"index.html", "language-models/index.html", "assets/OFL.txt"}
+for name, suffix in [("reader", "js"), ("geist-latin", "woff2")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
     expected.update(matches)
+font = next(path for path in expected if path.endswith(".woff2"))
+assert (root / font).stat().st_size < 30_000
+css = (root.parent / "assets/style.css").read_text(encoding="utf-8").replace("geist-latin.woff2", "/nGuides/" + font)
 assert not any(p.is_symlink() for p in root.rglob("*"))
 
 
@@ -53,6 +55,8 @@ class Page(HTMLParser):
         ids = [a["id"] for _, a in self.tags if "id" in a]
         assert len(ids) == len(set(ids))
         assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
+        assert f"<style>{css}</style>" in self.text and f'/nGuides/{font}' in css
+        assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
         assert sum(t == "h1" for t, _ in self.tags) == 1
         assert "<footer>" in self.text and "© 2026 Nafis Khan" in self.text
         for _, attrs in self.tags:
@@ -81,7 +85,11 @@ for image in diagrams + mobile:
         assert image["media"] == "(max-width: 599px)"
         url = image["srcset"]
     else:
-        assert image["alt"].strip() and image["loading"] == "lazy" and image["decoding"] == "async"
+        assert image["alt"].strip() and image["decoding"] == "async"
+        if image is diagrams[0]:
+            assert image["loading"] == "eager" and image["fetchpriority"] == "high"
+        else:
+            assert image["loading"] == "lazy" and "fetchpriority" not in image
         url = image["src"]
     assert url.startswith("/nGuides/assets/")
     path = url.removeprefix("/nGuides/")
@@ -132,7 +140,7 @@ assert guide.text.count("<table>") == 6
 assert 'class="language-text"' not in guide.text
 assert '<mfrac>' in guide.text and '<msqrt>' in guide.text and 'language-math' not in guide.text
 assert guide.text.count('display="block"') >= 2
-assert 'katex' not in home.text
+assert 'katex' not in home.text.replace(f'<style>{css}</style>', '')
 assert guide.sections == [f"#{heading}" for heading in sections] * 2
 assert '<a href="#top">' in guide.text
 assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "math", "code"))

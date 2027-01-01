@@ -142,7 +142,8 @@ function insertFigure({ index, desktop, mobile, sketch }) {
   img.src = desktop.url
   img.width = Math.ceil(box.width)
   img.height = Math.ceil(box.height)
-  img.loading = 'lazy'
+  img.loading = index === 0 ? 'eager' : 'lazy'
+  if (index === 0) img.fetchPriority = 'high'
   img.decoding = 'async'
   let visual = img
   if (mobile) {
