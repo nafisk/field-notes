@@ -1,3 +1,5 @@
+const pages = 'nguides-guides-v1'
+const day = 86400000
 const root = document.documentElement
 const input = document.querySelector('input[type=search]')
 const menu = document.querySelector('.layout > details')
@@ -36,6 +38,7 @@ if (input) {
         if (requested || row.origin !== location.origin) return
         requested = true
         try {
+          if (navigator.serviceWorker?.controller && await caches.match(row.href, {cacheName: pages})) return
           const response = await fetch(row.href, {mode: 'same-origin', priority: 'low'})
           if (response.ok) await response.arrayBuffer()
           else requested = false
@@ -165,27 +168,40 @@ function offerUpdate() {
   }
 }
 
-async function cacheGuide() {
-  if (!navigator.serviceWorker.controller) {
-    // Seed only resources already loaded by this visit, never lazy images.
-    const assets = await caches.open('nguides-assets-v1')
-    for (const {name} of performance.getEntriesByType('resource')) {
-      if (name.startsWith(location.origin + '/nGuides/assets/') && /\.[a-f0-9]{12}\.(js|woff2|svg)$/.test(name)) {
-        assets.add(new Request(name, {cache: 'force-cache', mode: 'same-origin'})).catch(() => {})
-      }
+// The first page arrived before the worker took control. Copy it and
+// its loaded assets from the HTTP cache without requesting lazy images.
+async function seedPage() {
+  const cache = await caches.open(pages)
+  const assets = await caches.open('nguides-assets-v1')
+  const options = {cache: 'force-cache', mode: 'same-origin'}
+  for (const {name} of performance.getEntriesByType('resource')) {
+    if (name.startsWith(location.origin + '/nGuides/assets/') && /\.[a-f0-9]{12}\.(js|woff2|svg)$/.test(name)) {
+      assets.add(new Request(name, options)).catch(() => {})
     }
   }
-  const cache = await caches.open('nguides-guides-v1')
+  await cache.add(new Request(location.href, options))
+}
+
+async function checkGuide() {
+  const cache = await caches.open(pages)
   const url = location.pathname
   const cached = await cache.match(url)
-  // The HTTP cache may have evicted the page even when Cache Storage has it.
-  const recent = cached && Date.now() - Date.parse(cached.headers.get('Date')) < 14 * 86400000
-  const etag = recent && cached.headers.get('ETag')
+  if (!cached) return
+  const age = Date.now() - Date.parse(cached.headers.get('Date'))
+  if (!(age >= day && age < 14 * day)) return
+
+  const etag = cached.headers.get('ETag')
   const response = await fetch(url, {
-    mode: 'same-origin', cache: recent ? 'no-cache' : 'force-cache',
+    mode: 'same-origin', cache: 'no-cache',
     headers: etag ? {'If-None-Match': etag} : {},
   })
-  if (response.status === 304) return
+  if (response.status === 304) {
+    // Cache Storage does not renew the saved response on a 304.
+    const headers = new Headers(cached.headers)
+    headers.set('Date', new Date().toUTCString())
+    await cache.put(url, new Response(cached.body, {headers}))
+    return
+  }
   if (response.status === 404 || response.status === 410) await cache.delete(url)
   if (!response.ok || response.redirected) return
   const html = await response.clone().text()
@@ -199,8 +215,12 @@ if ('serviceWorker' in navigator && 'caches' in window && location.pathname.star
   window.addEventListener('load', async () => {
     try {
       if (article) restorePosition()
-      if (!navigator.serviceWorker.controller) await navigator.serviceWorker.register('/nGuides/sw.js')
-      if (article && !location.search && root.dataset.revision) await cacheGuide()
+      if (!navigator.serviceWorker.controller) {
+        await navigator.serviceWorker.register('/nGuides/sw.js')
+        if (!location.search && (input || root.dataset.revision)) await seedPage()
+      } else if (article && !location.search && root.dataset.revision) {
+        await checkGuide()
+      }
     } catch {
       // Private browsing or offline. Static reading and navigation still work.
     }

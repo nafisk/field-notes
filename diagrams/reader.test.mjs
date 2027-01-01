@@ -35,7 +35,7 @@ test('hover and focus fetch only the guide HTML once and respect Save-Data', asy
   assert.deepEqual(requests, ['/guide/'])
 })
 
-test('cached guide updates are opt-in and preserve the visible paragraph', async t => {
+test('saved pages skip requests until expiry and guide updates preserve the visible paragraph', async t => {
   const { createServer } = await import('node:http')
   const asset = file => readFile(new URL('../assets/' + file, import.meta.url))
   const script = await asset('reader.js')
@@ -43,6 +43,7 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
   const css = await asset('style.css')
   const url = '/nGuides/sample/'
   const svg = '/nGuides/assets/diagram.abcdef012345.svg'
+  const pageRequests = []
   let revision = 1
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'max-age=600')
@@ -54,7 +55,14 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
       res.setHeader('Content-Type', 'image/svg+xml')
       return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
     }
+    if (req.url === '/nGuides/') {
+      pageRequests.push(req.url)
+      res.setHeader('Content-Type', 'text/html')
+      return res.end(`<script defer src="/nGuides/assets/reader.123456789abc.js"></script>
+        <input type="search"><li><a class="row" href="${url}">Guide</a></li><p id="empty"></p>`)
+    }
     if (req.url !== url) return res.writeHead(404).end()
+    pageRequests.push(req.headers['if-none-match'] || req.url)
     const etag = '"' + revision + '"'
     res.setHeader('ETag', etag)
     if (req.headers['if-none-match'] === etag) return res.writeHead(304).end()
@@ -80,6 +88,13 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
     const page = await browser.newPage({ viewport: { width, height: 800 } })
     page.setDefaultTimeout(6000)
     const address = 'http://127.0.0.1:' + server.address().port + url
+    const agePage = hours => page.evaluate(async hours => {
+      const cache = await caches.open('nguides-guides-v1')
+      const saved = await cache.match(location.pathname)
+      const headers = new Headers(saved.headers)
+      headers.set('Date', new Date(Date.now() - hours * 3600000).toUTCString())
+      await cache.put(location.pathname, new Response(saved.body, {headers}))
+    }, hours)
     const visit = async () => {
       await page.goto('about:blank')
       await page.goto(address)
@@ -95,7 +110,36 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
     if (width > 1210) await page.locator('.contents a').hover()
     else await page.locator('summary').click()
     await page.waitForFunction(() => document.querySelector('article img').naturalWidth > 0)
+
+    // Remove the HTTP cache so only the service worker can satisfy the visit.
+    const session = await page.context().newCDPSession(page)
+    await session.send('ServiceWorker.enable')
+    await agePage(23)
+    const home = new URL('/nGuides/', address).href
+    await page.goto(home)
+    await page.waitForFunction(async () => !!await caches.match(location.pathname))
+    await page.goto('about:blank')
+    await session.send('Network.clearBrowserCache')
+    await session.send('ServiceWorker.stopAllWorkers')
+    pageRequests.length = 0
+    await page.goto(home)
+    await page.locator('.row').focus()
+    await page.waitForLoadState('networkidle')
+    await page.locator('.row').click()
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(pageRequests, [])
+
+    // The first expired visit validates once. A 304 starts a fresh day.
+    await agePage(25)
+    await visit()
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(pageRequests, ['"1"'])
+    await visit()
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(pageRequests, ['"1"'])
+
     revision++
+    await agePage(25)
     await visit()
     const update = page.getByRole('button', {name: /Update guide/})
     await update.waitFor()
@@ -104,6 +148,7 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
     assert.equal(await page.locator('.guide-update').count(), 0)
     assert.equal(await page.locator('article p').first().innerText(), 'Revision 1')
     revision++
+    await agePage(25)
     await visit()
     await update.waitFor()
     assert.equal(await page.locator('article p').first().innerText(), 'Revision 2')
@@ -123,6 +168,22 @@ test('cached guide updates are opt-in and preserve the visible paragraph', async
     await page.waitForLoadState('networkidle')
     assert.equal(await image.getAttribute('loading'), 'lazy')
     assert.equal(await page.locator('.guide-update').count(), 0)
+    await agePage(15 * 24)
+    await page.context().setOffline(true)
+    await visit()
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 3')
+    await page.context().setOffline(false)
+    revision++
+    await session.send('Network.clearBrowserCache')
+    await visit()
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 4')
+    await page.goto(home)
+    await agePage(2)
+    await session.send('Network.clearBrowserCache')
+    pageRequests.length = 0
+    await page.goto('about:blank')
+    await page.goto(home)
+    assert.deepEqual(pageRequests, ['/nGuides/'])
     await page.close()
   }
 })

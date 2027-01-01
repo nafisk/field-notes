@@ -45,11 +45,13 @@ The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to prev
 3. [build.mjs](../diagrams/build.mjs) reads Blood's temporary `dist/routes.tsv` to pair each page with its source directory. It reuses one browser with an isolated page per guide and removes the route file before publication.
 4. [check.py](../check.py) checks all generated pages, internal links, fragment targets and allowed assets. The original LLM guide also has regression checks for its diagrams, equations and appendix.
 
-Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](../assets/OFL.txt). Hovering over a guide, focusing it or touching it fetches only its HTML. The browser can reuse the cached HTML and font when the reader opens the guide.
+Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](../assets/OFL.txt). For a guide the browser hasn't saved, hovering over its title, focusing it or touching it fetches only its HTML. Saved guides skip that request.
 
 ## Guide updates and diagrams
 
-The [reader](../assets/reader.js) registers a [service worker](../assets/sw.js) under `/nGuides/` after the page loads. It caches visited guides and up to 256 fingerprinted assets. Returning readers can see a saved guide for up to 14 days while the reader checks for changes in the background. Offline, an older copy may still be available.
+The [reader](../assets/reader.js) registers a [service worker](../assets/sw.js) under `/nGuides/` after the page loads. The browser saves the homepage, visited guides and up to 256 fingerprinted assets locally. The homepage stays fresh for one hour. A saved guide opens without an update request for 24 hours.
+
+On the next visit after 24 hours, the reader shows the saved guide immediately and checks for changes in the background. When the server confirms that the guide is unchanged, the browser reuses its copy for another day. After 14 days without a successful check, the browser tries to load a current copy first. Offline, it can still show a saved page, though images the reader never loaded may be unavailable.
 
 The build hashes the rendered guide content. When that hash changes, **Update guide** appears in the sticky contents. Selecting it reloads the guide and tries to restore the visible paragraph and open disclosures. Dismissing it leaves the current page alone. The next visit uses the downloaded revision.
 
