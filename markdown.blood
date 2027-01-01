@@ -75,9 +75,17 @@ priv fn decorate(rendered: str) -> str {
     output
 }
 
+priv fn markdown_html(body: str, headings: bool) -> str {
+    decorate(md.to_html_with(body, md.Options { flavor: .Gfm, heading_ids: headings }))
+}
+
+priv fn markdown(mut v: web.View<()>, body: str) {
+    v.html(web.Html.trusted(markdown_html(body, false)))
+}
+
 // ponytail: the pinned Markdown renderer emits one line per section heading.
 priv fn render(body: str) -> (str, str) {
-    let html = decorate(md.to_html_with(body, md.Options { flavor: .Gfm, heading_ids: true }))
+    let html = markdown_html(body, true)
     let links = ""
     let lines = html.split("\n")
     for i in 0..lines.len() {

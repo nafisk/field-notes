@@ -21,7 +21,8 @@ favicon = next(path for path in expected if path.endswith(".png"))
 assert (root / favicon).read_bytes() == (root.parent / "assets/favicon.png").read_bytes()
 font = next(path for path in expected if path.endswith(".woff2"))
 assert (root / font).stat().st_size < 30_000
-css = (root.parent / "assets/style.css").read_text(encoding="utf-8").replace("geist-latin.woff2", prefix + font)
+css = "".join((root.parent / "assets" / name).read_text(encoding="utf-8") for name in ("theme.css", "style.css"))
+css = css.replace("geist-latin.woff2", prefix + font)
 assert not any(p.is_symlink() for p in root.rglob("*"))
 
 

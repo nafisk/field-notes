@@ -38,6 +38,35 @@ python3 check.py
 
 The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to preview with the project URLs. For content changes, rerun the final three commands above. The tests build temporary guides outside the project to exercise ordering, route conflicts, bookmarks, diagrams and links between guides.
 
+## Add private MCQs
+
+Use [the course template](../practice/example.json) for a new course. Copy it to `~/Documents/nGuides/Practice/` with a descriptive JSON filename and edit that copy. To extend an existing course, append to a topic's `questions` array or add a new entry to `topics`. One file creates one searchable homepage row. Topics become separate scrollable pages in array order. The sidebar, next links, scoring and retries are generated for every page.
+
+Each question needs a stable string `id`, `stem`, four distinct `options`, an `answer` from A to D, and an `explanation` in Markdown. IDs must be unique within a topic. Keep the course title, topic title and question IDs stable for saved progress. Give a changed question a new ID if its answer choices change.
+
+For quotations, optionally include a course-level `publisher` and question-level `passages` with `heading`, HTTPS `url` and a list of quoted `paragraphs`. Check these against the source before adding them. Without passages, feedback shows only the explanation and correct option.
+
+From the repository root, rebuild and open the private site.
+
+```sh
+python3 practice/build.py
+open target/practice/index.html
+```
+
+The default build includes the existing `~/Documents/Agentic System Design` course when present, followed by the JSON files in the practice folder in filename order. To preview just a subset, pass one or more course files or saved course directories as arguments. Each build replaces the preview. Keep source files and generated HTML private. The public build only writes guides to `dist/`.
+
+### Saved Hello Interview courses
+
+[The importer](../practice/build.py) also accepts the original folder format. `Questions.json` holds an array of questions with numeric `lesson` and text `concept` fields. `Passages.json` maps each ID to its passages. Each `Lessons/*.txt` starts with the lesson URL and a blank line, followed by the saved text. The importer checks the quotations against those files before using the same [components](../practice.blood) and [interactions](../practice/practice.js) as the course template.
+
+Run `npm --prefix diagrams test` to check both formats together using sample content.
+
+## Homepage and colors
+
+The private homepage lists the courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Local rows use sequential numbers. Public guides retain their folder numbers.
+
+The site uses one dark palette with mint accents. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
+
 ## How the build works
 
 1. [catalog.blood](../catalog.blood) reads numbered folders, validates their names and Markdown, and sorts the guides by number.

@@ -1,0 +1,145 @@
+/* Keep the guide's type, page width, link treatment and color tokens. */
+button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+button:disabled {color: var(--muted); cursor: default}
+button:not(:disabled):hover {text-decoration: underline; text-underline-offset: .18em}
+[hidden] {display: none !important}
+.workspace {position: relative; margin-bottom: 36px}
+aside {position: absolute; right: calc(100% + 44px); width: 190px; height: 100%; font-size: 14px}
+#menu {position: sticky; top: 32px; max-height: calc(100dvh - 64px); overflow: auto}
+#menu summary {display: none; cursor: pointer}
+#menu strong {display: block; font-weight: 600; margin-bottom: 7px}
+#concepts strong .number {float: right; font-weight: 400}
+#concepts a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 0;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+}
+#concepts a:hover span:first-child, #concepts [aria-current] span:first-child {text-decoration: underline}
+#concepts [aria-current], #concepts [aria-current] .number {color: var(--accent)}
+#jump {margin: 23px 0 12px; border-top: 1px solid var(--line); padding-top: 17px}
+.next-concept {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 14px 0 4px;
+  text-decoration: none;
+}
+.next-concept span:first-child {display: block; color: var(--muted); font-size: 13px}
+.next-concept span:last-child {font-weight: 550; text-decoration: underline; text-underline-offset: .18em}
+.next-concept:hover span:last-child {text-decoration-thickness: 2px}
+#jump .next-concept {margin-top: 16px}
+article > .next-concept {margin: 26px 0 0; text-align: right}
+#numbers {display: grid; grid-template-columns: repeat(6,1fr); gap: 3px}
+#numbers button {
+  color: var(--muted);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  line-height: 2;
+}
+.right {--result: var(--correct)}
+.wrong {--result: var(--incorrect)}
+#numbers [aria-current] {border-color: var(--accent); color: var(--accent)}
+#numbers :is(.right,.wrong), .explanation > strong {color: var(--result)}
+#menu :focus-visible {outline-offset: -2px}
+#retry, #restart {display: block; padding: 3px 0; text-decoration: underline}
+#restart {color: var(--muted)}
+section {scroll-margin-top: 22px}
+article section h2 {width: fit-content; margin: 0 0 10px}
+.stem {font-size: 16px; margin: 0 0 10px; line-height: 1.5; font-weight: 500}
+.choices {display: grid; gap: 4px}
+.choice {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 80px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--ink);
+}
+.choice .letter {color: var(--muted); font-weight: 500; border: 1px solid var(--line); border-radius: 50%; text-align: center; font-size: 12px; line-height: 20px}
+.choice:disabled {color: var(--muted); opacity: 1}
+.choice:is(.right,.wrong) {
+  background: var(--result);
+  color: var(--on-answer);
+  -webkit-text-fill-color: currentColor;
+}
+.choice:is(.right,.wrong) .letter {color: inherit; border-color: currentColor}
+.choice:not(:disabled):hover {text-decoration: none}
+.choice:not(:disabled,.right,.wrong):is(:hover,[aria-pressed=true]) {background: var(--soft)}
+.choice:not(.right,.wrong)[aria-pressed=true] .letter {color: var(--accent)}
+.choice:not(.right,.wrong)[aria-pressed=true] {box-shadow: inset 2px 0 var(--accent)}
+.choice small {text-align: right; font-size: 13px; font-weight: 650}
+.choice:focus-visible {outline-offset: -2px}
+.controls {display: flex; gap: 15px; align-items: center; margin: 10px 0 20px; font-size: 14px}
+.controls button:not(:disabled) {text-decoration: underline; text-underline-offset: .18em}
+.controls .action {font-weight: 550}
+
+.explanation {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--result);
+  border-radius: 6px;
+  background: var(--soft);
+}
+.explanation > strong {font-size: 14px}
+.try-again {float: right; font-size: 14px; text-decoration: underline; text-underline-offset: .18em}
+.explanation .next {display: block; margin: 12px 0 0 auto; padding: 4px 0; font-size: 14px; font-weight: 550}
+.explanation:focus {outline: none}
+.explanation p {margin: 6px 0}
+.explanation .answer {font-weight: 550}
+.reason {line-height: 1.65}
+article .reading {margin-top: 14px; border-bottom: 0; padding: 8px 0 0}
+article .reading summary {font-size: 14px; padding: 5px 0; font-weight: 500; color: var(--accent)}
+.reading summary:hover {text-decoration: underline; text-underline-offset: .18em}
+.reading figure {margin: 14px 0 0; padding-left: 16px; border-left: 2px solid var(--line)}
+.reading figcaption {margin: 0 0 7px; text-align: left; max-width: none; text-wrap: wrap}
+.reading blockquote {padding: 0; border: 0; margin: 0; font-style: normal; line-height: 1.7; color: var(--quote)}
+.reading blockquote p + p {margin-top: .9em}
+section + section {border-top: 1px solid var(--line); padding-top: 26px; margin-top: 26px}
+@media (max-width: 1260px) {
+  .reader {margin-left: max(224px, (100% - 721px) / 2)}
+  .intro {margin-bottom: 28px}
+  aside {right: calc(100% + 30px)}
+}
+@media (max-width: 900px) {
+  .reader {margin-inline: auto}
+  .intro {margin-bottom: 0}
+  aside {position: sticky; top: 0; width: 100%; z-index: 1; background: var(--paper); margin-bottom: 22px}
+  #menu {position: static; max-height: 72dvh; border-bottom: 1px solid var(--line)}
+  #menu summary {display: list-item; padding: 11px 0}
+  #menu[open] {padding-bottom: 14px}
+  #concepts strong {display: none}
+  #concepts a {padding-block: 7px}
+  #jump {margin-top: 12px; padding-top: 10px}
+  #numbers {grid-template-columns: repeat(auto-fit,minmax(35px,1fr))}
+  #numbers button {min-height: 34px}
+  section {scroll-margin-top: 64px}
+}
+@media (max-width: 560px) {
+  .choice {padding-inline: 6px; grid-template-columns: 21px minmax(0, 1fr) 16px; min-height: 42px}
+  .choice small {font-size: 0}
+  .choice small::before {font-size: 16px}
+  .choice.right small::before {content: "✓"}
+  .choice.wrong small::before {content: "✕"}
+  .explanation {padding: 12px 14px}
+}
+.reader h1 {text-wrap: balance}
+.intro {display: flex; align-items: baseline; gap: 2px 14px; flex-wrap: wrap}
+#topic {color: var(--accent); font-size: 18px; font-weight: 550}
+#score {display: flex; flex-wrap: wrap; column-gap: 8px; font-size: 14px}
+#score span:not(:last-child)::after {content: "·"; margin-left: 8px}

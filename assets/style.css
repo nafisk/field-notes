@@ -16,20 +16,13 @@
   size-adjust: 102%;
 }
 :root {
-  color-scheme: dark;
-  --paper: #141414;
-  --ink: #ededed;
-  --link: #99ceff;
-  --muted: #aaa;
-  --line: #393939;
-  --soft: #242424;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.65 Geist, "Geist Fallback", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 * {box-sizing: border-box}
-::selection {background: var(--link); color: var(--paper)}
+::selection {background: var(--accent); color: var(--paper)}
 body {margin: 0; padding: 0 clamp(16px, 4vw, 36px)}
 main {
   display: flex;
@@ -42,12 +35,12 @@ main {
 }
 .reader {max-width: 721px}
 h1, h2, h3 {line-height: 1.25; font-weight: 650; letter-spacing: -.02em}
-a {color: var(--link)}
+a {color: var(--accent)}
 a, u {text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-skip-ink: auto}
 a:hover {text-decoration-thickness: 2px}
-:focus-visible {outline: 2px solid var(--link); outline-offset: 3px}
+:focus-visible {outline: 2px solid var(--accent); outline-offset: 3px}
 header, footer {display: flex; gap: 16px; align-items: center; justify-content: space-between}
-header {margin-bottom: 15px}
+.home header {margin-bottom: 15px}
 .home h1 {font-size: 26px; margin: 0}
 .home h1 a {color: inherit; text-decoration: none}
 .home h1 a:hover {text-decoration: underline}
@@ -59,9 +52,12 @@ header {margin-bottom: 15px}
 .row span:last-child {text-decoration: underline; text-underline-offset: .18em}
 .row:hover span:last-child {text-decoration-thickness: 2px}
 .number {color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums}
-.back {font-size: 14px; align-self: flex-start}
+.back {font-size: 14px}
 .layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
 footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
+.blood {color: var(--blood); font-weight: 650; white-space: nowrap; text-decoration: none}
+.blood svg {width: .65em; height: .93em; margin-right: .26em; vertical-align: -.08em}
+.blood:is(:hover, :focus-visible) {text-decoration: underline}
 .reader h1 {font-size: 28px; margin: 18px 0 6px}
 .intro {margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line)}
 .intro p {margin: 0; line-height: 1.55; color: var(--muted)}
@@ -71,7 +67,7 @@ footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; 
 .contents strong {display: block; margin-bottom: 7px; font-weight: 600}
 .contents a {display: block; padding: 3px 0; line-height: 1.4; color: var(--muted); text-decoration: none}
 .contents a:hover {text-decoration: underline}
-.contents a[aria-current] {color: var(--link); text-decoration: underline}
+.contents a[aria-current] {color: var(--accent); text-decoration: underline}
 .contents a:focus-visible {outline-offset: -2px}
 .layout > details {display: none}
 article {overflow-wrap: anywhere; line-height: 1.55}
@@ -81,9 +77,9 @@ article h2 {
   line-height: 1.2;
   margin: 40px 0 11px;
   scroll-margin-top: 26px;
-  color: var(--link);
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--link) 52%, var(--paper));
+  text-decoration-color: color-mix(in srgb, var(--accent) 52%, var(--paper));
   text-decoration-thickness: 1px;
   text-underline-offset: .34em;
   padding-bottom: 8px;
@@ -91,14 +87,14 @@ article h2 {
 article h2 > span[id] {display: block; scroll-margin-top: inherit}
 article > h2:first-child {margin-top: 0}
 article h3 {font-size: 18px; margin: 1.25em 0 .5em}
-article h3:has(+ dl, + table) {color: var(--link)}
+article h3:has(+ dl, + table) {color: var(--accent)}
 article dt {font-weight: 600}
 article dd {margin: .15em 0 1.15em}
 article :is(h4, h5, h6) {font-size: 1em; margin: 1.25em 0 .5em}
 article hr {border: 0; border-top: 1px solid var(--line); margin: 2em 0}
 article summary {cursor: pointer; padding: .75em 0; font-weight: 550}
 article summary:focus-visible {outline-offset: -2px}
-summary::marker {color: var(--link)}
+summary::marker {color: var(--accent)}
 article details {border-block: 1px solid var(--line)}
 article details[open] {padding-bottom: .85em}
 article details > :last-child, article blockquote > :last-child {margin-bottom: 0}
@@ -116,7 +112,7 @@ article details.reference {margin: 0; border-top: 0}
   gap: 14px;
   padding: 16px 2px;
   list-style: none;
-  color: var(--link);
+  color: var(--accent);
 }
 .reference > summary::-webkit-details-marker {display: none}
 .reference > summary::before {content: attr(data-letter); color: var(--muted); font: 13px ui-monospace, monospace}
@@ -135,10 +131,10 @@ article details.reference {margin: 0; border-top: 0}
 .reference[open] > summary::after {transform: rotate(225deg); margin-block: 4px 0}
 .reference > summary:hover {color: var(--ink)}
 .reference dl {padding-left: 24px}
-.reference dd {color: #ccc; margin-bottom: 1em}
+.reference dd {color: var(--reference); margin-bottom: 1em}
 .reference dd:last-child {margin-bottom: 0}
 .reference:has(#glossary-of-terms) dt {display: list-item; list-style-type: disc}
-.reference dt::marker {color: var(--link); font-size: .85em}
+.reference dt::marker {color: var(--accent); font-size: .85em}
 article li:has(> input[type="checkbox"]) {list-style: none}
 article input[type="checkbox"] {width: 1em; margin: 0 .4em 0 -1.4em; vertical-align: middle}
 article ul, article ol {padding-left: 1.4em}
@@ -146,13 +142,13 @@ article li {margin: .25em 0}
 article code {font: .88em/1.5 ui-monospace, monospace; background: var(--soft); padding: .1em .25em}
 article pre {white-space: pre; padding: 14px 16px; overflow: auto; background: var(--soft); border-radius: 5px; line-height: 1.45; tab-size: 4}
 article pre code {display: block; padding: 0; font-size: 14px}
-pre .Keyword, pre .Deletion {color: #ff9994}
-pre .StringLit, pre .Addition {color: #a8dfa6}
-pre .Type, pre .Function {color: #d5b7ff}
-pre .Number, pre .Constant, pre .Info, pre .Property {color: #9dcaff}
-pre .Comment {color: #b2b8c1; font-style: italic}
-pre .Parameter, pre .Variable {color: #f5d4a2}
-article > blockquote:first-child {font-style: normal; border-color: var(--link)}
+pre .Keyword, pre .Deletion {color: var(--code-keyword)}
+pre .StringLit, pre .Addition {color: var(--code-string)}
+pre .Type, pre .Function {color: var(--code-type)}
+pre .Number, pre .Constant, pre .Info, pre .Property {color: var(--code-number)}
+pre .Comment {color: var(--code-comment); font-style: italic}
+pre .Parameter, pre .Variable {color: var(--code-variable)}
+article > blockquote:first-child {font-style: normal; border-color: var(--accent)}
 article blockquote {border-left: 2px solid var(--line); padding-left: 14px; font-style: italic}
 article img {display: block; max-width: 100%; height: auto; margin: 0 auto}
 article figure {margin: 20px 0}
@@ -202,7 +198,7 @@ article .katex:has(> math[display="block"]) {
 }
 article math[display="block"] {width: max-content; margin-inline: auto}
 .guide-update {display: inline-flex; align-items: center; gap: 4px; line-height: 1.4}
-.guide-update button {border: 0; padding: 4px 2px; background: none; color: var(--link); font: inherit; font-weight: 450; cursor: pointer}
+.guide-update button {border: 0; padding: 4px 2px; background: none; color: var(--accent); font: inherit; font-weight: 450; cursor: pointer}
 .guide-update button:hover {text-decoration: underline}
 .guide-update button:last-child {color: var(--muted); width: 26px; font-size: 17px}
 .layout > details .guide-update {float: right; margin-top: -4px}

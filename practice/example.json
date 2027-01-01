@@ -1,0 +1,22 @@
+{
+  "title": "Databases",
+  "topics": [
+    {
+      "title": "Indexes",
+      "questions": [
+        {
+          "id": "indexes-01",
+          "stem": "A store frequently looks up one order by its unique tracking number. Which change most directly speeds up that lookup?",
+          "options": [
+            "Partition the table by delivery region",
+            "Index the tracking number",
+            "Index the date the order was placed",
+            "Archive the order history once a month"
+          ],
+          "answer": "B",
+          "explanation": "An index on the **tracking number** lets the database find the matching record directly. Region and date are absent from this query."
+        }
+      ]
+    }
+  ]
+}

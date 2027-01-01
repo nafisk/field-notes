@@ -1,40 +1,52 @@
 namespace nguides
 
-priv struct GuideLink {
+priv struct IndexRow {
     number: str
     title: str
     href: str
 }
 
 priv fn footer(mut v: web.View<()>, back_to_top: bool) {
-    let copyright = "© 2026 Nafis Khan"
     v.footer { v =>
-        if back_to_top {
-            v.span { v => v.text(copyright) }
-            v.link("#top") { v => v.text("Back to top ↑") }
-        } else {
-            v.text(copyright)
+        v.span { v =>
+            v.text("© 2026 Nafis Khan | Written in ")
+            v.link("https://blood-lang.org/", class: "blood") { v =>
+                v.el("svg", decorative: true) { v =>
+                    v.attr("viewBox", "354 297.48 316 450.54")
+                    v.attr("fill", "currentColor")
+                    v.el("path") { v =>
+                        v.attr("d", "M 494.75 307.36 A 20 20 0 0 1 529.25 307.36 L 648.24 510 A 158 158 0 1 1 375.76 510 Z")
+                    }
+                }
+                v.text("Blood")
+            }
         }
+        if back_to_top { v.link("#top") { v => v.text("Back to top ↑") } }
     }
 }
 
-priv fn guide_row(mut v: web.View<()>, guide: GuideLink) {
+priv fn display_number(i: u64) -> str {
+    let n = i + 1
+    if n < 10 { "0${n}" } else { "${n}" }
+}
+
+priv fn index_row(mut v: web.View<()>, row: IndexRow) {
     v.li { v =>
-        v.link(guide.href, class: "row") { v =>
-            v.span(class: "number") { v => v.text(guide.number) }
-            v.span { v => v.text(guide.title) }
+        v.link(row.href, class: "row") { v =>
+            v.span(class: "number") { v => v.text(row.number) }
+            v.span { v => v.text(row.title) }
         }
     }
 }
 
-priv fn homepage(mut v: web.View<()>, home: str, guides: [GuideLink]) {
+priv fn homepage(mut v: web.View<()>, home: str, rows: [IndexRow]) {
     v.main(class: "home") { v =>
         v.header { v =>
             v.h1 { v => v.link(home) { v => v.text("nGuides") } }
             v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search guides\" autocomplete=\"off\">"))
         }
         v.ol { v =>
-            for i in 0..guides.len() { guide_row(mut v, guides[i]) }
+            for i in 0..rows.len() { index_row(mut v, rows[i]) }
         }
         v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No matching guides.</p>"))
         footer(mut v, false)
@@ -55,17 +67,24 @@ priv fn contents(mut v: web.View<()>, links: str) {
     }
 }
 
-priv fn guide_page(mut v: web.View<()>, home: str, guide: Guide) {
-    let (intro, _) = render(guide.description)
-    let (html, links) = render(guide.body)
+priv fn reader(mut v: web.View<()>, home: str, title: str, body: (mut web.View<()>) -> ()) {
     v.main(class: "reader", id: "top") { v =>
-        v.link(home, class: "back") { v => v.text("← nGuides") }
-        v.h1 { v => v.text(guide.title) }
-        v.div(class: "intro") { v => v.html(web.Html.trusted(intro)) }
+        v.header { v =>
+            v.link(home, class: "back") { v => v.text("← nGuides") }
+        }
+        v.h1 { v => v.text(title) }
+        body(mut v)
+        footer(mut v, true)
+    }
+}
+
+priv fn guide_page(mut v: web.View<()>, home: str, guide: Guide) {
+    let (html, links) = render(guide.body)
+    reader(mut v, home, guide.title) { v =>
+        v.div(class: "intro") { v => markdown(mut v, guide.description) }
         v.div(class: "layout") { v =>
             contents(mut v, links)
             v.el("article") { v => v.html(web.Html.trusted(html)) }
         }
-        footer(mut v, true)
     }
 }

@@ -1,68 +1,104 @@
 namespace nguides
 
-priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed } {
-    let site = web.build.Site.for_subpath("dist", "/nGuides")
+// ponytail: Blood owns the route-to-file mapping. Local previews use file URLs
+// so the same pages work from Finder without a server or a client router.
+priv fn page_link(site: web.build.Site, route: str, prefix: str = "") -> str {
+    if !site.base_path.is_empty() { return site.url(route) }
+    let file = web.build.route_to_file(route)
+    "${prefix}${file}"
+}
+
+priv fn asset_link(url: str, prefix: str, local: bool) -> str {
+    if !local { return url.clone() }
+    let file = url[1..url.len()]
+    "${prefix}${file}"
+}
+
+priv struct Theme {
+    favicon: str
+    font: str
+    css: str
+    reader: str
+}
+
+priv fn add_page(
+    mut site: web.build.Site, theme: Theme, route: str, title: str,
+    description: str, script: str, extra_css: str = "", body: (mut web.View<()>) -> (),
+) {
+    let local = site.base_path.is_empty()
+    let prefix = if route != "/" && route.ends_with("/") { "../" } else { "" }
+    let font = asset_link(theme.font, prefix, local)
+    let css = theme.css.replace("geist-latin.woff2", font)
+    css.push(extra_css)
+    let style = web.Head.Tag { kind: "style", attrs: [], body: move css }
+    let js = if local {
+        web.Head.Tag.script(asset_link(script, prefix, true), false).attr("defer", "")
+    } else { web.Head.Tag.script(script) }
+    let icon = asset_link(theme.favicon, prefix, local)
+    let canonical = if local { "" } else { site.canonical(route) }
+    let head = web.Head {
+        title: title, description: description, canonical: canonical,
+        icons: web.Icons { png32: move icon }, noindex: local,
+        color_scheme: "dark", more: [style, js],
+    }
+    site.add_page(route, head) { v => body(mut v) }
+}
+
+priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed, std.json.Bad } {
+    let site = if local { web.build.Site.for_subpath("target/practice", "") }
+        else { web.build.Site.for_subpath("dist", "/nGuides") }
     site.origin = "https://nafisk.github.io"
     site.clean = true
     site.prune = false
     site.emit_sitemap = false
-    let home = site.url("/")
     let guides = catalog()?
-    let favicon = site.add_asset("favicon.png", "assets/favicon.png")?
-    let font = site.add_asset("geist-latin.woff2", "assets/geist-latin.woff2")?
-    let css = std.sys.Fs.read_text("assets/style.css")?
-    let style = web.Head.Tag { kind: "style", attrs: [], body: css.replace("geist-latin.woff2", font) }
-    let js = site.add_asset("reader.js", "assets/reader.js")?
-    site.add_raw_file("sw.js", "assets/sw.js")?
-    site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
-    let script = web.Head.Tag.script(js)
-    let home_canonical = site.canonical("/")
-    let head = web.Head {
-        title: "nGuides",
-        description: "Guides by Nafis Khan.",
-        canonical: home_canonical,
-        icons: web.Icons { png32: favicon },
-        color_scheme: "dark",
-        theme_color: "#141414",
-        more: [style, script],
+    let css = std.sys.Fs.read_text("assets/theme.css")?
+    css.push(std.sys.Fs.read_text("assets/style.css")?)
+    let theme = Theme {
+        favicon: site.add_asset("favicon.png", "assets/favicon.png")?,
+        font: site.add_asset("geist-latin.woff2", "assets/geist-latin.woff2")?,
+        css: move css,
+        reader: site.add_asset("reader.js", "assets/reader.js")?,
     }
-    let rows: Vec<GuideLink> = []
-
-    // Pass resolved routes to the diagram build without shipping a client router.
-    let routes = site.url("/assets/")
+    if !local { site.add_raw_file("sw.js", "assets/sw.js")? }
+    site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
+    let rows: Vec<IndexRow> = []
+    let routes = asset_link(site.url("/assets/"), "../", local)
     routes.push("\n")
+    let back = page_link(site, "/", "../")
     for i in 0..guides.len() {
         let guide = guides[i]
-        rows.push(GuideLink {
-            number: guide.number.clone(), title: guide.title.clone(), href: site.url(guide.route),
+        rows.push(IndexRow {
+            number: if local { display_number(rows.len()) } else { guide.number.clone() },
+            title: guide.title.clone(), href: page_link(site, guide.route),
         })
-        let title = "${guide.title} · nGuides"
-        let canonical = site.canonical(guide.route)
-        let page = head.clone()
-        page.title = title
-        page.description = guide.description
-        page.canonical = canonical
-        site.add_page(guide.route, page) { v => guide_page(mut v, home, guide) }
+        if local && i == 0 { add_practice(mut site, theme, mut rows)? }
+        add_page(mut site, theme, guide.route, "${guide.title} · nGuides", guide.description, theme.reader) { v =>
+            guide_page(mut v, back, guide)
+        }
         routes.push("${guide.folder}\t${guide.route}\n")
     }
     site.add_raw("routes.tsv", routes)
-    site.add_page("/", head) { v => homepage(mut v, home, rows) }
+    let home = page_link(site, "/")
+    add_page(mut site, theme, "/", "nGuides", "Guides by Nafis Khan.", theme.reader) { v =>
+        homepage(mut v, home, rows)
+    }
     let report = site.build()?
     std.sys.Stdio.write_out(report.format_table())?
 }
 
-pub fn main() -> u8 {
-    provide { std.sys.Host } {
-        try {
-            generate()?
-            0u8
-        } catch {
-            GuideError { message } => { std.sys.Stdio.eprintln(message); 1u8 }
-            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in site source"); 1u8 }
-            err => {
-                std.sys.Stdio.eprintln("Site build failed: ${err}")
-                1u8
-            }
-        }
+pub fn run(local: bool) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    try {
+        generate(local)?
+        0u8
+    } catch {
+        GuideError { message } => { std.sys.Stdio.eprintln(message); 1u8 }
+        std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in site source"); 1u8 }
+        std.json.Bad { .. } => { std.sys.Stdio.eprintln("Invalid practice bank JSON"); 1u8 }
+        err => { std.sys.Stdio.eprintln("Site build failed: ${err}"); 1u8 }
     }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } { run(false) }
 }

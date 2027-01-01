@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core'
 import { renderGuide } from './render.mjs'
 
 const site = resolve(process.argv[2] ?? join(import.meta.dirname, '..'))
-const dist = join(site, 'dist')
+const dist = join(site, process.argv[3] ?? 'dist')
 const manifest = join(dist, 'routes.tsv')
 const [assetUrl, ...routes] = (await readFile(manifest, 'utf8')).trimEnd().split('\n')
 const assets = join(dist, 'assets')

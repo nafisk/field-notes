@@ -15,8 +15,15 @@ mermaid.initialize({
 
 // Blood has already parsed the Markdown. Work on inert HTML so quoted examples
 // stay literal and none of the page's scripts or assets need to run.
-function prepareArticle({ html, bookmarks }) {
+function prepareArticle({ html, bookmarks, local }) {
   window.guide = new DOMParser().parseFromString(html, 'text/html')
+  // A file URL must name the generated document, including in Markdown links.
+  if (local) {
+    for (const link of guide.querySelectorAll('a[href^="../"]')) {
+      const href = link.getAttribute('href')
+      link.setAttribute('href', href.replace(/^(\.\.\/(?:[a-z0-9-]+\/)?)(?=[?#]|$)/, '$1index.html'))
+    }
+  }
   for (const [id, aliases] of Object.entries(bookmarks)) {
     const heading = guide.getElementById(id)
     if (!heading?.matches('article h2, article h3') || !Array.isArray(aliases)) {
@@ -230,7 +237,7 @@ export async function renderGuide(browser, html, { source, assets, assetUrl }) {
       const path = fileURLToPath(new URL('./node_modules/@excalidraw/excalidraw/dist/prod/' + match[1], import.meta.url))
       return route.fulfill({ path, headers: { 'Access-Control-Allow-Origin': '*' } })
     })
-    const diagrams = await page.evaluate(prepareArticle, { html, bookmarks: aliases })
+    const diagrams = await page.evaluate(prepareArticle, { html, bookmarks: aliases, local: assetUrl.startsWith('../') })
     if (html.includes('$') || html.includes('language-math')) {
       await page.addScriptTag({ path: fileURLToPath(new URL('./node_modules/katex/dist/katex.min.js', import.meta.url)) })
       await page.evaluate(typeset)

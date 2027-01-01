@@ -40,7 +40,7 @@ test('saved pages skip requests until expiry and guide updates preserve the visi
   const asset = file => readFile(new URL('../assets/' + file, import.meta.url))
   const script = await asset('reader.js')
   const worker = await asset('sw.js')
-  const css = await asset('style.css')
+  const css = await asset('theme.css') + await asset('style.css')
   const url = '/nGuides/sample/'
   const svg = '/nGuides/assets/diagram.abcdef012345.svg'
   const pageRequests = []

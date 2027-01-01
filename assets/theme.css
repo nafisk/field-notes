@@ -1,0 +1,25 @@
+/* Shared site palette. */
+:root {
+  color-scheme: dark;
+  --paper: #141414;
+  --soft: #242424;
+  --line: #393939;
+  --ink: #ededed;
+  --muted: #aaa;
+  --reference: #ccc;
+  --quote: #ddd;
+  --blood: #dc1f3a;
+  --accent: #67e3c4;
+  accent-color: var(--accent);
+
+  --correct: #36e68b;
+  --incorrect: #ff585e;
+  --on-answer: #141414;
+
+  --code-keyword: #ff9994;
+  --code-string: #a8dfa6;
+  --code-type: #d5b7ff;
+  --code-number: #9dcaff;
+  --code-comment: #b2b8c1;
+  --code-variable: #f5d4a2;
+}

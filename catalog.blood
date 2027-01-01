@@ -11,6 +11,15 @@ priv struct Guide {
     body: str
 }
 
+priv fn valid_slug(slug: str) -> bool {
+    if slug.is_empty() || slug.starts_with("-") || slug == "assets" || slug.contains("--") || slug.ends_with("-") { return false }
+    for i in 0..slug.len() {
+        let b = slug.byte(i)
+        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '-') { return false }
+    }
+    true
+}
+
 // The number controls display order. Changing it never changes a published URL.
 priv fn guide_path(folder: str) -> (str, str) fails { GuideError } {
     let invalid = GuideError { message: "Expected guides/02-example-topic, got guides/${folder}" }
@@ -23,11 +32,7 @@ priv fn guide_path(folder: str) -> (str, str) fails { GuideError } {
         if b < '0' || b > '9' { fail invalid }
     }
     let slug = folder[split + 1..folder.len()]
-    if slug.is_empty() || slug == "assets" || folder.contains("--") || slug.ends_with("-") { fail invalid }
-    for i in 0..slug.len() {
-        let b = slug.byte(i)
-        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '-') { fail invalid }
-    }
+    if !valid_slug(slug) { fail invalid }
     (number.clone(), "/${slug}/")
 }
 

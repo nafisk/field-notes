@@ -1,0 +1,210 @@
+namespace nguides
+
+@derive(std.Json)
+priv struct Passage {
+    heading: str
+    url: str
+    paragraphs: Vec<str>
+}
+
+@derive(std.Json)
+priv struct Question {
+    id: str
+    stem: str
+    options: Vec<str>
+    answer: str
+    explanation: str
+    passages: Vec<Passage>
+}
+
+@derive(std.Json)
+priv struct Topic {
+    title: str
+    slug: str
+    questions: Vec<Question>
+}
+
+@derive(std.Json)
+priv struct Course {
+    title: str
+    publisher: str
+    topics: Vec<Topic>
+}
+
+priv fn add_practice(mut site: web.build.Site, theme: Theme, mut rows: Vec<IndexRow>) -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed, std.json.Bad } {
+    let input = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+    let courses = std.json.decode<Vec<Course>>(input)?
+    let js = site.add_asset("practice.js", "practice/practice.js")?
+    let css = std.sys.Fs.read_text("practice/practice.css")?
+    for i in 0..courses.len() {
+        let row = add_course(mut site, theme, courses[i], js, css, rows.len())?
+        rows.push(move row)
+    }
+}
+
+priv fn add_course(mut site: web.build.Site, theme: Theme, course: Course, js: str, css: str, index: u64) -> IndexRow fails { GuideError } {
+    if course.topics.is_empty() { fail GuideError { message: "Empty practice course" } }
+    let title = "${course.title} Multiple Choice"
+    let home = page_link(site, "/")
+    let routes: Vec<str> = []
+    let links: Vec<str> = []
+    for i in 0..course.topics.len() {
+        let topic = course.topics[i]
+        let slug = topic.slug
+        if topic.questions.is_empty() { fail GuideError { message: "Empty practice topic: ${slug}" } }
+        for j in 0..topic.questions.len() {
+            let q = topic.questions[j]
+            if q.options.len() != 4 || q.answer.len() != 1 || !"ABCD".contains(q.answer) {
+                fail GuideError { message: "Expected four options and an A to D key for ${q.id}" }
+            }
+        }
+        if !valid_slug(slug) || slug == "index" { fail GuideError { message: "Invalid practice slug: ${slug}" } }
+        let route = "/${slug}.html"
+        links.push(page_link(site, route))
+        routes.push(move route)
+    }
+    for i in 0..course.topics.len() {
+        let topic = course.topics[i].title
+        add_page(mut site, theme, routes[i], "${topic} · ${title} · nGuides", course.title, js, css) { v =>
+            practice_page(mut v, home, title, course, links, i)
+        }
+    }
+    IndexRow { number: display_number(index), title: move title, href: links[0].clone() }
+}
+
+priv fn practice_page(mut v: web.View<()>, home: str, title: str, course: Course, links: [str], active: u64) {
+    let topic = course.topics[active]
+    reader(mut v, home, title) { v =>
+        v.div(class: "intro") { v =>
+            v.p(id: "topic") { v => v.text(topic.title) }
+            v.p(id: "score") { v =>
+                v.attr("aria-live", "polite")
+                v.attr("data-course", course.title)
+            }
+        }
+        v.div(class: "workspace") { v =>
+            practice_menu(mut v, course.topics, links, active)
+            v.el("article") { v =>
+                v.el("noscript") { v => v.text("Enable JavaScript to practice these questions.") }
+                v.div(id: "questions") { v =>
+                    for i in 0..topic.questions.len() {
+                        question(mut v, topic.questions[i], i, course.publisher, i + 1 < topic.questions.len())
+                    }
+                }
+                next_concept(mut v, course.topics, links, active)
+            }
+        }
+    }
+}
+
+priv fn next_concept(mut v: web.View<()>, topics: [Topic], links: [str], active: u64) {
+    let next = active + 1
+    if next >= topics.len() { return }
+    v.link(links[next], class: "next-concept") { v =>
+        v.attr("rel", "next")
+        v.span { v => v.text("Next concept") }
+        v.span { v => v.text("${topics[next].title} →") }
+    }
+}
+
+priv fn practice_menu(mut v: web.View<()>, topics: [Topic], links: [str], active: u64) {
+    let position = "${active + 1} of ${topics.len()}"
+    let label = "Questions in ${topics[active].title}"
+    v.aside { v =>
+        v.details(id: "menu") { v =>
+            v.summary { v => v.text("Core concepts · ${position}") }
+            v.nav(id: "concepts", label: "Core concepts") { v =>
+                v.strong { v =>
+                    v.text("Core concepts")
+                    v.span(class: "number") { v => v.text(position) }
+                }
+                for i in 0..topics.len() {
+                    v.link(links[i]) { v =>
+                        if i == active { v.attr("aria-current", "page") }
+                        v.span { v => v.text(topics[i].title) }
+                        v.span(class: "number") { v => v.text("${topics[i].questions.len()}") }
+                    }
+                }
+            }
+            v.nav(id: "jump", label: label) { v =>
+                v.strong { v => v.text("Questions in this concept") }
+                v.div(id: "numbers") { v =>
+                    for i in 0..topics[active].questions.len() {
+                        v.el("button") { v => v.text(display_number(i)) }
+                    }
+                }
+                next_concept(mut v, topics, links, active)
+            }
+            v.el("button", id: "retry") { v => v.attr("hidden", ""); v.text("Retry missed") }
+            v.el("button", id: "restart") { v => v.attr("hidden", ""); v.text("Start over") }
+        }
+    }
+}
+
+priv fn question(mut v: web.View<()>, q: Question, i: u64, publisher: str, has_next: bool) {
+    let id = "q${i}"
+    let prompt = "prompt${i}"
+    v.section(id: id) { v =>
+        v.attr("data-id", q.id)
+        v.attr("data-answer", q.answer)
+        v.h2(tab: .Skip) { v => v.text("Question ${display_number(i)}") }
+        v.p(id: prompt, class: "stem") { v => v.text(q.stem) }
+        v.div(class: "choices", role: "group") { v =>
+            v.attr("aria-labelledby", prompt)
+            for j in 0..q.options.len() {
+                let letter = "ABCD"[j..j + 1]
+                v.el("button", class: "choice") { v =>
+                    v.attr("value", letter)
+                    v.attr("aria-pressed", "false")
+                    v.span(class: "letter") { v => v.text(letter) }
+                    v.span { v => v.text(q.options[j]) }
+                    v.el("small") { v => v.attr("hidden", "") }
+                }
+            }
+        }
+        v.div(class: "controls") { v =>
+            v.el("button", class: "action") { v => v.attr("disabled", ""); v.text("Check answer") }
+        }
+        feedback(mut v, q, publisher, has_next)
+    }
+}
+
+priv fn feedback(mut v: web.View<()>, q: Question, publisher: str, has_next: bool) {
+    v.div(class: "explanation", tab: .Skip) { v =>
+        v.attr("hidden", "")
+        v.el("button", class: "try-again") { v => v.attr("hidden", ""); v.text("Try again") }
+        v.strong { v => v.text("") }
+        v.p(class: "answer") { v =>
+            let index = "ABCD".find(q.answer) ?? 0u64
+            v.text("${q.answer}. ${q.options[index]}")
+        }
+        v.div(class: "reason") { v => markdown(mut v, q.explanation) }
+        if !q.passages.is_empty() {
+            v.details(class: "reading") { v =>
+                v.summary { v =>
+                    v.text(if q.passages.len() == 1 { "Read the source passage" } else { "Read the source passages" })
+                }
+                for i in 0..q.passages.len() { source_passage(mut v, q.passages[i], publisher) }
+            }
+        }
+        if has_next {
+            v.el("button", class: "next") { v => v.text("Next question ↓") }
+        }
+    }
+}
+
+priv fn source_passage(mut v: web.View<()>, passage: Passage, publisher: str) {
+    v.el("figure") { v =>
+        v.el("figcaption") { v =>
+            v.link(passage.url) { v =>
+                v.attr("target", "_blank")
+                v.attr("rel", "noopener noreferrer")
+                v.text("${publisher} · ${passage.heading} ↗")
+            }
+        }
+        v.blockquote { v =>
+            v.attr("cite", passage.url)
+            for i in 0..passage.paragraphs.len() { v.p { v => v.text(passage.paragraphs[i]) } }
+        }
+    }
+}
