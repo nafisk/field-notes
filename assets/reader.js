@@ -63,6 +63,29 @@ if (input) {
   })
   const links = [...document.querySelectorAll('.contents a')]
   const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+  if (!navigator.connection?.saveData) {
+    function warm(container) {
+      for (const img of container.querySelectorAll('img[loading="lazy"][src^="/nGuides/assets/diagram."]')) {
+        img.loading = 'eager'
+      }
+    }
+    links.forEach((link, i) => {
+      let timer
+      function preload() {
+        for (let el = headings[i].nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) {
+          warm(el)
+        }
+      }
+      link.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse') timer = setTimeout(preload, 55)
+      })
+      link.addEventListener('pointerleave', () => clearTimeout(timer))
+      link.addEventListener('focus', preload)
+    })
+    menu.addEventListener('toggle', () => {
+      if (menu.open) warm(document.querySelector('article'))
+    })
+  }
   let current
   function trackSection() {
     const bottom = window.scrollY + window.innerHeight >= root.scrollHeight - 2
@@ -81,4 +104,105 @@ if (input) {
   window.addEventListener('resize', trackSection)
   window.addEventListener('load', trackSection)
   trackSection()
+}
+
+const article = document.querySelector('article')
+const positionKey = 'nGuides:position:' + location.pathname
+
+function savePosition() {
+  if (!window.scrollY) return
+  const top = menu?.getBoundingClientRect().top <= 0 ? menu.offsetHeight : 0
+  const blocks = [...article.children]
+  const block = blocks.find(el => el.getBoundingClientRect().bottom > top)
+  if (!block) return
+  const section = blocks.slice(0, blocks.indexOf(block) + 1).findLast(el => el.matches('h2'))
+  sessionStorage.setItem(positionKey, JSON.stringify({
+    section: section?.id, offset: block.getBoundingClientRect().top,
+    index: blocks.indexOf(block) - blocks.indexOf(section),
+    text: block.textContent.trim().slice(0, 120),
+    open: [...article.querySelectorAll('details')].map(el => el.open),
+  }))
+  history.scrollRestoration = 'manual'
+}
+
+function restorePosition() {
+  const saved = sessionStorage.getItem(positionKey)
+  if (!saved) return
+  sessionStorage.removeItem(positionKey)
+  const {section, offset, index, text, open} = JSON.parse(saved)
+  article.querySelectorAll('details').forEach((el, i) => el.open = !!open[i])
+  const blocks = [...article.children]
+  const heading = document.getElementById(section)?.closest('h2')
+  const block = blocks.find(el => text && el.textContent.trim().slice(0, 120) === text)
+    || blocks[blocks.indexOf(heading) + index] || heading
+  // Let native fragment scrolling and font layout finish before positioning.
+  document.fonts.ready.then(() => requestAnimationFrame(() => {
+    if (block) window.scrollBy(0, block.getBoundingClientRect().top - offset)
+    history.scrollRestoration = 'auto'
+  }))
+}
+
+function offerUpdate() {
+  const notice = document.createElement('span')
+  notice.className = 'guide-update'
+  notice.innerHTML = '<button type="button">↻ Update guide</button><button type="button" aria-label="Dismiss update">×</button>'
+  const targets = menu
+    ? [menu.querySelector('summary'), document.querySelector('.contents strong')]
+    : [article.parentElement]
+  for (const target of targets) {
+    const controls = notice.cloneNode(true)
+    controls.firstChild.onclick = event => {
+      event.preventDefault()
+      try { savePosition() } catch {}
+      location.reload()
+    }
+    controls.lastChild.onclick = event => {
+      event.preventDefault()
+      document.querySelectorAll('.guide-update').forEach(el => el.remove())
+    }
+    if (menu) target.append(controls)
+    else article.before(controls)
+  }
+}
+
+async function cacheGuide() {
+  if (!navigator.serviceWorker.controller) {
+    // Seed only resources already loaded by this visit, never lazy images.
+    const assets = await caches.open('nguides-assets-v1')
+    for (const {name} of performance.getEntriesByType('resource')) {
+      if (name.startsWith(location.origin + '/nGuides/assets/') && /\.[a-f0-9]{12}\.(js|woff2|svg)$/.test(name)) {
+        assets.add(new Request(name, {cache: 'force-cache', mode: 'same-origin'})).catch(() => {})
+      }
+    }
+  }
+  const cache = await caches.open('nguides-guides-v1')
+  const url = location.pathname
+  const cached = await cache.match(url)
+  // The HTTP cache may have evicted the page even when Cache Storage has it.
+  const recent = cached && Date.now() - Date.parse(cached.headers.get('Date')) < 14 * 86400000
+  const etag = recent && cached.headers.get('ETag')
+  const response = await fetch(url, {
+    mode: 'same-origin', cache: recent ? 'no-cache' : 'force-cache',
+    headers: etag ? {'If-None-Match': etag} : {},
+  })
+  if (response.status === 304) return
+  if (response.status === 404 || response.status === 410) await cache.delete(url)
+  if (!response.ok || response.redirected) return
+  const html = await response.clone().text()
+  const revision = html.match(/<html data-revision="([a-f0-9]{16})"/)?.[1]
+  if (!revision) return
+  await cache.put(url, response)
+  if (revision !== root.dataset.revision) offerUpdate()
+}
+
+if ('serviceWorker' in navigator && 'caches' in window && location.pathname.startsWith('/nGuides/')) {
+  window.addEventListener('load', async () => {
+    try {
+      if (article) restorePosition()
+      if (!navigator.serviceWorker.controller) await navigator.serviceWorker.register('/nGuides/sw.js')
+      if (article && !location.search && root.dataset.revision) await cacheGuide()
+    } catch {
+      // Private browsing or offline. Static reading and navigation still work.
+    }
+  }, {once:true})
 }

@@ -47,6 +47,18 @@ The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to prev
 
 Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](../assets/OFL.txt). Hovering over a guide, focusing it or touching it fetches only its HTML. The browser can reuse the cached HTML and font when the reader opens the guide.
 
+## Guide updates and diagrams
+
+The [reader](../assets/reader.js) registers a [service worker](../assets/sw.js) under `/nGuides/` after the page loads. It caches visited guides and up to 256 fingerprinted assets. Returning readers can see a saved guide for up to 14 days while the reader checks for changes in the background. Offline, an older copy may still be available.
+
+The build hashes the rendered guide content. When that hash changes, **Update guide** appears in the sticky contents. Selecting it reloads the guide and tries to restore the visible paragraph and open disclosures. Dismissing it leaves the current page alone. The next visit uses the downloaded revision.
+
+Hovering over a desktop section link or focusing it with the keyboard loads its diagrams. Opening the mobile contents loads the remaining diagrams at the device's size. Both shortcuts respect the browser's data saver preference.
+
+The Pages workflow reads the previous deployment's `assets/diagrams.json` and keeps replaced SVGs for 30 days so an older page can still load them. The build checks their hashes and SVG contents before publication. Local builds use only the current sources.
+
+## Font coverage
+
 The full Geist font stays in the repository. Only the subset ships. To extend its character coverage, update the Unicode ranges below and regenerate the file with FontTools (tested with 4.39.4). Normal builds use the committed subset.
 
 ```sh

@@ -201,3 +201,9 @@ article .katex:has(> math[display="block"]) {
   overflow-x: auto;
 }
 article math[display="block"] {width: max-content; margin-inline: auto}
+.guide-update {display: inline-flex; align-items: center; gap: 4px; line-height: 1.4}
+.guide-update button {border: 0; padding: 4px 2px; background: none; color: var(--link); font: inherit; font-weight: 450; cursor: pointer}
+.guide-update button:hover {text-decoration: underline}
+.guide-update button:last-child {color: var(--muted); width: 26px; font-size: 17px}
+.layout > details .guide-update {float: right; margin-top: -4px}
+.contents .guide-update {display: flex; justify-content: space-between}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFile, unlink, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -20,7 +21,8 @@ try {
     const html = await readFile(page, 'utf8')
     try {
       const output = await renderGuide(browser, html, { source, assets, assetUrl })
-      await writeFile(page, output)
+      const revision = createHash('sha256').update(output.slice(output.indexOf('<main'))).digest('hex').slice(0, 16)
+      await writeFile(page, output.replace('<html ', `<html data-revision="${revision}" `))
     } catch (error) {
       throw Error('Cannot build ' + folder, { cause: error })
     }

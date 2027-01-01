@@ -11,7 +11,8 @@ root = Path(__file__).parent / "dist"
 base = "https://nafisk.github.io/nGuides/"
 prefix = urlsplit(base).path
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-expected = {"index.html", "assets/OFL.txt"}
+expected = {"index.html", "assets/OFL.txt", "sw.js"}
+assert (root / "sw.js").read_bytes() == (root.parent / "assets/sw.js").read_bytes()
 for name, suffix in [("reader", "js"), ("geist-latin", "woff2")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
@@ -80,7 +81,26 @@ class Page(HTMLParser):
                     assert path in pages and unquote(url.fragment) in pages[path].ids, url
 
 
+def checked_svg(path, svg):
+    assert path == f"assets/diagram.{sha256(svg).hexdigest()[:12]}.svg"
+    assert not re.search(rb"@import|url\(\s*['\"]?(?:https?:|//)", svg, re.I), path
+    assert not re.search(rb"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet", svg, re.I), path
+    tree = ElementTree.fromstring(svg)
+    assert tree.tag == "{http://www.w3.org/2000/svg}svg"
+    for node in tree.iter():
+        tag = node.tag.split("}")[-1].lower()
+        assert tag not in {"script", "foreignobject", "iframe", "animate", "set", "animatetransform", "animatemotion"}, tag
+        for key, value in node.attrib.items():
+            name = key.split("}")[-1].lower()
+            assert not name.startswith("on"), name
+            if name in ("href", "src"):
+                assert value.startswith(("#", "data:image/png;", "data:image/jpeg;", "data:image/webp;")), name
+    return tree
+
+
 def check_guide(guide):
+    revision = sha256(guide.text[guide.text.index("<main"):].encode()).hexdigest()[:16]
+    assert f'<html data-revision="{revision}"' in guide.text
     sections = [a["id"] for t, a in guide.tags if t == "h2"]
     assert guide.sections == [f"#{heading}" for heading in sections] * 2, guide.url
     assert '<a href="#top">' in guide.text
@@ -101,23 +121,10 @@ def check_guide(guide):
         assert url.startswith(prefix + "assets/")
         path = url.removeprefix(prefix)
         assert re.fullmatch(r"assets/diagram\.[0-9a-f]{12}\.svg", path), path
-        svg = (root / path).read_bytes()
-        assert path == f"assets/diagram.{sha256(svg).hexdigest()[:12]}.svg"
+        tree = checked_svg(path, (root / path).read_bytes())
         assert int(image["width"]) > 0 and int(image["height"]) > 0
-        assert not re.search(rb"@import|url\(\s*['\"]?(?:https?:|//)", svg, re.I), path
-        assert not re.search(rb"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet", svg, re.I), path
-        tree = ElementTree.fromstring(svg)
         width, height = map(float, tree.get("viewBox").split()[2:])
         assert (ceil(width), ceil(height)) == (int(image["width"]), int(image["height"]))
-        assert tree.tag == "{http://www.w3.org/2000/svg}svg"
-        for node in tree.iter():
-            tag = node.tag.split("}")[-1].lower()
-            assert tag not in {"script", "foreignobject", "iframe", "animate", "set", "animatetransform", "animatemotion"}, tag
-            for key, value in node.attrib.items():
-                name = key.split("}")[-1].lower()
-                assert not name.startswith("on"), name
-                if name in ("href", "src"):
-                    assert value.startswith(("#", "data:image/png;", "data:image/jpeg;", "data:image/webp;")), name
         expected.add(path)
 
 
@@ -170,3 +177,45 @@ for path, page in pages.items():
         check_language_models(home, page)
 assert files == expected, files ^ expected
 print(f"Verified homepage, {len(routes)} guide(s), {sum(len(p.diagrams) for p in pages.values())} diagrams and all local assets.")
+
+
+def retain_diagrams(fetch, today):
+    """Keep old lazy images available for readers with cached HTML."""
+    import json
+
+    index = "assets/diagrams.json"
+    current = {path: None for path in expected if path.endswith(".svg")}
+    previous = json.loads(fetch(index))
+    for path, retired in previous.items():
+        assert re.fullmatch(r"assets/diagram\.[0-9a-f]{12}\.svg", path)
+        if path in current:
+            continue
+        if retired is None:
+            retired = today
+        if not 0 <= today - retired < 30:
+            continue
+        svg = fetch(path)
+        checked_svg(path, svg)
+        (root / path).write_bytes(svg)
+        current[path] = retired
+    (root / index).write_text(json.dumps(current, sort_keys=True) + "\n")
+    print(f"Published inventory of {len(current)} current and retained diagrams.")
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--retain-diagrams"]:
+        from time import time
+        from urllib.error import HTTPError
+        from urllib.request import urlopen
+
+        def fetch(path):
+            try:
+                with urlopen(base + path + "?build=" + str(int(time())), timeout=20) as response:
+                    return response.read()
+            except HTTPError as error:
+                if error.code == 404 and path == "assets/diagrams.json":
+                    return b"{}"  # First deployment with an inventory.
+                raise
+
+        retain_diagrams(fetch, int(time() // 86400))

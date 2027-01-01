@@ -34,3 +34,95 @@ test('hover and focus fetch only the guide HTML once and respect Save-Data', asy
   await page.waitForLoadState('networkidle')
   assert.deepEqual(requests, ['/guide/'])
 })
+
+test('cached guide updates are opt-in and preserve the visible paragraph', async t => {
+  const { createServer } = await import('node:http')
+  const asset = file => readFile(new URL('../assets/' + file, import.meta.url))
+  const script = await asset('reader.js')
+  const worker = await asset('sw.js')
+  const css = await asset('style.css')
+  const url = '/nGuides/sample/'
+  const svg = '/nGuides/assets/diagram.abcdef012345.svg'
+  let revision = 1
+  const server = createServer((req, res) => {
+    res.setHeader('Cache-Control', 'max-age=600')
+    if (req.url === '/nGuides/sw.js' || req.url.endsWith('.js')) {
+      res.setHeader('Content-Type', 'application/javascript')
+      return res.end(req.url.endsWith('/sw.js') ? worker : script)
+    }
+    if (req.url === svg) {
+      res.setHeader('Content-Type', 'image/svg+xml')
+      return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>')
+    }
+    if (req.url !== url) return res.writeHead(404).end()
+    const etag = '"' + revision + '"'
+    res.setHeader('ETag', etag)
+    if (req.headers['if-none-match'] === etag) return res.writeHead(304).end()
+    const link = '<a href="#next">Next</a>'
+    res.setHeader('Content-Type', 'text/html')
+    res.end(`<!doctype html><html data-revision="${String(revision).padStart(16, '0')}">
+      <style>${css}</style><script defer src="/nGuides/assets/reader.123456789abc.js"></script>
+      <main class="reader"><div class="layout">
+        <aside class="contents"><nav><strong>On this page</strong>${link}</nav></aside>
+        <details><summary>On this page</summary><nav>${link}</nav></details>
+        <article><h2 id="next">Next</h2>
+        <p>Revision ${revision}</p>${'<p>Extra paragraph</p>'.repeat(revision)}
+        <p id="anchor" style="height:4000px">Keep this paragraph here</p>
+        <figure><img loading="lazy" src="${svg}"></figure></article>
+      </div></main></html>`)
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
+  t.after(() => browser.close())
+  for (const width of [1440, 360]) {
+    revision = 1
+    const page = await browser.newPage({ viewport: { width, height: 800 } })
+    page.setDefaultTimeout(6000)
+    const address = 'http://127.0.0.1:' + server.address().port + url
+    const visit = async () => {
+      await page.goto('about:blank')
+      await page.goto(address)
+    }
+    await visit()
+    await page.evaluate(async () => {
+      await caches.open('other-site')
+      await navigator.serviceWorker.ready
+    })
+    await page.waitForFunction(async () => !!await caches.match(location.pathname))
+    const image = page.locator('article img')
+    assert.equal(await image.getAttribute('loading'), 'lazy')
+    if (width > 1210) await page.locator('.contents a').hover()
+    else await page.locator('summary').click()
+    await page.waitForFunction(() => document.querySelector('article img').naturalWidth > 0)
+    revision++
+    await visit()
+    const update = page.getByRole('button', {name: /Update guide/})
+    await update.waitFor()
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 1')
+    await page.getByRole('button', {name:'Dismiss update'}).click()
+    assert.equal(await page.locator('.guide-update').count(), 0)
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 1')
+    revision++
+    await visit()
+    await update.waitFor()
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 2')
+    const anchor = page.locator('#anchor')
+    await anchor.evaluate(el => scrollBy(0, el.getBoundingClientRect().top + 62))
+    const before = (await anchor.boundingBox()).y
+    await Promise.all([page.waitForEvent('load'), update.click()])
+    assert.equal(await page.locator('article p').first().innerText(), 'Revision 3')
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise(requestAnimationFrame)))
+    assert(Math.abs((await anchor.boundingBox()).y - before) < 1)
+    assert(await page.evaluate(() => caches.has('other-site')))
+    assert.equal(await page.locator('.guide-update').count(), 0)
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', {value:{saveData:true}}))
+    await visit()
+    if (width > 1210) await page.locator('.contents a').focus()
+    else await page.locator('summary').click()
+    await page.waitForLoadState('networkidle')
+    assert.equal(await image.getAttribute('loading'), 'lazy')
+    assert.equal(await page.locator('.guide-update').count(), 0)
+    await page.close()
+  }
+})

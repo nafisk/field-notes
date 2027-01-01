@@ -51,6 +51,9 @@ jobs:
           npm --prefix diagrams test
           npm --prefix diagrams run build
           python3 check.py
+      - name: Retain recently replaced diagrams for cached guides
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python3 check.py --retain-diagrams
       - name: Upload the verified site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
