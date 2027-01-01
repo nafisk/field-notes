@@ -1,15 +1,31 @@
 import './motion.css'
+import reply from './reply.js'
+import embeddings from './embeddings.js'
+import block from './block.js'
 import mask from './mask.js'
 import sampling from './sampling.js'
 import cache from './cache.js'
+import growth from './growth.js'
 import decode from './decode.js'
 import gpu from './gpu.js'
+import reuse from './reuse.js'
 
-const scenes = { 'fig-3b': mask, 'fig-4a': sampling, 'fig-5a': cache, 'fig-6a': decode, 'fig-7a': gpu }
+const scenes = {
+  'fig-1a': reply,
+  'fig-2a': embeddings,
+  'fig-3a': block,
+  'fig-3b': mask,
+  'fig-4a': sampling,
+  'fig-5a': cache,
+  'fig-5b': growth,
+  'fig-6a': decode,
+  'fig-7a': gpu,
+  'fig-7b': reuse,
+}
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 function mount(fig, story) {
-  // All markup comes from the five local scenes. The original picture and
+  // All markup comes from the local scenes. The original picture and
   // figcaption remain intact for printing and the Diagram view.
   const number = fig.id.slice(4).toUpperCase()
   const title = 'Figure ' + number + '. ' + story.title
