@@ -8,6 +8,7 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError,
     site.emit_sitemap = false
     let home = site.url("/")
     let guides = catalog()?
+    let favicon = site.add_asset("favicon.png", "assets/favicon.png")?
     let font = site.add_asset("geist-latin.woff2", "assets/geist-latin.woff2")?
     let css = std.sys.Fs.read_text("assets/style.css")?
     let style = web.Head.Tag { kind: "style", attrs: [], body: css.replace("geist-latin.woff2", font) }
@@ -20,6 +21,7 @@ priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError,
         title: "nGuides",
         description: "Guides by Nafis Khan.",
         canonical: home_canonical,
+        icons: web.Icons { png32: favicon },
         color_scheme: "dark",
         theme_color: "#141414",
         more: [style, script],

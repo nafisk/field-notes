@@ -13,10 +13,12 @@ prefix = urlsplit(base).path
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 expected = {"index.html", "assets/OFL.txt", "sw.js"}
 assert (root / "sw.js").read_bytes() == (root.parent / "assets/sw.js").read_bytes()
-for name, suffix in [("reader", "js"), ("geist-latin", "woff2")]:
+for name, suffix in [("reader", "js"), ("geist-latin", "woff2"), ("favicon", "png")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
     expected.update(matches)
+favicon = next(path for path in expected if path.endswith(".png"))
+assert (root / favicon).read_bytes() == (root.parent / "assets/favicon.png").read_bytes()
 font = next(path for path in expected if path.endswith(".woff2"))
 assert (root / font).stat().st_size < 30_000
 css = (root.parent / "assets/style.css").read_text(encoding="utf-8").replace("geist-latin.woff2", prefix + font)
@@ -60,6 +62,7 @@ class Page(HTMLParser):
         assert len(self.ids) == len(set(self.ids)), f"Duplicate ID on {self.url}"
         assert all("open" not in a for tag, a in self.tags if tag == "details"), self.url
         assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
+        assert [a["href"] for t, a in self.tags if t == "link" and a.get("rel") == "icon"] == [prefix + favicon]
         assert f"<style>{css}</style>" in self.text and prefix + font in css
         assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
         assert sum(t == "h1" for t, _ in self.tags) == 1

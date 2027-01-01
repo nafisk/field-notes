@@ -3,7 +3,7 @@
 const assets = 'nguides-assets-v1'
 const page = /^\/nGuides\/(?:[a-z0-9-]+\/)?$/
 const hour = 3600000
-const asset = /^\/nGuides\/assets\/(?:diagram\.[a-f0-9]{12}\.svg|reader\.[a-f0-9]{12}\.js|geist-latin\.[a-f0-9]{12}\.woff2)$/
+const asset = /^\/nGuides\/assets\/(?:favicon\.[a-f0-9]{12}\.png|diagram\.[a-f0-9]{12}\.svg|reader\.[a-f0-9]{12}\.js|geist-latin\.[a-f0-9]{12}\.woff2)$/
 
 // Ask supporting browsers to wait for our cache lookup instead of racing
 // a speculative navigation request when the worker starts up.
