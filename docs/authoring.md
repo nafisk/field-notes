@@ -55,6 +55,15 @@ open target/practice/index.html
 
 The default build includes the existing `~/Documents/Agentic System Design` course when present, followed by the JSON files in the practice folder in filename order. To preview just a subset, pass one or more course files or saved course directories as arguments. Each build replaces the preview. Keep source files and generated HTML private. The public build only writes guides to `dist/`.
 
+### Saved answers and retries
+
+The browser saves selections, checked answers and the last attempted question for each course and concept. Unchecked selections survive a reload and do not affect the score. Storage has no timer. Private browsing or clearing browser data can remove progress. If storage fails, the score shows “Session only”.
+
+- **Try again** clears one incorrect answer.
+- **Retry wrong answers** reopens only incorrect answers in this concept. Their previous grades stay until replacements are checked.
+- **End review** keeps checked changes and shows the previous grade for any unfinished retry. Unchecked retry selections return when review resumes.
+- **Start over** asks for confirmation and clears selections and grades only for this concept.
+
 ### Saved Hello Interview courses
 
 [The importer](../practice/build.py) also accepts the original folder format. `Questions.json` holds an array of questions with numeric `lesson` and text `concept` fields. `Passages.json` maps each ID to its passages. Each `Lessons/*.txt` starts with the lesson URL and a blank line, followed by the saved text. The importer checks the quotations against those files before using the same [components](../practice.blood) and [interactions](../practice/practice.js) as the course template.

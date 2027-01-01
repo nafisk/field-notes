@@ -88,7 +88,7 @@ priv fn practice_page(mut v: web.View<()>, home: str, title: str, course: Course
                 v.el("noscript") { v => v.text("Enable JavaScript to practice these questions.") }
                 v.div(id: "questions") { v =>
                     for i in 0..topic.questions.len() {
-                        question(mut v, topic.questions[i], i, course.publisher, i + 1 < topic.questions.len())
+                        question(mut v, topic.questions[i], i, course.publisher)
                     }
                 }
                 next_concept(mut v, course.topics, links, active)
@@ -135,13 +135,13 @@ priv fn practice_menu(mut v: web.View<()>, topics: [Topic], links: [str], active
                 }
                 next_concept(mut v, topics, links, active)
             }
-            v.el("button", id: "retry") { v => v.attr("hidden", ""); v.text("Retry missed") }
+            v.el("button", id: "retry") { v => v.attr("hidden", ""); v.text("Retry wrong answers") }
             v.el("button", id: "restart") { v => v.attr("hidden", ""); v.text("Start over") }
         }
     }
 }
 
-priv fn question(mut v: web.View<()>, q: Question, i: u64, publisher: str, has_next: bool) {
+priv fn question(mut v: web.View<()>, q: Question, i: u64, publisher: str) {
     let id = "q${i}"
     let prompt = "prompt${i}"
     v.section(id: id) { v =>
@@ -165,11 +165,11 @@ priv fn question(mut v: web.View<()>, q: Question, i: u64, publisher: str, has_n
         v.div(class: "controls") { v =>
             v.el("button", class: "action") { v => v.attr("disabled", ""); v.text("Check answer") }
         }
-        feedback(mut v, q, publisher, has_next)
+        feedback(mut v, q, publisher)
     }
 }
 
-priv fn feedback(mut v: web.View<()>, q: Question, publisher: str, has_next: bool) {
+priv fn feedback(mut v: web.View<()>, q: Question, publisher: str) {
     v.div(class: "explanation", tab: .Skip) { v =>
         v.attr("hidden", "")
         v.el("button", class: "try-again") { v => v.attr("hidden", ""); v.text("Try again") }
@@ -186,9 +186,6 @@ priv fn feedback(mut v: web.View<()>, q: Question, publisher: str, has_next: boo
                 }
                 for i in 0..q.passages.len() { source_passage(mut v, q.passages[i], publisher) }
             }
-        }
-        if has_next {
-            v.el("button", class: "next") { v => v.text("Next question ↓") }
         }
     }
 }

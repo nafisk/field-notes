@@ -7,23 +7,30 @@ const restart = document.querySelector('#restart')
 const mobile = matchMedia('(max-width: 900px)')
 const topic = document.querySelector('#topic').textContent
 const storageKey = 'nguides:practice:v2:' + JSON.stringify([score.dataset.course, topic])
-let state = {answers: {}, current: 0}
+const emptyState = () => ({answers: {}, drafts: {}, current: 0})
 let saved = true
-try {
-  // Only the original course had saved progress before keys included the course.
-  let prior = JSON.parse(localStorage.getItem(storageKey))
-  if (!prior && score.dataset.course === 'Agentic System Design') {
-    prior = JSON.parse(localStorage.getItem('nguides:practice:v1:' + topic))
-  }
-  if (prior?.answers) {
-    state = prior
-    if (!questions[state.current]) state.current = 0
-    if (state.review) {
-      state.review = state.review.filter(id => questions.some(q => q.dataset.id === id))
-      if (!state.review.length) delete state.review
+let state = load()
+
+function load() {
+  try {
+    // Only the original course had saved progress before keys included the course.
+    let prior = JSON.parse(localStorage.getItem(storageKey))
+    if (!prior && score.dataset.course === 'Agentic System Design') {
+      prior = JSON.parse(localStorage.getItem('nguides:practice:v1:' + topic))
     }
+    if (!prior?.answers) return emptyState()
+    prior.drafts ??= {}
+    if (!questions[prior.current]) prior.current = 0
+    if (prior.review) {
+      prior.review = prior.review.filter(id => questions.some(q => q.dataset.id === id))
+      if (!prior.review.length) delete prior.review
+    }
+    return prior
+  } catch {
+    saved = false
+    return emptyState()
   }
-} catch { saved = false }
+}
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)) }
@@ -60,8 +67,8 @@ function progress() {
     score.append(item)
   }
   retry.hidden = !wrong || Boolean(state.review)
-  retry.textContent = 'Retry missed (' + wrong + ')'
-  restart.hidden = !right && !wrong && !state.review
+  retry.textContent = 'Retry wrong answers (' + wrong + ')'
+  restart.hidden = !right && !wrong && !state.review && !Object.keys(state.drafts).length
   restart.textContent = state.review ? 'End review' : 'Start over'
   questions.forEach((q, i) => {
     const b = numbers.children[i]
@@ -74,7 +81,7 @@ function progress() {
 function showResult(section) {
   const {id, answer} = section.dataset
   const result = state.review?.includes(id) ? '' : status(section)
-  const selected = result && state.answers[id]
+  const selected = result ? state.answers[id] : state.drafts[id]
   for (const choice of section.querySelectorAll('.choice')) {
     const correct = choice.value === answer
     const marked = result && (correct || choice.value === selected)
@@ -86,7 +93,7 @@ function showResult(section) {
     label.textContent = marked ? (correct ? 'Correct' : 'Your answer') : ''
   }
   section.querySelector('.controls').hidden = Boolean(result)
-  section.querySelector('.action').disabled = true
+  section.querySelector('.action').disabled = Boolean(result) || !selected
   const feedback = section.querySelector('.explanation')
   feedback.hidden = !result
   feedback.className = result ? 'explanation ' + result : 'explanation'
@@ -103,16 +110,13 @@ function bindQuestion(section, i) {
   const feedback = section.querySelector('.explanation')
 
   function select(choice) {
-    if (!feedback.hidden) {
-      delete state.answers[id]
-      showResult(section)
-      progress()
-    }
-    for (const candidate of choices) {
-      candidate.setAttribute('aria-pressed', String(candidate === choice))
-    }
-    action.disabled = !choice
+    // In review, keep the previous grade until the replacement is checked.
+    if (!feedback.hidden) delete state.answers[id]
+    if (choice) state.drafts[id] = choice.value
+    else delete state.drafts[id]
     updateCurrent(i)
+    showResult(section)
+    progress()
   }
 
   for (const choice of choices) {
@@ -123,7 +127,8 @@ function bindQuestion(section, i) {
     choices[0].focus()
   }
   action.onclick = () => {
-    state.answers[id] = section.querySelector('.choice[aria-pressed=true]').value
+    state.answers[id] = state.drafts[id]
+    delete state.drafts[id]
     if (state.review) {
       state.review = state.review.filter(key => key !== id)
       if (!state.review.length) delete state.review
@@ -133,8 +138,6 @@ function bindQuestion(section, i) {
     showResult(section)
     feedback.focus({preventScroll: true})
   }
-  const next = section.querySelector('.next')
-  if (next) next.onclick = () => go(i + 1)
   numbers.children[i].onclick = () => go(i)
 }
 
@@ -148,10 +151,25 @@ function go(i, {focus = true} = {}) {
 }
 
 function render(options) {
-  progress()
   questions.forEach(showResult)
   go(state.current, options)
+  progress()
 }
+
+// A second tab or the back button can bring an older copy of this page into view.
+function syncProgress() {
+  if (!saved) return
+  state = load()
+  questions.forEach(showResult)
+  progress()
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === storageKey) syncProgress()
+})
+window.addEventListener('pageshow', event => {
+  if (event.persisted) syncProgress()
+})
 
 function retryMissed() {
   const first = questions.findIndex(q => status(q) === 'wrong')
@@ -168,8 +186,8 @@ restart.onclick = () => {
     render()
     return
   }
-  if (!confirm('Clear answers for this concept and start again?')) return
-  state = {answers: {}, current: 0}
+  if (!confirm('Clear all selections and checked answers for ' + topic + '?')) return
+  state = emptyState()
   render()
 }
 
