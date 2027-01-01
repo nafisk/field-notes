@@ -234,6 +234,11 @@ function insertFigure({ index, desktop, mobile, sketch }) {
   const parent = node.parentElement
   if (parent.tagName === 'PRE' || (parent.tagName === 'P' && parent.childNodes.length === 1)) {
     const figure = guide.createElement('figure')
+    // Keep stable fragment links even as diagram content and asset hashes change.
+    const src = node.getAttribute('src')
+    if (node.closest('article[data-inference]') && /^fig-\d+[a-z]\.svg$/.test(src)) {
+      figure.id = src.slice(0, -4)
+    }
     figure.append(visual)
     const next = parent.nextElementSibling
     const label = next?.firstChild
@@ -260,6 +265,25 @@ function insertFigure({ index, desktop, mobile, sketch }) {
   } else {
     node.replaceWith(visual)
   }
+}
+
+// Bundle only the guide's own code. The cached page and the local file preview
+// both keep the player, its styles and Blood's model data together.
+async function addAnimations(page) {
+  const { outputFiles } = await build({
+    entryPoints: [join(import.meta.dirname, 'motion/player.js')],
+    bundle: true, minify: true, write: false, outdir: '.', charset: 'utf8',
+  })
+  const css = outputFiles.find(file => file.path.endsWith('.css')).text
+  const js = outputFiles.find(file => file.path.endsWith('.js')).text
+  await page.evaluate(({ css, js }) => {
+    const style = guide.createElement('style')
+    style.textContent = css
+    guide.head.append(style)
+    const script = guide.createElement('script')
+    script.textContent = js
+    guide.body.append(script)
+  }, { css, js })
 }
 
 export async function renderGuide(browser, html, { source, assets, assetUrl }) {
@@ -320,6 +344,7 @@ export async function renderGuide(browser, html, { source, assets, assetUrl }) {
       }
     }
     await page.evaluate(linkGlossary)
+    if (await page.evaluate(() => !!guide.querySelector('article[data-inference]'))) await addAnimations(page)
     return await page.evaluate(() => '<!doctype html>' + guide.documentElement.outerHTML)
   } finally {
     await page.close()

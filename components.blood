@@ -84,7 +84,12 @@ priv fn guide_page(mut v: web.View<()>, home: str, guide: Guide) {
         v.div(class: "intro") { v => markdown(mut v, guide.description) }
         v.div(class: "layout") { v =>
             contents(mut v, links)
-            v.el("article") { v => v.html(web.Html.trusted(html)) }
+            v.el("article") { v =>
+                if guide.route == "/language-models/" {
+                    v.attr("data-inference", std.json.encode(inference()))
+                }
+                v.html(web.Html.trusted(html))
+            }
         }
     }
 }

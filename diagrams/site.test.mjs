@@ -263,6 +263,71 @@ Value (V)
     assert.throws(() => run('blood', 'run', '--frozen'), /Duplicate guide number or URL/)
     await rm(join(cwd, 'guides', conflict), { recursive: true })
   }
+  await t.test('the LLM guide animates five figures and keeps the original diagrams', async t => {
+    const folder = (await readdir(join(site, 'guides'))).find(f => /^\d+-language-models$/.test(f))
+    await cp(join(site, 'guides', folder), join(cwd, 'guides/01-language-models'), { recursive: true })
+    execFileSync('blood', ['run', '--frozen', 'preview.main'], { cwd, input: '[]' })
+    run(process.execPath, join(site, 'diagrams/build.mjs'), cwd, 'target/practice')
+    const url = pathToFileURL(join(cwd, 'target/practice/language-models/index.html')).href
+    const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
+    t.after(() => browser.close())
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(url)
+    const players = page.locator('article figure.motion')
+    assert.deepEqual(await players.evaluateAll(fs => fs.map(f => f.id)),
+      ['fig-3b', 'fig-4a', 'fig-5a', 'fig-6a', 'fig-7a'])
+    assert.equal(await page.locator('.effects[aria-pressed=false]').count(), 5)
+    assert.equal(await page.locator('figure picture img:visible').count(), 5)
+    for (const width of [320, 1360]) {
+      await page.setViewportSize({ width, height: 850 })
+      await page.evaluate(() => document.fonts.ready)
+      // Wait for the resized canvas buffers before comparing the three step heights.
+      await page.waitForFunction(() => [...document.querySelectorAll('.motion canvas')].every(c => c.width === c.clientWidth))
+      for (const fig of await players.all()) {
+        const slider = fig.getByRole('slider')
+        const play = fig.locator('.play')
+        assert.equal(await play.innerText(), 'Play')
+        if (width === 1360) await fig.locator('.effects').click()
+        const height = await fig.evaluate(el => el.offsetHeight)
+        for (const [i, step] of (await fig.locator('.controls button').all()).entries()) {
+          await step.click()
+          assert.equal(await step.getAttribute('aria-current'), 'true')
+          assert.equal(Math.floor(Number(await slider.inputValue()) / 1000), i)
+          assert.equal(await fig.locator('.msg span:visible').count(), 1)
+          assert.equal(await fig.evaluate(el => el.offsetHeight), height)
+        }
+        const value = await slider.inputValue()
+        await fig.getByRole('button', { name: 'Diagram' }).click()
+        assert(await fig.locator('picture img').isVisible())
+        assert(await fig.locator('figcaption').isVisible())
+        assert(await fig.locator('canvas').isHidden())
+        await fig.getByRole('button', { name: 'Animation', exact: true }).click()
+        assert.equal(await slider.inputValue(), value)
+        await slider.press('ArrowLeft')
+        assert(Number(await slider.inputValue()) < Number(value))
+        assert(await fig.locator('.top').evaluate(el => el.scrollWidth <= el.clientWidth))
+      }
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      assert.equal(await page.locator('#fig-6a .out.finished').textContent(), '!!')
+      await page.locator('#fig-4a .controls button').nth(1).click()
+      assert.equal(await page.locator('#fig-4a .picked').textContent(), '!')
+    }
+    await page.emulateMedia({ media: 'print' })
+    assert.equal(await page.locator('figure canvas:visible').count(), 0)
+    assert.equal(await page.locator('figure picture img:visible').count(), 10)
+    await page.emulateMedia({ media: 'screen', reducedMotion: 'no-preference' })
+    await page.goto(url + '?play#fig-3b')
+    await page.waitForFunction(() => Number(document.querySelector('#fig-3b input').value) > 0)
+    assert.equal(await page.locator('#fig-7a input').inputValue(), '0')
+    await page.locator('#fig-3b .play').click()
+    assert.equal(await page.locator('#fig-3b .play').innerText(), 'Play')
+    assert.deepEqual(errors, [])
+    const staticPage = await browser.newPage({ javaScriptEnabled: false })
+    await staticPage.goto(url)
+    assert.equal(await staticPage.locator('figure picture img:visible').count(), 10)
+  })
 })
 
 async function checkTitleAlignment(page) {
