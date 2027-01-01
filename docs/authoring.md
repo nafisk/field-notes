@@ -40,7 +40,7 @@ The build replaces the generated `dist/` folder. Mount it at `/field-notes/` to 
 
 ## Publish MCQs
 
-The Pages build reads only [public.json](../practice/public.json) for practice content. Each course has a title, publisher, and topics. Each topic needs a unique slug for its public URL, a title, and questions. The first topic opens from the homepage. Keep slugs and question IDs stable when editing.
+The Pages build reads only [public.json](../practice/public.json) for practice content. Each course has a title, publisher, and topics. Each topic needs a unique slug for its public URL, a title, and questions. The first topic opens from the homepage. Keep topic slugs stable. Keep an ID for an unchanged question or an explanation edit. Assign a new ID when changing the problem, answer or option order.
 
 Use original questions and explanations. A source reference contains a heading, an HTTPS URL, and an empty `paragraphs` array. Keep saved excerpts outside the repository. The site checker verifies the public links, answer keys, and absence of source passages before deployment.
 
@@ -63,7 +63,7 @@ The default build includes the existing `~/Documents/Agentic System Design` cour
 
 ### Saved answers and retries
 
-The browser saves selections, checked answers and the last attempted question for each course and concept. Unchecked selections survive a reload and do not affect the score. Storage has no timer. Private browsing or clearing browser data can remove progress. If storage fails, the score shows “Session only”.
+The browser saves selections, checked answers and the last attempted question by ID for each course and concept. Older attempts transfer only when the question ID is unchanged. The first edition of Agentic System Design used the question number for navigation, so a revised ID like `1.03r2` restores the position of `1.03` without transferring its grade. Unchecked selections survive a reload and do not affect the score. Storage has no timer. Private browsing or clearing browser data can remove progress. If storage fails, the score shows “Session only”.
 
 - **Try again** clears one incorrect answer.
 - **Retry wrong answers** reopens only incorrect answers in this concept. Their previous grades stay until replacements are checked.

@@ -210,6 +210,47 @@ Value (V)
     await page.locator('.back').click()
     await thirdRow.click()
     assert(await page.locator('.explanation.right').isVisible())
+    await t.test('a revised bank restores only matching attempts and follows IDs across moves', async () => {
+      const saved = {
+        current: 11, answers: { '1.01': 'C', '1.03': 'B', '1.12': 'A', '1.24': 'A' },
+        drafts: { '1.12': 'B', '1.03': 'A', '1.16': 'C' }, review: ['1.01', '1.03', '1.12']
+      }
+      const scope = JSON.stringify(['Agentic System Design', 'LLM Fundamentals'])
+      const currentKey = 'nguides:practice:v3:' + scope
+      const previousKey = 'nguides:practice:v2:' + scope
+      const bank = JSON.parse(await readFile(join(site, 'practice/public.json'), 'utf8'))
+      const questions = bank[0].topics[0].questions
+      const exam = join(cwd, 'revised.json')
+      const buildExam = async () => {
+        await writeFile(exam, JSON.stringify({
+          title: bank[0].title,
+          topics: [{ title: 'LLM Fundamentals', questions: questions.map(({passages, ...q}) => q) }]
+        }))
+        run('python3', 'practice/build.py', exam)
+      }
+      await buildExam()
+      await page.evaluate(([key, state]) => localStorage.setItem(key, JSON.stringify(state)), [previousKey, saved])
+      await page.goto(pathToFileURL(join(local, 'agentic-system-design-llm-fundamentals.html')).href)
+      const readState = key => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key)
+      const state = await readState(currentKey)
+      assert.deepEqual(state.answers, { '1.12': 'A', '1.24': 'A' })
+      assert.deepEqual(state.drafts, { '1.12': 'B', '1.16': 'C' })
+      assert.deepEqual(state.review, ['1.12'])
+      assert.equal(state.currentId, '1.12')
+      assert.equal(questions[state.current].id, '1.12')
+      assert.equal(await page.locator('[data-id="1.03r2"] [aria-pressed=true]').count(), 0)
+      assert(await page.locator('[data-id="1.24"] .explanation.right').isVisible())
+      questions.reverse()
+      await buildExam()
+      await page.reload()
+      assert.equal(questions[(await readState(currentKey)).current].id, '1.12')
+      await page.locator('#restart').click()
+      page.once('dialog', d => d.accept())
+      await page.locator('#restart').click()
+      await page.reload()
+      assert.deepEqual((await readState(currentKey)).answers, {})
+      assert.deepEqual(await readState(previousKey), saved)
+    })
     items[1].concept = 'Cats and Dogs'
     await writeFile(join(course, 'Questions.json'), JSON.stringify(items))
     assert.throws(build, /distinct, nonempty concepts/)

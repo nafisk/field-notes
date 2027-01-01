@@ -6,27 +6,42 @@ const retry = document.querySelector('#retry')
 const restart = document.querySelector('#restart')
 const mobile = matchMedia('(max-width: 900px)')
 const topic = document.querySelector('#topic').textContent
-// Keep the original storage keys so existing answers and open tabs still work.
-const storageKey = 'nguides:practice:v2:' + JSON.stringify([score.dataset.course, topic])
+const course = score.dataset.course
+const scope = JSON.stringify([course, topic])
+const storageKey = 'nguides:practice:v3:' + scope
+const ids = questions.map(q => q.dataset.id)
 const emptyState = () => ({answers: {}, drafts: {}, current: 0})
 let saved = true
 let state = load()
 
 function load() {
   try {
-    // Only the original course had saved progress before keys included the course.
-    let prior = JSON.parse(localStorage.getItem(storageKey))
-    if (!prior && score.dataset.course === 'Agentic System Design') {
-      prior = JSON.parse(localStorage.getItem('nguides:practice:v1:' + topic))
-    }
+    // Read older progress once. Leave the old keys intact for rollback.
+    const data = localStorage.getItem(storageKey)
+      ?? localStorage.getItem('nguides:practice:v2:' + scope)
+      ?? (course === 'Agentic System Design' ? localStorage.getItem('nguides:practice:v1:' + topic) : null)
+    const prior = JSON.parse(data)
     if (!prior?.answers) return emptyState()
-    prior.drafts ??= {}
-    if (!questions[prior.current]) prior.current = 0
-    if (prior.review) {
-      prior.review = prior.review.filter(id => questions.some(q => q.dataset.id === id))
-      if (!prior.review.length) delete prior.review
+    const active = emptyState()
+    for (const id of ids) {
+      if (prior.answers[id]) active.answers[id] = prior.answers[id]
+      if (prior.drafts?.[id]) active.drafts[id] = prior.drafts[id]
     }
-    return prior
+    const review = prior.review?.filter(id => active.answers[id])
+    if (review?.length) active.review = review
+    if (prior.currentId) {
+      active.current = Math.max(0, ids.indexOf(prior.currentId))
+    } else if (course === 'Agentic System Design' && Number.isInteger(prior.current)) {
+      // The first edition used a zero-based offset. Revisions retain the original
+      // number for navigation only, e.g. 1.03r2 cannot inherit an answer to 1.03.
+      const number = prior.current + 1
+      const positions = ids.map(id => Number.parseInt(id.split('.')[1], 10))
+      const next = Math.min(...positions.filter(n => n >= number))
+      active.current = next === Infinity ? ids.length - 1 : positions.indexOf(next)
+    } else if (questions[prior.current]) {
+      active.current = prior.current
+    }
+    return active
   } catch {
     saved = false
     return emptyState()
@@ -52,6 +67,7 @@ function highlight(i) {
 
 function updateCurrent(i) {
   state.current = i
+  state.currentId = ids[i]
   highlight(i)
   save()
 }
