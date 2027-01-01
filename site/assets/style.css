@@ -7,7 +7,13 @@
 @font-face {
   font-family: "Geist Fallback";
   src: local("Arial");
-  size-adjust: 108%;
+  size-adjust: 102%;
+}
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial Bold");
+  font-weight: 600 900;
+  size-adjust: 102%;
 }
 :root {
   color-scheme: dark;
