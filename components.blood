@@ -1,0 +1,71 @@
+namespace nguides
+
+priv struct GuideLink {
+    number: str
+    title: str
+    href: str
+}
+
+priv fn footer(mut v: web.View<()>, back_to_top: bool) {
+    let copyright = "© 2026 Nafis Khan"
+    v.footer { v =>
+        if back_to_top {
+            v.span { v => v.text(copyright) }
+            v.link("#top") { v => v.text("Back to top ↑") }
+        } else {
+            v.text(copyright)
+        }
+    }
+}
+
+priv fn guide_row(mut v: web.View<()>, guide: GuideLink) {
+    v.li { v =>
+        v.link(guide.href, class: "row") { v =>
+            v.span(class: "number") { v => v.text(guide.number) }
+            v.span { v => v.text(guide.title) }
+        }
+    }
+}
+
+priv fn homepage(mut v: web.View<()>, home: str, guides: [GuideLink]) {
+    v.main(class: "home") { v =>
+        v.header { v =>
+            v.h1 { v => v.link(home) { v => v.text("nGuides") } }
+            v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search guides\" autocomplete=\"off\">"))
+        }
+        v.ol { v =>
+            for i in 0..guides.len() { guide_row(mut v, guides[i]) }
+        }
+        v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No matching guides.</p>"))
+        footer(mut v, false)
+    }
+}
+
+priv fn contents(mut v: web.View<()>, links: str) {
+    if links.is_empty() { return }
+    v.aside(class: "contents") { v =>
+        v.nav(label: "On this page") { v =>
+            v.strong { v => v.text("On this page") }
+            v.html(web.Html.trusted(links))
+        }
+    }
+    v.details { v =>
+        v.summary { v => v.text("On this page") }
+        v.nav(label: "Sections") { v => v.html(web.Html.trusted(links)) }
+    }
+}
+
+priv fn guide_page(mut v: web.View<()>, home: str, guide: Guide) {
+    let (intro, _) = render(guide.description)
+    let (html, links) = render(guide.body)
+    v.main(class: "reader", id: "top") { v =>
+        v.link(home, class: "back") { v => v.text("← nGuides") }
+        v.h1 { v => v.text(guide.title) }
+        v.div(class: "intro") { v => v.html(web.Html.trusted(intro)) }
+        v.div(class: "layout") { v =>
+            contents(mut v, links)
+            v.el("article") { v => v.html(web.Html.trusted(html)) }
+        }
+        footer(mut v, true)
+    }
+}

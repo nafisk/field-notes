@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import mermaid from 'mermaid'
-import { chromium } from 'playwright-core'
 
 mermaid.initialize({
   securityLevel: 'strict', htmlLabels: false, theme: 'dark',
@@ -16,8 +15,21 @@ mermaid.initialize({
 
 // Blood has already parsed the Markdown. Work on inert HTML so quoted examples
 // stay literal and none of the page's scripts or assets need to run.
-function prepareArticle(html) {
+function prepareArticle({ html, bookmarks }) {
   window.guide = new DOMParser().parseFromString(html, 'text/html')
+  for (const [id, aliases] of Object.entries(bookmarks)) {
+    const heading = guide.getElementById(id)
+    if (!heading?.matches('article h2, article h3') || !Array.isArray(aliases)) {
+      throw Error('Invalid bookmark target: ' + id)
+    }
+    const anchors = aliases.map(alias => {
+      if (typeof alias !== 'string' || !/^[a-z0-9-]+$/.test(alias)) throw Error('Invalid bookmark: ' + alias)
+      const anchor = guide.createElement('span')
+      anchor.id = alias
+      return anchor
+    })
+    heading.prepend(...anchors)
+  }
   // GFM leaves a term and its colon-prefixed definition in one paragraph.
   for (const p of guide.querySelectorAll('article > p')) {
     const separator = [...p.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.includes('\n: '))
@@ -187,7 +199,7 @@ function insertFigure({ index, desktop, mobile, sketch }) {
   }
 }
 
-export async function render(html, source, assets) {
+export async function renderGuide(browser, html, { source, assets, assetUrl }) {
   async function read(name) {
     if (!/^[\w-]+\.(mmd|mermaid|excalidraw|svg)$/.test(name)) throw Error('Use a local diagram filename: ' + name)
     const path = join(source, name)
@@ -198,12 +210,19 @@ export async function render(html, source, assets) {
     const hash = createHash('sha256').update(svg).digest('hex').slice(0, 12)
     const name = 'diagram.' + hash + '.svg'
     await writeFile(join(assets, name), svg)
-    return { svg, url: '/nGuides/assets/' + name }
+    return { svg, url: assetUrl + name }
   }
 
-  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
+  const bookmarks = join(source, 'bookmarks.json')
+  let aliases = {}
   try {
-    const page = await browser.newPage({ serviceWorkers: 'block' })
+    if (!(await lstat(bookmarks)).isFile()) throw Error('Expected a regular file: ' + bookmarks)
+    aliases = JSON.parse(await readFile(bookmarks, 'utf8'))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  const page = await browser.newPage({ serviceWorkers: 'block' })
+  try {
     // Only the bundled fonts may be requested. No third-party rendering service.
     await page.route('**/*', route => {
       const match = /^https:\/\/fonts\.invalid\/(fonts\/[\w-]+\/[\w-]+\.woff2)$/.exec(route.request().url())
@@ -211,7 +230,7 @@ export async function render(html, source, assets) {
       const path = fileURLToPath(new URL('./node_modules/@excalidraw/excalidraw/dist/prod/' + match[1], import.meta.url))
       return route.fulfill({ path, headers: { 'Access-Control-Allow-Origin': '*' } })
     })
-    const diagrams = await page.evaluate(prepareArticle, html)
+    const diagrams = await page.evaluate(prepareArticle, { html, bookmarks: aliases })
     if (html.includes('$') || html.includes('language-math')) {
       await page.addScriptTag({ path: fileURLToPath(new URL('./node_modules/katex/dist/katex.min.js', import.meta.url)) })
       await page.evaluate(typeset)
@@ -239,6 +258,6 @@ export async function render(html, source, assets) {
     }
     return await page.evaluate(() => '<!doctype html>' + guide.documentElement.outerHTML)
   } finally {
-    await browser.close()
+    await page.close()
   }
 }

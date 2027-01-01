@@ -1,0 +1,9 @@
+{
+  "appendix": ["prerequisites-symbols-and-definitions"],
+  "prerequisites": ["helpful-background-before-reading"],
+  "how-a-reply-is-generated": ["the-next-token"],
+  "prefill-begins-text-tokens-and-embeddings": ["tokenization", "embeddings"],
+  "inside-one-transformer-block": ["attention", "transformer-layers"],
+  "choosing-the-first-token-logits-softmax-and-sampling": ["choosing-a-token"],
+  "decode-generating-one-token-at-a-time": ["generating-the-response"]
+}

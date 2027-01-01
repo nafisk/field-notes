@@ -1,0 +1,65 @@
+namespace nguides
+
+priv fn generate() -> () needs { std.sys.Fs, std.sys.Stdio } fails { GuideError, std.sys.IoError, std.Malformed } {
+    let site = web.build.Site.for_subpath("dist", "/nGuides")
+    site.origin = "https://nafisk.github.io"
+    site.clean = true
+    site.prune = false
+    site.emit_sitemap = false
+    let home = site.url("/")
+    let guides = catalog()?
+    let font = site.add_asset("geist-latin.woff2", "assets/geist-latin.woff2")?
+    let css = std.sys.Fs.read_text("assets/style.css")?
+    let style = web.Head.Tag { kind: "style", attrs: [], body: css.replace("geist-latin.woff2", font) }
+    let js = site.add_asset("reader.js", "assets/reader.js")?
+    site.add_raw_file("assets/OFL.txt", "assets/OFL.txt")?
+    let script = web.Head.Tag.script(js)
+    let home_canonical = site.canonical("/")
+    let head = web.Head {
+        title: "nGuides",
+        description: "Guides by Nafis Khan.",
+        canonical: home_canonical,
+        color_scheme: "dark",
+        theme_color: "#141414",
+        more: [style, script],
+    }
+    let rows: Vec<GuideLink> = []
+
+    // Pass resolved routes to the diagram build without shipping a client router.
+    let routes = site.url("/assets/")
+    routes.push("\n")
+    for i in 0..guides.len() {
+        let guide = guides[i]
+        rows.push(GuideLink {
+            number: guide.number.clone(), title: guide.title.clone(), href: site.url(guide.route),
+        })
+        let title = "${guide.title} · nGuides"
+        let canonical = site.canonical(guide.route)
+        let page = head.clone()
+        page.title = title
+        page.description = guide.description
+        page.canonical = canonical
+        site.add_page(guide.route, page) { v => guide_page(mut v, home, guide) }
+        routes.push("${guide.folder}\t${guide.route}\n")
+    }
+    site.add_raw("routes.tsv", routes)
+    site.add_page("/", head) { v => homepage(mut v, home, rows) }
+    let report = site.build()?
+    std.sys.Stdio.write_out(report.format_table())?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            generate()?
+            0u8
+        } catch {
+            GuideError { message } => { std.sys.Stdio.eprintln(message); 1u8 }
+            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid UTF-8 in site source"); 1u8 }
+            err => {
+                std.sys.Stdio.eprintln("Site build failed: ${err}")
+                1u8
+            }
+        }
+    }
+}

@@ -1,0 +1,172 @@
+"""Validate the complete Pages artifact using only the Python standard library."""
+from html.parser import HTMLParser
+from hashlib import sha256
+from pathlib import Path
+from math import ceil
+from xml.etree import ElementTree
+from urllib.parse import unquote, urljoin, urlsplit
+import re
+
+root = Path(__file__).parent / "dist"
+base = "https://nafisk.github.io/nGuides/"
+prefix = urlsplit(base).path
+files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+expected = {"index.html", "assets/OFL.txt"}
+for name, suffix in [("reader", "js"), ("geist-latin", "woff2")]:
+    matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
+    assert len(matches) == 1, matches
+    expected.update(matches)
+font = next(path for path in expected if path.endswith(".woff2"))
+assert (root / font).stat().st_size < 30_000
+css = (root.parent / "assets/style.css").read_text(encoding="utf-8").replace("geist-latin.woff2", prefix + font)
+assert not any(p.is_symlink() for p in root.rglob("*"))
+
+
+class Page(HTMLParser):
+    paired = {"details", "summary", "u", "sub", "sup", "kbd", "mark", "a", "figure", "figcaption", "dl", "dt", "dd"}
+
+    def __init__(self, path):
+        super().__init__()
+        self.tags = []
+        self.sections = []
+        self.in_nav = False
+        self.open_tags = []
+        self.url = base + path
+        self.text = (root / path / "index.html").read_text(encoding="utf-8")
+        self.feed(self.text)
+        self.ids = [a["id"] for _, a in self.tags if "id" in a]
+        self.diagrams = [a for tag, a in self.tags if tag == "img"]
+        self.mobile = [a for tag, a in self.tags if tag == "source"]
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+        if tag in self.paired:
+            assert tag != "a" or tag not in self.open_tags, "Nested link"
+            self.open_tags.append(tag)
+        if tag == "nav":
+            self.in_nav = True
+        if self.in_nav and tag == "a":
+            self.sections.append(dict(attrs)["href"])
+
+    def handle_endtag(self, tag):
+        if tag in self.paired:
+            assert self.open_tags and self.open_tags.pop() == tag, f"Unmatched </{tag}>"
+        if tag == "nav":
+            self.in_nav = False
+
+    def check(self, pages):
+        assert not self.open_tags, f"Unclosed tags in {self.url} {self.open_tags}"
+        assert len(self.ids) == len(set(self.ids)), f"Duplicate ID on {self.url}"
+        assert all("open" not in a for tag, a in self.tags if tag == "details"), self.url
+        assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
+        assert f"<style>{css}</style>" in self.text and prefix + font in css
+        assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
+        assert sum(t == "h1" for t, _ in self.tags) == 1
+        assert "<footer>" in self.text and "© 2026 Nafis Khan" in self.text
+        for _, attrs in self.tags:
+            for key in ("href", "src"):
+                if key not in attrs:
+                    continue
+                url = urlsplit(urljoin(self.url, attrs[key]))
+                if url.hostname != urlsplit(base).hostname:
+                    assert url.scheme in ("https", "mailto") and key == "href"
+                    continue
+                assert url.path.startswith(prefix), url
+                path = url.path.removeprefix(prefix)
+                if url.path.endswith("/"):
+                    path += "index.html"
+                assert path in files, path
+                if url.fragment:
+                    assert path in pages and unquote(url.fragment) in pages[path].ids, url
+
+
+def check_guide(guide):
+    sections = [a["id"] for t, a in guide.tags if t == "h2"]
+    assert guide.sections == [f"#{heading}" for heading in sections] * 2, guide.url
+    assert '<a href="#top">' in guide.text
+    assert not any(t == "code" and a.get("class") in {"language-mermaid", "language-excalidraw", "language-math"}
+                   for t, a in guide.tags), guide.url
+    diagrams, mobile = guide.diagrams, guide.mobile
+    for image in diagrams + mobile:
+        if "srcset" in image:
+            assert image["media"] == "(max-width: 599px)"
+            url = image["srcset"]
+        else:
+            assert image["alt"].strip() and image["decoding"] == "async"
+            if image is diagrams[0]:
+                assert image["loading"] == "eager" and image["fetchpriority"] == "high"
+            else:
+                assert image["loading"] == "lazy" and "fetchpriority" not in image
+            url = image["src"]
+        assert url.startswith(prefix + "assets/")
+        path = url.removeprefix(prefix)
+        assert re.fullmatch(r"assets/diagram\.[0-9a-f]{12}\.svg", path), path
+        svg = (root / path).read_bytes()
+        assert path == f"assets/diagram.{sha256(svg).hexdigest()[:12]}.svg"
+        assert int(image["width"]) > 0 and int(image["height"]) > 0
+        assert not re.search(rb"@import|url\(\s*['\"]?(?:https?:|//)", svg, re.I), path
+        assert not re.search(rb"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet", svg, re.I), path
+        tree = ElementTree.fromstring(svg)
+        width, height = map(float, tree.get("viewBox").split()[2:])
+        assert (ceil(width), ceil(height)) == (int(image["width"]), int(image["height"]))
+        assert tree.tag == "{http://www.w3.org/2000/svg}svg"
+        for node in tree.iter():
+            tag = node.tag.split("}")[-1].lower()
+            assert tag not in {"script", "foreignobject", "iframe", "animate", "set", "animatetransform", "animatemotion"}, tag
+            for key, value in node.attrib.items():
+                name = key.split("}")[-1].lower()
+                assert not name.startswith("on"), name
+                if name in ("href", "src"):
+                    assert value.startswith(("#", "data:image/png;", "data:image/jpeg;", "data:image/webp;")), name
+        expected.add(path)
+
+
+def check_language_models(home, guide):
+    # Regression checks for the original article, independent of route discovery.
+    sections = [a["id"] for t, a in guide.tags if t == "h2"]
+    diagrams, mobile = guide.diagrams, guide.mobile
+    assert len(sections) == 8 and sections[-1] == "appendix"
+    assert guide.text.count('href="#appendix"') == 3
+    assert 'id="prerequisites-symbols-and-definitions"' in guide.text
+    assert 'id="helpful-background-before-reading"' in guide.text
+    assert guide.text.count('<details class="reference">') == 3
+    assert re.findall(r'<summary data-letter="[A-C]"><h3 id="([^"]+)">.*?</h3><small>(\d+)</small>', guide.text) == [
+        ("prerequisites", "4"), ("symbols-and-notation", "11"), ("glossary-of-terms", "35")]
+    assert guide.text.count('<dt>') == guide.text.count('<dd>') == 42
+    assert guide.text.count('<dl>') == 3 and '\n: ' not in guide.text
+    assert '<h3 id="glossary-of-terms">Glossary of terms</h3>' in guide.text
+    numbers = "1A 2A 3A 3B 4A 5A 5B 6A 7A 7B".split()
+    assert [img["alt"].split(".")[0] for img in diagrams if img["alt"].startswith("Figure ")] == [
+        f"Figure {number}" for number in numbers]
+    assert len(mobile) == guide.text.count("<picture>") == len(numbers)
+    assert len(diagrams) == len(numbers)
+    assert re.findall(r'</picture><figcaption>(?:<em>)?Figure (\d+[A-Z])\.', guide.text) == numbers
+    assert '<p><em>Figure ' not in guide.text
+    assert guide.text.count("<table>") == 6
+    assert 'class="language-text"' not in guide.text
+    assert '<mfrac>' in guide.text and '<msqrt>' in guide.text and 'language-math' not in guide.text
+    assert guide.text.count('display="block"') >= 2
+    assert all(f"<{tag}" in guide.text for tag in ("figure", "figcaption", "table", "math", "code"))
+    assert "KV cache" in guide.text and "How an LLM Generates a Reply" in home.text
+
+
+home = Page("")
+assert 'katex' not in home.text.replace(f'<style>{css}</style>', '')
+pages = {"index.html": home}
+routes = [a["href"] for tag, a in home.tags if tag == "a" and a.get("class") == "row"]
+sources = [p for p in (root.parent / "guides").iterdir() if p.is_dir() and not p.name.startswith(".")]
+assert len(routes) == len(sources) == len(set(routes)), "Missing or duplicate guide on homepage"
+for route in routes:
+    assert re.fullmatch(re.escape(prefix) + r"[a-z0-9-]+/", route), route
+    path = route.removeprefix(prefix)
+    pages[path + "index.html"] = Page(path)
+    expected.add(path + "index.html")
+
+for path, page in pages.items():
+    page.check(pages)
+    if page is not home:
+        check_guide(page)
+    if path == "language-models/index.html":
+        check_language_models(home, page)
+assert files == expected, files ^ expected
+print(f"Verified homepage, {len(routes)} guide(s), {sum(len(p.diagrams) for p in pages.values())} diagrams and all local assets.")

@@ -74,3 +74,18 @@ priv fn decorate(rendered: str) -> str {
     }
     output
 }
+
+// ponytail: the pinned Markdown renderer emits one line per section heading.
+priv fn render(body: str) -> (str, str) {
+    let html = decorate(md.to_html_with(body, md.Options { flavor: .Gfm, heading_ids: true }))
+    let links = ""
+    let lines = html.split("\n")
+    for i in 0..lines.len() {
+        let line = lines[i]
+        if line.starts_with("<h2 id=\"") {
+            let link = line.replace("<h2 id=\"", "<a href=\"#").replace("</h2>", "</a>")
+            links = "${links}${link}\n"
+        }
+    }
+    (move html, move links)
+}

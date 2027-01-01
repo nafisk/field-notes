@@ -1,0 +1,78 @@
+namespace nguides
+
+priv struct GuideError { message: str }
+
+priv struct Guide {
+    folder: str
+    number: str
+    route: str
+    title: str
+    description: str
+    body: str
+}
+
+// The number controls display order. Changing it never changes a published URL.
+priv fn guide_path(folder: str) -> (str, str) fails { GuideError } {
+    let invalid = GuideError { message: "Expected guides/02-example-topic, got guides/${folder}" }
+    let split = folder.find("-") ?? 0u64
+    if split < 2 || (split > 2 && folder.starts_with("0")) { fail invalid }
+    let number = folder[0..split]
+    if number == "00" { fail invalid }
+    for i in 0..number.len() {
+        let b = number.byte(i)
+        if b < '0' || b > '9' { fail invalid }
+    }
+    let slug = folder[split + 1..folder.len()]
+    if slug.is_empty() || slug == "assets" || folder.contains("--") || slug.ends_with("-") { fail invalid }
+    for i in 0..slug.len() {
+        let b = slug.byte(i)
+        if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '-') { fail invalid }
+    }
+    (number.clone(), "/${slug}/")
+}
+
+priv fn parse_guide(folder: str, markdown: str) -> Guide fails { GuideError } {
+    let (number, route) = guide_path(folder)?
+    let source = markdown.replace("\r\n", "\n")
+    let blocks = source.split("\n\n")
+    if blocks.len() < 3 || !blocks[0].starts_with("# ") || blocks[0].contains("\n")
+        || blocks[0].trim() == "#" || blocks[1].trim().is_empty() || blocks[1].starts_with("#") {
+        fail GuideError { message: "Expected a title, description and body separated by blank lines in ${folder}/index.md" }
+    }
+    let body = source[blocks[0].len() + blocks[1].len() + 4..source.len()]
+    if body.trim().is_empty() { fail GuideError { message: "Missing body in ${folder}/index.md" } }
+    Guide {
+        folder: folder.clone(), number, route,
+        title: blocks[0][2..blocks[0].len()].trim().clone(),
+        description: blocks[1].trim().clone(), body: body.clone(),
+    }
+}
+
+priv fn catalog() -> Vec<Guide> needs { std.sys.Fs } fails { GuideError, std.sys.IoError, std.Malformed } {
+    let guides: Vec<Guide> = []
+    let routes: std.BTreeSet<str> = std.BTreeSet.new()
+    let numbers: std.BTreeSet<str> = std.BTreeSet.new()
+    let entries = std.sys.Fs.list("guides")?
+    for i in 0..entries.len() {
+        let entry = entries[i]
+        if entry.name.starts_with(".") || !(entry.kind is .Dir) { continue }
+        let path = "guides/${entry.name}/index.md"
+        if !((std.sys.Fs.lstat(path)?).kind is .File) {
+            fail GuideError { message: "Expected a regular file at ${path}" }
+        }
+        let guide = parse_guide(entry.name, std.sys.Fs.read_text(path)?)?
+        if routes.contains(guide.route) || numbers.contains(guide.number) {
+            fail GuideError { message: "Duplicate guide number or URL in ${path}" }
+        }
+        let _ = routes.insert(guide.route.clone())
+        let _ = numbers.insert(guide.number.clone())
+        guides.push(move guide)
+    }
+    if guides.is_empty() { fail GuideError { message: "No guides found in guides/" } }
+    guides.sort_by { a, b =>
+        if a.number.len() < b.number.len() { .Less }
+        else if a.number.len() > b.number.len() { .Greater }
+        else { std.text.cmp(a.number, b.number) }
+    }
+    guides
+}

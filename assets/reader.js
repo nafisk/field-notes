@@ -1,5 +1,6 @@
 const root = document.documentElement
 const input = document.querySelector('input[type=search]')
+const menu = document.querySelector('.layout > details')
 if (input) {
   const rows = [...document.querySelectorAll('.row')]
   input.hidden = false
@@ -50,8 +51,7 @@ if (input) {
       row.addEventListener('touchstart', prefetch, {passive:true})
     }
   }
-} else {
-  const menu = document.querySelector('.layout > details')
+} else if (menu) {
   menu.addEventListener('click', e => {
     if (e.target.closest('a')) menu.open = false
   })

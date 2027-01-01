@@ -2,8 +2,15 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
-import { render } from './render.mjs'
+import test, { after, before } from 'node:test'
+import { chromium } from 'playwright-core'
+import { renderGuide } from './render.mjs'
+
+let browser
+before(async () => { browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true }) })
+after(async () => { await browser?.close() })
+const render = (html, source, assets) =>
+  renderGuide(browser, html, { source, assets, assetUrl: '/nGuides/assets/' })
 
 test('render source files and fences without changing escaped examples', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'nguides-'))

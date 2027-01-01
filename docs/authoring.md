@@ -1,8 +1,30 @@
-# [nGuides](https://nafisk.github.io/nGuides/)
+# Writing and building nGuides
 
-The [first guide](guides/01-language-models/index.md) and its diagrams are the only published lesson. Edit that Markdown file to update the guide. Keep a plain title on the first line, a short introductory paragraph, and level-two headings for the section links.
+[Back to nGuides](../README.md) · [Open the published site](https://nafisk.github.io/nGuides/)
 
-From this directory, with [Blood 0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29) on your path, Python 3, Node.js 22 or later, npm, and Google Chrome installed, run
+## Add a guide
+
+Create a folder such as `guides/02-how-dns-works/` and put an `index.md` inside it. Keep any diagrams beside that file. The build adds a numbered homepage row, search and prefetch support, and a static page at `/nGuides/how-dns-works/`. No route registration is needed.
+
+```markdown
+# How DNS Works
+
+Follow a domain name from the browser to an IP address.
+
+## The first lookup
+
+The browser checks its local cache.
+```
+
+- Choose a unique number, starting with `01`, `02`, and continuing through `99`, `100` and beyond. Changing the number reorders the homepage and preserves the URL.
+- Use a unique slug with lowercase letters, digits and single hyphens. The site reserves `assets`. Changing a slug changes the public URL.
+- Start with one plain title, a short description and the body, separated by blank lines. Each `##` heading adds a section link. A short note can omit headings.
+- Link to another guide with a relative URL such as `[Token generation](../language-models/#how-a-reply-is-generated)`. When renaming a heading, preserve old links with an optional [bookmarks.json](../guides/01-language-models/bookmarks.json) mapping each current heading ID to its previous IDs.
+- Every visible guide folder is included. Keep unpublished drafts outside `guides/`.
+
+## Build and verify
+
+From the repository root, with [Blood 0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29) on your path, Python 3, Node.js 22 or later, npm, and Google Chrome installed, run
 
 ```sh
 blood pkg fetch
@@ -14,9 +36,16 @@ npm --prefix diagrams run build
 python3 check.py
 ```
 
-The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to preview with the project URLs. The checks enforce the two-page release and its eight sections. When intentionally adding content, update the route list in [main.blood](main.blood) and the expected pages in [check.py](check.py).
+The build replaces the generated `dist/` folder. Mount it at `/nGuides/` to preview with the project URLs. For content changes, rerun the final three commands above. The tests build temporary guides outside the project to exercise ordering, route conflicts, bookmarks, diagrams and links between guides.
 
-Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](assets/OFL.txt). Hovering over a guide, focusing it or touching it fetches only its HTML. The browser can reuse the cached HTML and font when the reader opens the guide.
+## How the build works
+
+1. [catalog.blood](../catalog.blood) reads numbered folders, validates their names and Markdown, and sorts the guides by number.
+2. [main.blood](../main.blood) registers each page and canonical URL with Blood. [components.blood](../components.blood) renders the homepage, rows, reading layout, contents and footer. [markdown.blood](../markdown.blood) handles article formatting.
+3. [build.mjs](../diagrams/build.mjs) reads Blood's temporary `dist/routes.tsv` to pair each page with its source directory. It reuses one browser with an isolated page per guide and removes the route file before publication.
+4. [check.py](../check.py) checks all generated pages, internal links, fragment targets and allowed assets. The original LLM guide also has regression checks for its diagrams, equations and appendix.
+
+Blood inlines the stylesheet in both pages. Each page shows fallback text while the browser loads a local Latin subset of [Geist](../assets/OFL.txt). Hovering over a guide, focusing it or touching it fetches only its HTML. The browser can reuse the cached HTML and font when the reader opens the guide.
 
 The full Geist font stays in the repository. Only the subset ships. To extend its character coverage, update the Unicode ranges below and regenerate the file with FontTools (tested with 4.39.4). Normal builds use the committed subset.
 
@@ -46,6 +75,8 @@ The chosen token becomes part of the **input**.
 ```
 
 Use `<u>underlined text</u>` for emphasis beyond the usual Markdown syntax. Inline `<sub>`, `<sup>`, `<kbd>`, and `<mark>` also work. Use these tags without attributes. Other raw HTML stays escaped. Wrap literal examples in backticks or a code fence.
+
+For a collapsible appendix, add `## Appendix` and start each dropdown with a `###` heading.
 
 For a definition list, put each term on a line of its own. Start the next line with a colon and a space. Leave a blank line between entries.
 
@@ -89,4 +120,4 @@ flowchart LR
 
 An `excalidraw` code block accepts complete scene JSON. A separate file is easier to edit in the drawing app. Use local shapes and text. Remote resources, links in exported images, and interactive HTML are unsupported. Keep sensitive data out of the sources, which are visible in the public repository.
 
-GitHub Actions runs Blood first, then converts diagram references in its HTML to local SVG images with reserved dimensions. The browser gives the first diagram high priority and loads later ones lazily. The reader needs no rendering library. Only generated images go into the Pages artifact. To rebuild after an edit, rerun the final three commands above. The renderer operates on the fresh output of Blood.
+GitHub Actions runs Blood first, then converts diagram references in its HTML to local SVG images with reserved dimensions. The browser gives the first diagram high priority and loads later ones lazily. The reader needs no rendering library. Only generated images go into the Pages artifact.

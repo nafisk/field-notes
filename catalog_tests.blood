@@ -1,0 +1,21 @@
+namespace nguides
+
+test "changing a guide number preserves its route" {
+    let (_, original) = guide_path("02-how-dns-works")?
+    let (number, reordered) = guide_path("105-how-dns-works")?
+    assert number == "105" && original == "/how-dns-works/" && reordered == original
+}
+
+test "reject invalid folder names and reserved routes" {
+    for folder in ["00-start", "01-", "01-assets", "02-a--b", "03-a-", "03-../bad", "04-Title", "no-number", "05-λ"] {
+        let path: Option<(str, str)> = try guide_path(folder)
+        assert path is .None
+    }
+}
+
+test "reject missing guide titles, descriptions and bodies" {
+    for input in ["No title", "# Title\n\n## Body\n\nText", "# Title\n\nSummary.\n\n  "] {
+        let guide: Option<Guide> = try parse_guide("01-example", input)
+        assert guide is .None
+    }
+}

@@ -2,9 +2,23 @@ name: nGuides Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths:
+      - '*.blood'
+      - package.lock
+      - check.py
+      - 'assets/**'
+      - 'diagrams/**'
+      - 'guides/**'
+      - .github/workflows/pages.yml
   pull_request:
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths:
+      - '*.blood'
+      - package.lock
+      - check.py
+      - 'assets/**'
+      - 'diagrams/**'
+      - 'guides/**'
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
@@ -14,9 +28,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: site
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +55,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: site/dist
+          path: dist
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
