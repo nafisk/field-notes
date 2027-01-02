@@ -36,7 +36,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
+    outputs:
+      failures: ${{ steps.refresh.outputs.failures }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,6 +63,7 @@ jobs:
           npm --prefix diagrams run build
           python3 check.py
       - name: Refresh engineering feeds and retain article history
+        id: refresh
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           node diagrams/engineering.mjs --refresh
@@ -74,6 +77,34 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
+
+  history:
+    needs: build
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.failures != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Append final errors to the history branch
+        env:
+          FAILURES: ${{ needs.build.outputs.failures }}
+        shell: bash
+        run: |
+          ref=refs/heads/feed-history
+          branch=$(git ls-remote --heads origin "$ref")
+          if [[ -n "$branch" ]]; then
+            git fetch --depth=1 origin "$ref"
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan feed-history
+          fi
+          test ! -L feed-errors.jsonl
+          printf '%s' "$FAILURES" | base64 --decode >> feed-errors.jsonl
+          git add -- feed-errors.jsonl
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Record final feed errors for run $GITHUB_RUN_ID"
+          git push origin "HEAD:$ref"
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

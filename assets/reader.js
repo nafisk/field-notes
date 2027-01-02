@@ -13,21 +13,8 @@ if (input) {
     }
     document.querySelector('#empty').hidden = rows.some(row => !row.parentElement.hidden)
   }
-  input.addEventListener('input', filter)
+  bindSearch(input, filter, () => rows.find(row => !row.parentElement.hidden)?.click())
   window.addEventListener('pageshow', filter)
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === '/' && event.target !== input) {
-      event.preventDefault()
-      input.focus()
-    } else if (event.target === input && event.key === 'Escape') {
-      input.value = ''
-      filter()
-      input.blur()
-    } else if (event.target === input && event.key === 'Enter') {
-      rows.find(row => !row.parentElement.hidden)?.click()
-    }
-  })
 
   // Warm the HTTP cache without parsing the article or requesting its media.
   if (location.protocol.startsWith('http') && !navigator.connection?.saveData) {
@@ -111,8 +98,7 @@ if (input) {
 
 const article = document.querySelector('article')
 if (article?.querySelector('.glossary-link') && 'showPopover' in HTMLElement.prototype) {
-  const card = document.createElement('div')
-  card.className = 'definition-card'
+  const card = element('div','definition-card')
   card.popover = 'auto'
   card.setAttribute('role', 'dialog')
   card.setAttribute('aria-labelledby', 'definition-title')
@@ -170,9 +156,7 @@ if (article?.querySelector('.glossary-link') && 'showPopover' in HTMLElement.pro
   })
   card.onpointerenter = () => clearTimeout(timer)
   card.onpointerleave = leave
-  card.addEventListener('focusout', event => {
-    if (event.relatedTarget && !card.contains(event.relatedTarget)) card.hidePopover()
-  })
+  dismissOnBlur(card, () => card.hidePopover())
   close.onclick = () => card.hidePopover()
   card.onclick = event => {
     if (event.target.closest('a')) card.hidePopover()
