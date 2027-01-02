@@ -41,7 +41,7 @@ index.innerHTML = `
     </div>
   </div>
   <div class="archive-meta"><span aria-live="polite"></span><button hidden>Reset</button><nav aria-label="Jump to year"></nav></div>
-  <div class="stream"></div>`
+  <div class="stream" role="region" aria-label="Articles by month" tabindex="0"></div>`
 
 const find = selector => index.querySelector(selector)
 const search = find('input')
@@ -53,6 +53,7 @@ const reset = find('.archive-meta button')
 const statusLine = find('.archive-status')
 const stream = find('.stream')
 const years = find('nav')
+document.querySelector('footer a[href="#top"]')?.addEventListener('click', () => { stream.scrollTop = 0 })
 const number = new Intl.NumberFormat('en-US')
 let query = ''
 
@@ -200,9 +201,12 @@ function render() {
   })
   reset.hidden = !query && selected.size === defaults.length && defaults.every(name => selected.has(name))
   find('.archive-meta span').textContent = number.format(visible.length) + (visible.length === 1 ? ' article' : ' articles')
+  stream.scrollTop = 0
   stream.replaceChildren()
   years.replaceChildren()
   if (!visible.length) stream.append(element('p','empty',query ? 'No articles match these filters.' : 'No saved articles for these publishers yet.'))
+  // Keep small selections complete and preview older years on broad searches.
+  let remaining = visible.length <= 240 ? visible.length : 120
   for (const [year, entries] of Object.entries(Object.groupBy(visible, p => p.date.slice(0,4))).reverse()) {
     const heading = element('h2','year',year)
     heading.tabIndex = -1
@@ -211,16 +215,15 @@ function render() {
     const jump = element('button','',year)
     jump.onclick = () => {
       heading.focus({preventScroll:true})
-      heading.scrollIntoView({block:'start'})
+      stream.scrollTop += heading.getBoundingClientRect().top - stream.getBoundingClientRect().top
     }
     years.append(jump)
     const months = element('div')
     stream.append(months)
-    // Keep the initial DOM bounded when readers include the whole directory.
     let shown = 0
     const more = element('button','more')
-    function append() {
-      for (const post of entries.slice(shown, shown + 120)) {
+    function append(limit) {
+      for (const post of entries.slice(shown, shown + limit)) {
         if (!shown || post.period !== entries[shown - 1].period) {
           const section = element('section','month')
           const title = element('h3','',post.period)
@@ -245,7 +248,6 @@ function render() {
         source.onclick = () => {
           choose(only ? defaults : [post.source])
           picker.focus({preventScroll:true})
-          index.scrollIntoView({block:'start'})
         }
         row.append(day,link,source)
         months.lastElementChild.lastElementChild.append(row)
@@ -254,15 +256,16 @@ function render() {
       more.textContent = 'Show more from ' + year + ' (' + number.format(entries.length - shown) + ' left)'
       more.hidden = shown === entries.length
     }
-    append()
-    more.onclick = append
+    append(Math.max(6, remaining))
+    remaining -= shown
+    more.onclick = () => append(120)
     stream.append(more)
   }
   years.hidden = years.childElementCount < 2
 }
 
 setPosts(JSON.parse(index.dataset.posts))
-statusLine.textContent = 'Saved Jan 2, 2027'
+statusLine.textContent = 'Saved archive'
 if (location.protocol.startsWith('http') && location.pathname === '/field-notes/engineering/') {
   fetch('./posts.json', {cache:'no-cache', mode:'same-origin'}).then(async response => {
     if (!response.ok) throw Error()
@@ -277,7 +280,9 @@ if (location.protocol.startsWith('http') && location.pathname === '/field-notes/
     if (!records.length) throw Error()
     unavailable = new Set(data.stale)
     setPosts(records)
-    statusLine.textContent = 'Updated ' + new Date(data.updated).toLocaleString('en-US',
-      {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+    const updated = new Date(data.updated)
+    statusLine.textContent = ['127.0.0.1','localhost'].includes(location.hostname)
+      ? 'Local archive · ' + updated.toLocaleDateString('en-US', {dateStyle:'long'})
+      : 'Updated ' + updated.toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
   }).catch(() => { statusLine.textContent = 'Archive unavailable. Showing saved articles.' })
 }

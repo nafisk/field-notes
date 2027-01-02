@@ -382,7 +382,13 @@ async function checkNavigation(t, cwd) {
   const picker = page.locator('.picker')
   const directory = page.locator('#directory')
   const field = page.getByRole('searchbox')
+  const stream = page.getByRole('region', {name:'Articles by month'})
+  const pickerTop = (await picker.boundingBox()).y
+  await page.getByRole('navigation', {name:'Jump to year'}).getByRole('button').last().click()
+  assert(await stream.evaluate(el => el.scrollTop > 0))
+  assert.equal((await picker.boundingBox()).y, pickerTop)
   await field.fill('codex')
+  assert.equal(await stream.evaluate(el => el.scrollTop), 0)
   await picker.click()
   assert.equal(await field.count(), 1)
   assert.equal(await field.getAttribute('placeholder'), 'Find a publisher')
