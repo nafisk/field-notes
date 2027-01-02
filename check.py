@@ -20,7 +20,7 @@ if courses:
     assert (root / script).read_bytes() == (practice / "practice.js").read_bytes()
     expected.add(script)
 assert (root / "sw.js").read_bytes() == (root.parent / "assets/sw.js").read_bytes()
-for name, suffix in [("reader", "js"), ("geist-latin", "woff2"), ("favicon", "png")]:
+for name, suffix in [("reader", "js"), ("engineering", "js"), ("geist-latin", "woff2"), ("favicon", "png")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
     expected.update(matches)
@@ -74,6 +74,8 @@ class Page(HTMLParser):
         assert [a["href"] for t, a in self.tags if a.get("rel") == "canonical"] == [self.url]
         assert [a["href"] for t, a in self.tags if t == "link" and a.get("rel") == "icon"] == [prefix + favicon]
         extra = (practice / "practice.css").read_text() if self.quiz else ""
+        if self.url == base + "engineering/":
+            extra = (root.parent / "assets/engineering.css").read_text()
         assert f"<style>{css}{extra}</style>" in self.text and prefix + font in css
         assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
         assert sum(t == "h1" for t, _ in self.tags) == 1
@@ -178,6 +180,34 @@ home = Page("")
 assert 'katex' not in home.text.replace(f'<style>{css}</style>', '')
 pages = {"index.html": home}
 routes = [a["href"] for tag, a in home.tags if tag == "a" and a.get("class") == "row"]
+assert routes.pop() == prefix + "engineering/"
+engineering = pages["engineering/index.html"] = Page("engineering/")
+expected.add("engineering/index.html")
+posts, = [json.loads(attrs["data-posts"]) for tag, attrs in engineering.tags if "data-posts" in attrs]
+assert len(posts) == len({post["url"] for post in posts})
+publishers, = [json.loads(attrs["data-publishers"]) for tag, attrs in engineering.tags if "data-publishers" in attrs]
+assert publishers == json.loads((root.parent / "assets/publishers.json").read_text())
+for name, source in publishers.items():
+    assert re.fullmatch(r"#[0-9a-fA-F]{6}", source["color"])
+    assert source["articles"].startswith("https://") and source["articles"].endswith("/")
+    assert source.get("feed", source.get("listing", "")).startswith("https://")
+assert all(p["url"].startswith(publishers[p["source"]]["articles"]) for p in posts)
+assert {name for name, source in publishers.items() if source.get("default")} == {"Anthropic", "Baseten", "OpenAI"}
+snapshot = "engineering/posts.json"
+if snapshot in files:
+    from datetime import date, datetime
+    expected.add(snapshot)
+    archive = json.loads((root / snapshot).read_text())
+    datetime.fromisoformat(archive["updated"].replace("Z", "+00:00"))
+    assert set(archive["stale"]) <= publishers.keys()
+    assert archive["posts"] and archive["posts"] == sorted(archive["posts"], key=lambda p: p["date"], reverse=True)
+    for item in archive["posts"]:
+        url = urlsplit(item["url"])
+        assert item["source"] in publishers and item["title"].strip()
+        assert url.scheme == "https" and url.hostname and not url.username and not url.password
+        publisher = publishers[item["source"]]
+        assert item["url"].startswith(publisher["articles"]) or url.hostname in publisher.get("also", [])
+        date.fromisoformat(item["date"])
 course_rows = [prefix + c["topics"][0]["slug"] + ".html" for c in courses]
 assert [r for r in routes if r.endswith(".html")] == course_rows
 routes = [r for r in routes if not r.endswith(".html")]
@@ -209,7 +239,7 @@ for route in routes:
 
 for path, page in pages.items():
     page.check(pages)
-    if page is not home and not page.quiz:
+    if page not in (home, engineering) and not page.quiz:
         check_guide(page)
     if path == "language-models/index.html":
         check_language_models(home, page)

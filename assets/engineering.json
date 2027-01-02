@@ -1,0 +1,686 @@
+[
+  {
+    "source": "Baseten",
+    "date": "2026-12-22",
+    "title": "How we build (and build for) internal agents at Baseten",
+    "url": "https://www.baseten.co/blog/how-we-build-and-build-for-internal-agents-at-baseten/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-12-18",
+    "title": "How we built Intelligent UI in ChatGPT",
+    "url": "https://openai.com/index/how-we-built-intelligent-ui/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-11-25",
+    "title": "Migrating our Messages API to Rust",
+    "url": "https://www.anthropic.com/research/migrating-api-to-rust"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-11-19",
+    "title": "How OpenAI’s Performance Factory keeps ChatGPT fast",
+    "url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-11-19",
+    "title": "Deferred tool loading: Make your agent 62.5% cheaper without changing your model or harness",
+    "url": "https://www.baseten.co/blog/deferred-tool-loading-without-changing-model-harness/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-11-18",
+    "title": "Inside the Codex sandbox",
+    "url": "https://openai.com/index/inside-the-codex-sandbox/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-11-13",
+    "title": "Building strong safety evaluations",
+    "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-11-06",
+    "title": "The components of agent memory",
+    "url": "https://www.anthropic.com/research/components-of-agent-memory"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-11-05",
+    "title": "The two AI gateway patterns in production inference",
+    "url": "https://www.baseten.co/blog/ai-gateways-production-inference/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-11-02",
+    "title": "Scaling Git at OpenAI",
+    "url": "https://openai.com/index/scaling-git-at-openai/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-11-01",
+    "title": "New MCP and skill for coding agents to use Baseten",
+    "url": "https://www.baseten.co/blog/new-mcp-and-skill-for-coding-agents-to-use-baseten/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-10-23",
+    "title": "Rapidly scaling online storage to serve over 1 billion ChatGPT users (Part II)",
+    "url": "https://openai.com/index/scaling-storage-one-billion-users-part-two/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-10-21",
+    "title": "How we built ChatGPT’s novel ad stack for user trust and relevance",
+    "url": "https://openai.com/index/building-chatgpt-ad-stack/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-10-13",
+    "title": "Redesigning source control at Anthropic",
+    "url": "https://www.anthropic.com/research/redesigning-source-control"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-09-11",
+    "title": "Rapidly scaling online storage to serve over 1 billion ChatGPT users",
+    "url": "https://openai.com/index/scaling-storage-one-billion-users-part-one/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-08-25",
+    "title": "Jalapeño’s first results show industry-leading speed and efficiency in AI inference",
+    "url": "https://openai.com/index/jalapeno-first-results/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-08-25",
+    "title": "How to run any open model inside DeepSeek Harness",
+    "url": "https://www.baseten.co/blog/how-to-run-any-open-model-inside-deepseek-harness/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-08-03",
+    "title": "How we built a realtime system for responsive voice AI in six months",
+    "url": "https://openai.com/index/continuous-voice-interaction-with-gpt-live/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-07-31",
+    "title": "Fine-tuning Qwen3-TTS for high-quality voice cloning",
+    "url": "https://www.baseten.co/blog/fine-tuning-qwen3-tts-for-high-quality-voice-cloning/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-07-30",
+    "title": "How to run Kimi K3 in any harness: routing with Baseten Switch",
+    "url": "https://www.baseten.co/blog/how-to-run-kimi-k3-in-any-harness-routing-with-baseten-switch/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-07-29",
+    "title": "How GPT-5.6 fuses frontier intelligence with frontier efficiency",
+    "url": "https://openai.com/index/gpt-5-6-frontier-intelligence-efficiency/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-07-08",
+    "title": "Building with NVIDIA Nemotron 3 Ultra and LangChain Deep Agents Code on Baseten",
+    "url": "https://www.baseten.co/blog/nvidia-nemotron-3-ultra-and-langchain-deep-agents-on-baseten/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-06-30",
+    "title": "Core dump epidemiology: fixing an 18-year-old bug",
+    "url": "https://openai.com/index/core-dump-epidemiology-data-infrastructure-bug/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-06-25",
+    "title": "How to run GLM-5.2 in any harness",
+    "url": "https://www.baseten.co/blog/how-to-run-glm-52-in-any-harness/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-06-12",
+    "title": "Rolling deployments for zero-downtime model updates",
+    "url": "https://www.baseten.co/blog/rolling-deployments-zero-downtime-model-updates/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-05-27",
+    "title": "Building self-improving tax agents with Codex",
+    "url": "https://openai.com/index/building-self-improving-tax-agents-with-codex/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-05-25",
+    "title": "How we contain Claude across products",
+    "url": "https://www.anthropic.com/research/how-we-contain-claude"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-05-13",
+    "title": "Building a safe, effective sandbox to enable Codex on Windows",
+    "url": "https://openai.com/index/building-codex-windows-sandbox/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-05-05",
+    "title": "Unlocking large scale AI training networks with MRC (Multipath Reliable Connection)",
+    "url": "https://openai.com/index/mrc-supercomputer-networking/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-05-04",
+    "title": "How OpenAI delivers low-latency voice AI at scale",
+    "url": "https://openai.com/index/delivering-low-latency-voice-ai-at-scale/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-04-27",
+    "title": "An open-source spec for orchestration: Symphony",
+    "url": "https://openai.com/index/open-source-codex-orchestration-symphony/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-04-23",
+    "title": "An update on recent Claude Code quality reports",
+    "url": "https://www.anthropic.com/research/april-23-postmortem"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-04-22",
+    "title": "Speeding up agentic workflows with WebSockets in the Responses API",
+    "url": "https://openai.com/index/speeding-up-agentic-workflows-with-websockets/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-04-16",
+    "title": "Harnesses are everything. Here's how to optimize yours.",
+    "url": "https://www.baseten.co/blog/harnesses-are-everything-heres-how-to-optimize-yours/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-04-08",
+    "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+    "url": "https://www.anthropic.com/research/managed-agents"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-03-25",
+    "title": "How we built Claude Code auto mode: a safer way to skip permissions",
+    "url": "https://www.anthropic.com/research/claude-code-auto-mode"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-03-24",
+    "title": "Harness design for long-running application development",
+    "url": "https://www.anthropic.com/research/harness-design-long-running-apps"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-03-19",
+    "title": "Secure your harness: how to run NVIDIA's NemoClaw with frontier open source models",
+    "url": "https://www.baseten.co/blog/secure-your-harness/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-03-11",
+    "title": "From model to agent: Equipping the Responses API with a computer environment",
+    "url": "https://openai.com/index/equip-responses-api-computer-environment/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-03-06",
+    "title": "Eval awareness in Claude Opus 4.6’s BrowseComp performance",
+    "url": "https://www.anthropic.com/research/eval-awareness-browsecomp"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-03-03",
+    "title": "Outperforming frontier models on emergency medicine documentation",
+    "url": "https://www.baseten.co/blog/outperforming-frontier-models-on-emergency-medicine-documentation/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-02-13",
+    "title": "Beyond rate limits: scaling access to Codex and Sora",
+    "url": "https://openai.com/index/beyond-rate-limits/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-02-11",
+    "title": "Harness engineering: leveraging Codex in an agent-first world",
+    "url": "https://openai.com/index/harness-engineering/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-02-09",
+    "title": "AI model performance metrics explained",
+    "url": "https://www.baseten.co/blog/ai-model-performance-metrics-explained/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-02-05",
+    "title": "Building a C compiler with a team of parallel Claudes",
+    "url": "https://www.anthropic.com/research/building-c-compiler"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-02-05",
+    "title": "Quantifying infrastructure noise in agentic coding evals",
+    "url": "https://www.anthropic.com/research/infrastructure-noise"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-02-04",
+    "title": "Unlocking the Codex harness: how we built the App Server",
+    "url": "https://openai.com/index/unlocking-the-codex-harness/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2026-02-04",
+    "title": "OpenClaw + Kimi K2.5 on Baseten = frontier agent performance with OSS",
+    "url": "https://www.baseten.co/blog/openclaw-kimi-k2-5-on-baseten-frontier-agent-performance-with-oss/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-01-29",
+    "title": "Inside OpenAI’s in-house data agent",
+    "url": "https://openai.com/index/inside-our-in-house-data-agent/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-01-23",
+    "title": "Unrolling the Codex agent loop",
+    "url": "https://openai.com/index/unrolling-the-codex-agent-loop/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2026-01-22",
+    "title": "Scaling PostgreSQL to power 800 million ChatGPT users",
+    "url": "https://openai.com/index/scaling-postgresql/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-01-21",
+    "title": "Designing AI-resistant technical evaluations",
+    "url": "https://www.anthropic.com/research/AI-resistant-technical-evaluations"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2026-01-09",
+    "title": "Demystifying evals for AI agents",
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-12-15",
+    "title": "NVIDIA Nemotron 3 Nano: Build Agentic AI Applications on Baseten",
+    "url": "https://www.baseten.co/blog/nvidia-nemotron-3-nano/"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2025-12-12",
+    "title": "How We Used Codex to Ship Sora for Android in 28 Days",
+    "url": "https://openai.com/index/shipping-sora-for-android-with-codex/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-12-02",
+    "title": "Enterprise vision intelligence with Mistral AI and Baseten",
+    "url": "https://www.baseten.co/blog/enterprise-vision-intelligence-with-mistral-ai-and-baseten/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-11-26",
+    "title": "Effective harnesses for long-running agents",
+    "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-11-24",
+    "title": "Introducing advanced tool use on the Claude Developer Platform",
+    "url": "https://www.anthropic.com/research/advanced-tool-use"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-11-05",
+    "title": "Purpose-built LLMs for dental note-taking",
+    "url": "https://www.baseten.co/blog/purpose-built-llms-for-dental-note-taking/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-11-05",
+    "title": "Tool Calling in Inference",
+    "url": "https://www.baseten.co/blog/tool-calling-in-inference/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-11-04",
+    "title": "Code execution with MCP: Building more efficient agents",
+    "url": "https://www.anthropic.com/research/code-execution-with-mcp"
+  },
+  {
+    "source": "OpenAI",
+    "date": "2025-10-30",
+    "title": "How we built OWL, the new architecture behind our ChatGPT-based browser, Atlas",
+    "url": "https://openai.com/index/building-chatgpt-atlas/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-10-28",
+    "title": "High-performance agents for financial services with NVIDIA Nemotron on Baseten",
+    "url": "https://www.baseten.co/blog/high-performance-agents-for-financial-services-with-nvidia-nemotron-on-baseten/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-10-23",
+    "title": "DeepSeek-OCR and the Unreasonable Usefulness of Compression",
+    "url": "https://www.baseten.co/blog/deepseek-ocr-and-the-unreasonable-usefulness-of-compression/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-10-20",
+    "title": "Beyond permission prompts: making Claude Code more secure and autonomous",
+    "url": "https://www.anthropic.com/research/claude-code-sandboxing"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-10-20",
+    "title": "Building production AI for regulated industries with a leading digital insurer",
+    "url": "https://www.baseten.co/blog/building-production-ai-for-regulated-industries-with-a-leading-digital-insurer/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-10-16",
+    "title": "Equipping agents for the real world with Agent Skills",
+    "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-10-10",
+    "title": "From Sketch to 3D Model: Building a flower card generator with open source AI",
+    "url": "https://www.baseten.co/blog/from-sketch-to-3d-model-building-a-flower-card-generator-with-open-source-ai/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-09-29",
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-09-17",
+    "title": "A postmortem of three recent issues",
+    "url": "https://www.anthropic.com/research/a-postmortem-of-three-recent-issues"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-09-11",
+    "title": "Writing effective tools for agents, with agents",
+    "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-08-29",
+    "title": "HTTP vs. WebSockets vs. gRPC for AI model inference",
+    "url": "https://www.baseten.co/blog/http-vs-websockets-vs-grpc/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-08-19",
+    "title": "How to fine-tune gpt-oss-120b with Baseten and Axolotl",
+    "url": "https://www.baseten.co/blog/how-to-fine-tune-gpt-oss-120b-with-baseten-and-axolotl/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-08-15",
+    "title": "Fine-tuning small open-source LLMs to outperform large closed-source models by 60% on specialized tasks",
+    "url": "https://www.baseten.co/blog/fine-tuning-small-open-source-llms-to-outperform-large-closed-source-models-by-60/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-08-13",
+    "title": "From prompt to production: Baseten inference in your IDE with Cline",
+    "url": "https://www.baseten.co/blog/from-prompt-to-production-baseten-inference-in-your-ide-with-cline/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-08-08",
+    "title": "Zero to real-time text-to-speech: The complete Orpheus + WebSockets tutorial",
+    "url": "https://www.baseten.co/blog/zero-to-real-time-text-to-speech-the-complete-orpheus-websockets-tutorial/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-07-28",
+    "title": "Zero to real-time transcription: The complete Whisper V3 streaming tutorial",
+    "url": "https://www.baseten.co/blog/zero-to-real-time-transcription-the-complete-whisper-v3-websockets-tutorial/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-07-24",
+    "title": "Understanding Voxtral vs. Whisper: Build a Voice-Controlled Smart Home App",
+    "url": "https://www.baseten.co/blog/understanding-voxtral-vs-whisper-build-a-voice-controlled-smart-home-app/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-07-18",
+    "title": "Kimi K2 Explained: The 1 Trillion Parameter Model Redefining How to Build Agents",
+    "url": "https://www.baseten.co/blog/kimi-k2-explained-the-1-trillion-parameter-model-redefining-how-to-build-agents/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-07-15",
+    "title": "Building reliable AI agents",
+    "url": "https://www.baseten.co/blog/how-to-build-reliable-ai-agents/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-06-26",
+    "title": "Desktop Extensions: One-click MCP server installation for Claude Desktop",
+    "url": "https://www.anthropic.com/research/desktop-extensions"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-06-18",
+    "title": "Confidential Inference via Trusted Virtual Machines",
+    "url": "https://www.anthropic.com/research/confidential-inference-trusted-vms"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-06-13",
+    "title": "How we built our multi-agent research system",
+    "url": "https://www.anthropic.com/research/multi-agent-research-system"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-06-12",
+    "title": "Your client code matters: 12x higher embedding throughput with Python and Rust",
+    "url": "https://www.baseten.co/blog/your-client-code-matters-10x-higher-embedding-throughput-with-python-and-rust/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-04-18",
+    "title": "Claude Code: Best practices for agentic coding",
+    "url": "https://www.anthropic.com/research/claude-code-best-practices"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-04-04",
+    "title": "The best open-source embedding models",
+    "url": "https://www.baseten.co/blog/the-best-open-source-embedding-models/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-03-20",
+    "title": "The \"think\" tool: Enabling Claude to stop and think in complex tool use situations",
+    "url": "https://www.anthropic.com/research/claude-think-tool"
+  },
+  {
+    "source": "Baseten",
+    "date": "2025-01-28",
+    "title": "Private, secure DeepSeek-R1 in production in US & EU data centers",
+    "url": "https://www.baseten.co/blog/private-secure-deepseek-r1-in-production-in-us-eu-data-centers/"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2025-01-06",
+    "title": "Raising the bar on SWE-bench Verified with Claude 3.5 Sonnet",
+    "url": "https://www.anthropic.com/research/swe-bench-sonnet"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2024-12-19",
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents"
+  },
+  {
+    "source": "Anthropic",
+    "date": "2024-09-19",
+    "title": "Introducing Contextual Retrieval",
+    "url": "https://www.anthropic.com/research/contextual-retrieval"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-08-29",
+    "title": "The best open-source image generation model",
+    "url": "https://www.baseten.co/blog/the-best-open-source-image-generation-model/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-08-06",
+    "title": "Compound AI systems explained",
+    "url": "https://www.baseten.co/blog/compound-ai-systems-explained/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-07-25",
+    "title": "Deploying custom ComfyUI workflows as APIs",
+    "url": "https://www.baseten.co/blog/deploying-custom-comfyui-workflows-as-apis/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-07-11",
+    "title": "Using asynchronous inference in production",
+    "url": "https://www.baseten.co/blog/using-asynchronous-inference-in-production/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-07-02",
+    "title": "Baseten Chains explained: Building multi-component AI workflows at scale",
+    "url": "https://www.baseten.co/blog/baseten-chains-explained/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-04-30",
+    "title": "CI/CD for AI model deployments",
+    "url": "https://www.baseten.co/blog/ci-cd-for-ai-model-deployments/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-04-18",
+    "title": "Streaming real-time text to speech with XTTS V2",
+    "url": "https://www.baseten.co/blog/streaming-real-time-text-to-speech-with-xtts-v2/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2024-02-09",
+    "title": "The best open-source large language model",
+    "url": "https://www.baseten.co/blog/the-best-open-source-large-language-model/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-12-13",
+    "title": "Playground v2 vs Stable Diffusion XL 1.0 for text-to-image generation",
+    "url": "https://www.baseten.co/blog/playground-v2-vs-stable-diffusion-xl-1-0-for-text-to-image-generation/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-12-08",
+    "title": "How to serve your ComfyUI model behind an API endpoint",
+    "url": "https://www.baseten.co/blog/how-to-serve-your-comfyui-model-behind-an-api-endpoint/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-11-22",
+    "title": "Stable Video Diffusion now available",
+    "url": "https://www.baseten.co/blog/stable-video-diffusion/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-11-22",
+    "title": "GPT vs Llama: Migrate to open source LLMs seamlessly",
+    "url": "https://www.baseten.co/blog/gpt-vs-mistral-migrate-to-open-source-llms-with-minor-code-changes/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-11-21",
+    "title": "Open source alternatives for machine learning models",
+    "url": "https://www.baseten.co/blog/open-source-alternatives-for-machine-learning-models/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-11-21",
+    "title": "A checklist for switching to open source ML models",
+    "url": "https://www.baseten.co/blog/a-checklist-for-switching-to-open-source-ml-models/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-11-02",
+    "title": "Deployment and inference for open source text embedding models",
+    "url": "https://www.baseten.co/blog/deployment-and-inference-for-open-source-text-embedding-models/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-08-23",
+    "title": "Build your own open-source ChatGPT with Llama 2 and Chainlit",
+    "url": "https://www.baseten.co/blog/build-your-own-open-source-chatgpt-with-llama-2-and-chainlit/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-07-27",
+    "title": "Build a chatbot with Llama 2 and LangChain",
+    "url": "https://www.baseten.co/blog/build-a-chatbot-with-llama-2-and-langchain/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-07-26",
+    "title": "Deploying and using Stable Diffusion XL 1.0",
+    "url": "https://www.baseten.co/blog/deploying-and-using-stable-diffusion-xl-1-0/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2023-06-15",
+    "title": "Three techniques to adapt LLMs for any use case",
+    "url": "https://www.baseten.co/blog/three-techniques-to-adapt-llms-for-any-use-case/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2022-12-21",
+    "title": "Serving four million Riffusion requests in two days",
+    "url": "https://www.baseten.co/blog/serving-four-million-riffusion-requests-in-two-days/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2022-10-18",
+    "title": "Build with OpenAI’s Whisper model in five minutes",
+    "url": "https://www.baseten.co/blog/openai-whisper-in-five-minutes/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2022-08-05",
+    "title": "Why we built and open-sourced a model serving solution",
+    "url": "https://www.baseten.co/blog/why-we-open-sourced-truss/"
+  },
+  {
+    "source": "Baseten",
+    "date": "2022-06-02",
+    "title": "Four ML models that accelerate content creation",
+    "url": "https://www.baseten.co/blog/four-ml-models-that-accelerate-content-creation/"
+  }
+]

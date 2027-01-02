@@ -71,8 +71,9 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
     let back = page_link(site, "/", "../")
     for i in 0..guides.len() {
         let guide = guides[i]
+        if guide.route == "/engineering/" { fail GuideError { message: "The engineering route is reserved for articles" } }
         rows.push(IndexRow {
-            number: if !courses.is_empty() { display_number(rows.len()) } else { guide.number.clone() },
+            number: display_number(rows.len()),
             title: guide.title.clone(), href: page_link(site, guide.route),
         })
         if i == 0 && !courses.is_empty() { add_practice(mut site, theme, mut rows, courses)? }
@@ -80,6 +81,22 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
             guide_page(mut v, back, guide)
         }
         routes.push("${guide.folder}\t${guide.route}\n")
+    }
+    let articles = "/engineering/"
+    let title = "Engineering articles"
+    rows.push(IndexRow { number: display_number(rows.len()), title: title.clone(), href: page_link(site, articles) })
+    let script = site.add_asset("engineering.js", "assets/engineering.js")?
+    let styles = std.sys.Fs.read_text("assets/engineering.css")?
+    let publishers = std.sys.Fs.read_text("assets/publishers.json")?
+    let posts = std.sys.Fs.read_text("assets/engineering.json")?
+    add_page(mut site, theme, articles, "${title} · Field Notes", "Engineering articles from Anthropic, OpenAI and Baseten.", script, styles) { v =>
+        reader(mut v, back, title) { v =>
+            v.div(id: "engineering") { v =>
+                v.attr("data-publishers", publishers)
+                v.attr("data-posts", posts)
+                v.el("noscript") { v => v.text("Enable JavaScript to browse the article index.") }
+            }
+        }
     }
     site.add_raw("routes.tsv", routes)
     let home = page_link(site, "/")

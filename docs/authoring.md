@@ -78,7 +78,27 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 ## Homepage and colors
 
-Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers when courses are present. A guides-only homepage uses the guide folder numbers.
+Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers. The last row opens Engineering articles.
+
+## Engineering articles
+
+The archive starts with Anthropic, Baseten and OpenAI. Open the publisher button to change the search field from articles to publishers. **Selected** narrows the list to checked names. **Apply** saves the selection in this browser. **Cancel** and Escape discard edits. **Restore defaults** selects the original three. Use **Clear selection** and then **Select all** to browse the whole directory.
+
+[The directory](../assets/publishers.json) is a local snapshot of [Peter Cooper’s community feed list](https://github.com/peterc/engblogs/blob/master/engblogs.opml), reviewed on January 2, 2027. Its 406 feeds include OpenAI, where Field Notes uses the engineering feed. Anthropic and Baseten add two listing readers. The directory does not import upstream changes automatically.
+
+For a new publisher, set the name, HTTPS RSS or Atom URL in `feed`, allowed article URL prefix in `articles` and a hex `color`. Use `also` for reviewed alternate article hostnames and `default` for the initial selection. Directory colors combine brand colors with assigned swatches for other sources. Only repository changes can add feeds.
+
+[The Pages workflow](../.github/workflows/pages.yml) schedules updates at minute 17 every four hours UTC and also refreshes on main builds. Pull requests run fixture tests without crawling publishers. The refresh restores the prior public archive, sends conditional feed requests when possible and saves article metadata, timestamps and cache validators. A failed source keeps its saved articles. A failed archive restore or a complete outage stops publication. A first fetch can only recover history still offered by each publisher. The reader makes one same-origin archive request and never contacts publishers until the reader opens an article.
+
+After building the site, use Node 24 or later and the installed Chrome browser for a local test.
+
+```sh
+node diagrams/engineering.mjs --refresh
+python3 check.py
+node diagrams/engineering.mjs
+```
+
+Open [the local archive](http://127.0.0.1:4178/field-notes/engineering/). The server listens only on loopback. The refresh writes `dist/engineering/posts.json` and keeps a local copy at `target/archive.json`. After a rebuild, copy the saved file back into place to reuse it without another crawl. The bundled [seed](../assets/engineering.json) remains available offline.
 
 The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 

@@ -21,7 +21,8 @@ async function fromCache(request, isPage, event) {
   if (isPage) {
     // Guides get a background check after one day. After two weeks,
     // prefer the network before retired diagrams disappear from Pages.
-    const limit = new URL(request.url).pathname === '/field-notes/' ? hour : 14 * 24 * hour
+    const path = new URL(request.url).pathname
+    const limit = path === '/field-notes/engineering/' ? 0 : path === '/field-notes/' ? hour : 14 * 24 * hour
     const age = hit && Date.now() - Date.parse(hit.headers.get('Date'))
     if (hit && age >= 0 && age < limit && request.cache !== 'reload') return hit
     const response = await fetch(request).catch(() => null)
