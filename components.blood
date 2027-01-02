@@ -6,7 +6,7 @@ priv struct IndexRow {
     href: str
 }
 
-priv fn footer(mut v: web.View<()>, back_to_top: bool) {
+priv fn footer(mut v: web.View<()>) {
     v.footer { v =>
         v.span { v =>
             v.text("© 2026 Nafis Khan | Written in ")
@@ -21,7 +21,7 @@ priv fn footer(mut v: web.View<()>, back_to_top: bool) {
                 v.text("Blood")
             }
         }
-        if back_to_top { v.link("#top") { v => v.text("Back to top ↑") } }
+        v.link("#top") { v => v.text("Back to top ↑") }
     }
 }
 
@@ -40,7 +40,7 @@ priv fn index_row(mut v: web.View<()>, row: IndexRow) {
 }
 
 priv fn homepage(mut v: web.View<()>, home: str, rows: [IndexRow]) {
-    v.main(class: "home") { v =>
+    v.main(class: "home", id: "top") { v =>
         v.header { v =>
             v.h1 { v => v.link(home) { v => v.text("Field Notes") } }
             v.html(web.Html.trusted("<input hidden type=\"search\" placeholder=\"Search\" aria-label=\"Search Field Notes\" autocomplete=\"off\">"))
@@ -49,7 +49,7 @@ priv fn homepage(mut v: web.View<()>, home: str, rows: [IndexRow]) {
             for i in 0..rows.len() { index_row(mut v, rows[i]) }
         }
         v.html(web.Html.trusted("<p hidden id=\"empty\" role=\"status\">No results found.</p>"))
-        footer(mut v, false)
+        footer(mut v)
     }
 }
 
@@ -74,7 +74,7 @@ priv fn reader(mut v: web.View<()>, home: str, title: str, body: (mut web.View<(
         }
         v.h1 { v => v.text(title) }
         body(mut v)
-        footer(mut v, true)
+        footer(mut v)
     }
 }
 

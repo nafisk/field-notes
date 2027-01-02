@@ -98,6 +98,7 @@ if (input) {
 
 const article = document.querySelector('article')
 if (article?.querySelector('.glossary-link') && 'showPopover' in HTMLElement.prototype) {
+  const footer = document.querySelector('footer')
   const card = element('div','definition-card')
   card.popover = 'auto'
   card.setAttribute('role', 'dialog')
@@ -116,9 +117,10 @@ if (article?.querySelector('.glossary-link') && 'showPopover' in HTMLElement.pro
     if (!active) return
     const rect = active.getBoundingClientRect()
     const top = (menu?.offsetHeight || 0) + 12
-    if (rect.bottom < top - 12 || rect.top > innerHeight) return card.hidePopover()
+    const bottom = footer.getBoundingClientRect().top
+    if (rect.bottom < top - 12 || rect.top > bottom) return card.hidePopover()
     const above = rect.top - top - 8
-    const below = innerHeight - rect.bottom - 20
+    const below = bottom - rect.bottom - 20
     card.style.maxHeight = Math.floor(Math.max(above, below)) + 'px'
     const left = rect.left + (rect.width - card.offsetWidth) / 2
     card.style.left = Math.max(12, Math.min(left, root.clientWidth - card.offsetWidth - 12)) + 'px'

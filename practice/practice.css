@@ -111,7 +111,7 @@ article .reading summary {font-size: 14px; padding: 5px 0; font-weight: 500; col
 .reading blockquote p + p {margin-top: .9em}
 section + section {border-top: 1px solid var(--line); padding-top: 26px; margin-top: 26px}
 @media (max-width: 1260px) {
-  .reader {margin-left: max(224px, (100% - 721px) / 2)}
+  .reader {margin-left: max(224px, (100% - var(--page-width)) / 2)}
   .intro {margin-bottom: 28px}
   aside {right: calc(100% + 30px)}
 }

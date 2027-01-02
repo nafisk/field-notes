@@ -80,13 +80,21 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers. The last row opens Engineering articles.
 
+## Page width
+
+The shared `--page-width` in [style.css](../assets/style.css) caps the centered column at 721px. Narrow screens keep their side padding. The homepage sets its own 748px limit. To change one page, set the property on its `main` element in the page stylesheet. For example, `.reader:has(#engineering) {--page-width: 800px}` widens only the engineering archive. Leave scrolling on the document so the wheel and trackpad work in the margins.
+
 ## Engineering articles
 
 The archive starts with Anthropic, Baseten and OpenAI. Open the publisher button to change the search field from articles to publishers. **Selected** narrows the list to checked names. **Apply** saves the selection in this browser. **Cancel** and Escape discard edits. **Restore defaults** selects the original three. Use **Clear selection** and then **Select all** to browse the whole directory.
 
-[The directory](../assets/publishers.json) is a local snapshot of [Peter Cooper’s community feed list](https://github.com/peterc/engblogs/blob/master/engblogs.opml), reviewed on January 2, 2027. Its 406 feeds include OpenAI, where Field Notes uses the engineering feed. Anthropic and Baseten add two listing readers. The directory does not import upstream changes automatically.
+Select the publisher beside an article to browse just that publisher without changing saved preferences. **Back to filters**, browser Back, or selecting the same publisher again restores the prior selection, search, and expanded years.
 
-For a new publisher, set the name, HTTPS RSS or Atom URL in `feed`, allowed article URL prefix in `articles` and a hex `color`. Use `also` for reviewed alternate article hostnames and `default` for the initial selection. Directory colors combine brand colors with assigned swatches for other sources. Only repository changes can add feeds.
+[The directory](../assets/publishers.json) started with [Peter Cooper’s community feed list](https://github.com/peterc/engblogs/blob/master/engblogs.opml), reviewed on January 2, 2027. Field Notes also includes independently verified feeds and uses the engineering feeds for OpenAI and Datadog. Anthropic and Baseten add two listing readers. The directory does not import upstream changes automatically.
+
+To add a short reading prompt, set the optional `note` field on an article in the [offline list](../assets/engineering.json). The archive matches notes by article URL, so a refresh or change in sort order keeps each prompt with its article. Notes appear on hover or keyboard focus and stay visible on touchscreens.
+
+For a new publisher, set the name, HTTPS RSS or Atom URL in `feed`, allowed article URL prefix in `articles` and a hex `color`. Use `also` for reviewed alternate article hostnames and `default` for the initial selection. Keep the original brand color in the directory. The [archive stylesheet](../assets/engineering.css) adjusts lightness and chroma in OKLCH for both labels and dots. Only repository changes can add feeds.
 
 [The Pages workflow](../.github/workflows/pages.yml) schedules updates at minute 17 every four hours UTC and also refreshes on main builds. Pull requests run fixture tests without crawling publishers. The refresh restores the prior public archive, sends conditional feed requests when possible and saves article metadata, timestamps and cache validators. A failed source keeps its saved articles. A failed archive restore or a complete outage stops publication. A first fetch can only recover history still offered by each publisher. The reader makes one same-origin archive request and never contacts publishers until the reader opens an article.
 

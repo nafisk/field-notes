@@ -16,6 +16,7 @@
   size-adjust: 102%;
 }
 :root {
+  --page-width: 721px;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.65 Geist, "Geist Fallback", system-ui, sans-serif;
@@ -27,13 +28,13 @@ body {margin: 0; padding: 0 clamp(16px, 4vw, 36px)}
 main {
   display: flex;
   flex-direction: column;
-  max-width: 748px;
+  max-width: var(--page-width);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 56px 0 24px;
+  padding-top: 56px;
 }
-.reader {max-width: 721px}
+.home {--page-width: 748px}
 h1, h2, h3 {line-height: 1.25; font-weight: 650; letter-spacing: -.02em}
 a {color: var(--accent)}
 a, u {text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-skip-ink: auto}
@@ -62,7 +63,19 @@ header, footer {display: flex; gap: 16px; align-items: center; justify-content: 
 .number {color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums}
 .back {font-size: 14px}
 .layout, .home ol:has(li:not([hidden])), #empty {margin-bottom: 36px}
-footer {margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px}
+footer {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 max(24px, env(safe-area-inset-bottom));
+  flex-wrap: wrap;
+  color: var(--muted);
+  background: var(--paper);
+  font-size: 13px;
+}
+@media screen {
+  html {scroll-padding-bottom: max(4rem, calc(3rem + env(safe-area-inset-bottom)))}
+  footer {position: sticky; bottom: 0; z-index: 1}
+}
 .blood {color: var(--blood); font-weight: 700; white-space: nowrap; text-decoration: none}
 .blood svg {width: .74em; height: 1.06em; vertical-align: -.1em; margin-right: .3em}
 .blood:is(:hover, :focus-visible) {text-decoration: underline}
@@ -235,6 +248,7 @@ th {background: var(--soft)}
 }
 @media(max-width: 670px) {
   main {padding-top: 28px}
+  footer {padding: 5px 0 max(6px, env(safe-area-inset-bottom)); gap: 2px 8px; line-height: 1.5}
   .home input {font-size: 16px}
   .home ol {column-gap: 12px}
   .row {padding: 7px 0}

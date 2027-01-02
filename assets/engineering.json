@@ -3,66 +3,77 @@
     "source": "Baseten",
     "date": "2026-12-22",
     "title": "How we build (and build for) internal agents at Baseten",
+    "note": "What do you learn by using your own agents every day?",
     "url": "https://www.baseten.co/blog/how-we-build-and-build-for-internal-agents-at-baseten/"
   },
   {
     "source": "OpenAI",
     "date": "2026-12-18",
     "title": "How we built Intelligent UI in ChatGPT",
+    "note": "How does ChatGPT decide when a visual answer would be more useful than text?",
     "url": "https://openai.com/index/how-we-built-intelligent-ui/"
   },
   {
     "source": "Anthropic",
     "date": "2026-11-25",
     "title": "Migrating our Messages API to Rust",
+    "note": "How do you switch languages while the API is still taking traffic?",
     "url": "https://www.anthropic.com/research/migrating-api-to-rust"
   },
   {
     "source": "OpenAI",
     "date": "2026-11-19",
     "title": "How OpenAI’s Performance Factory keeps ChatGPT fast",
+    "note": "How do you spot a slowdown before users notice it?",
     "url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/"
   },
   {
     "source": "Baseten",
     "date": "2026-11-19",
     "title": "Deferred tool loading: Make your agent 62.5% cheaper without changing your model or harness",
+    "note": "What if an agent loaded tools only when it needed them?",
     "url": "https://www.baseten.co/blog/deferred-tool-loading-without-changing-model-harness/"
   },
   {
     "source": "OpenAI",
     "date": "2026-11-18",
     "title": "Inside the Codex sandbox",
+    "note": "Which files can a coding agent touch, and what keeps the rest out of reach?",
     "url": "https://openai.com/index/inside-the-codex-sandbox/"
   },
   {
     "source": "Anthropic",
     "date": "2026-11-13",
     "title": "Building strong safety evaluations",
+    "note": "How do you tell whether a safety test measures the right behavior?",
     "url": "https://www.anthropic.com/research/building-strong-safety-evaluations"
   },
   {
     "source": "Anthropic",
     "date": "2026-11-06",
     "title": "The components of agent memory",
+    "note": "What should an agent remember, and when should it forget?",
     "url": "https://www.anthropic.com/research/components-of-agent-memory"
   },
   {
     "source": "Baseten",
     "date": "2026-11-05",
     "title": "The two AI gateway patterns in production inference",
+    "note": "Where should you route a request when several models could handle it?",
     "url": "https://www.baseten.co/blog/ai-gateways-production-inference/"
   },
   {
     "source": "OpenAI",
     "date": "2026-11-02",
     "title": "Scaling Git at OpenAI",
+    "note": "How do you keep Git fast as a repository grows?",
     "url": "https://openai.com/index/scaling-git-at-openai/"
   },
   {
     "source": "Baseten",
     "date": "2026-11-01",
     "title": "New MCP and skill for coding agents to use Baseten",
+    "note": "How can a coding agent deploy a model without leaving the editor?",
     "url": "https://www.baseten.co/blog/new-mcp-and-skill-for-coding-agents-to-use-baseten/"
   },
   {

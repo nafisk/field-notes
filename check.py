@@ -82,7 +82,8 @@ class Page(HTMLParser):
         assert f"<style>{css}{extra}</style>" in self.text and prefix + font in css
         assert not any(a.get("rel") == "stylesheet" or a.get("as") == "font" for _, a in self.tags)
         assert sum(t == "h1" for t, _ in self.tags) == 1
-        assert "<footer>" in self.text and "© 2026 Nafis Khan" in self.text
+        assert self.text.count("<footer>") == 1 and "© 2026 Nafis Khan" in self.text
+        assert '<a href="#top">Back to top ↑</a>' in self.text
         for _, attrs in self.tags:
             for key in ("href", "src"):
                 if key not in attrs:
@@ -122,7 +123,6 @@ def check_guide(guide):
     assert f'<html data-revision="{revision}"' in guide.text
     sections = [a["id"] for t, a in guide.tags if t == "h2"]
     assert guide.sections == [f"#{heading}" for heading in sections] * 2, guide.url
-    assert '<a href="#top">' in guide.text
     assert not any(t == "code" and a.get("class") in {"language-mermaid", "language-excalidraw", "language-math"}
                    for t, a in guide.tags), guide.url
     diagrams, mobile = guide.diagrams, guide.mobile
