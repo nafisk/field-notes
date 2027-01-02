@@ -22,6 +22,13 @@ on:
       - 'practice/**'
       - .github/workflows/pages.yml
   workflow_dispatch:
+  schedule:
+    - cron: '17 */4 * * *'
+
+# Serialize publications so a delayed refresh cannot replace a newer site.
+concurrency:
+  group: field-notes-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -29,7 +36,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +59,12 @@ jobs:
           npm ci --prefix diagrams --ignore-scripts --no-fund --no-audit
           npm --prefix diagrams test
           npm --prefix diagrams run build
+          python3 check.py
+      - name: Refresh engineering feeds and retain article history
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          node diagrams/engineering.mjs --refresh
+          test -s dist/engineering/posts.json
           python3 check.py
       - name: Retain recently replaced diagrams for cached guides
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

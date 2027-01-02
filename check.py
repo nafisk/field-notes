@@ -192,6 +192,22 @@ for name, source in publishers.items():
     assert source["articles"].startswith("https://") and source["articles"].endswith("/")
     assert source.get("feed", source.get("listing", "")).startswith("https://")
 assert all(p["url"].startswith(publishers[p["source"]]["articles"]) for p in posts)
+assert {name for name, source in publishers.items() if source.get("default")} == {"Anthropic", "Baseten", "OpenAI"}
+snapshot = "engineering/posts.json"
+if snapshot in files:
+    from datetime import date, datetime
+    expected.add(snapshot)
+    archive = json.loads((root / snapshot).read_text())
+    datetime.fromisoformat(archive["updated"].replace("Z", "+00:00"))
+    assert set(archive["stale"]) <= publishers.keys()
+    assert archive["posts"] and archive["posts"] == sorted(archive["posts"], key=lambda p: p["date"], reverse=True)
+    for item in archive["posts"]:
+        url = urlsplit(item["url"])
+        assert item["source"] in publishers and item["title"].strip()
+        assert url.scheme == "https" and url.hostname and not url.username and not url.password
+        publisher = publishers[item["source"]]
+        assert item["url"].startswith(publisher["articles"]) or url.hostname in publisher.get("also", [])
+        date.fromisoformat(item["date"])
 course_rows = [prefix + c["topics"][0]["slug"] + ".html" for c in courses]
 assert [r for r in routes if r.endswith(".html")] == course_rows
 routes = [r for r in routes if not r.endswith(".html")]

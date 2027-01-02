@@ -31,3 +31,17 @@ test('RSS and Atom preserve older entries when the publisher rotates its feed', 
   assert.deepEqual(mergeFeed([older,newer],[edited]), [older,{...edited,url:newer.url}])
   assert.throws(() => mergeFeed([older],[]), /Empty feed/)
 })
+
+test('the feed directory contains at least 406 feeds and only three initial selections', async () => {
+  const {readFile} = await import('node:fs/promises')
+  const {publicURL} = await import('./feed.mjs')
+  const directory = JSON.parse(await readFile(new URL('../assets/publishers.json', import.meta.url)))
+  const names = Object.keys(directory)
+  assert.deepEqual(names.filter(name => directory[name].default), ['Anthropic','Baseten','OpenAI'])
+  const feeds = Object.values(directory).filter(source => source.feed).map(source => source.feed)
+  assert.equal(new Set(feeds).size, feeds.length)
+  assert(feeds.length >= 406 && feeds.every(url => publicURL(new URL(url))))
+  for (const url of ['http://example.org','https://localhost/', 'https://192.168.0.1', 'https://[::1]', 'https://example.org:8080']) {
+    assert(!publicURL(new URL(url)))
+  }
+})

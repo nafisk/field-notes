@@ -2,46 +2,66 @@
 #engineering :where(button,input) {font: inherit; color: inherit; border: 0; padding: 0; background: none}
 #engineering button, #engineering summary {cursor: pointer}
 #engineering button:hover, #engineering button:focus-visible {color: var(--accent)}
-#engineering input[type=search], #engineering summary {
-  font-size: 14px; min-width: 0; height: 38px; padding: 6px 11px;
-  border: 1px solid var(--line); border-radius: 5px; color: var(--ink)
+#engineering [hidden] {display:none}
+#engineering .archive-status {font-size:14px;color:var(--muted)}
+#engineering .filters {position:relative;margin-top:20px}
+#engineering .archive-bar {display:flex;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#engineering .picker,#engineering .search {
+  display:flex;align-items:center;gap:9px;min-width:0;padding:0 12px;height:40px;border:1px solid var(--line);
+  font-size:14px;border-radius:7px;background:var(--paper);color:var(--ink)
 }
-#engineering input[type=search]:focus {outline: 1px solid var(--accent); outline-offset: 0}
-#engineering :where(input)::placeholder {color: var(--muted)}
-#engineering :where(.archive-status,.archive-meta,.picker-foot,.archive-bar,.year) {
-  display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px
+#engineering .picker {max-width:48%;font-weight:500;transition:background .12s}
+#engineering .picker:hover,#engineering .picker[aria-expanded=true] {background:var(--soft);color:var(--ink)}
+#engineering .picker[aria-expanded=true] svg {transform:rotate(180deg)}
+#engineering .swatches {display:flex;padding-left:4px}
+#engineering .swatches .dot {width:12px;height:12px;margin-left:-4px;box-shadow:0 0 0 1.5px var(--paper)}
+#engineering .caption {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#engineering .archive-bar svg {color:var(--muted);flex:none}
+#engineering .search {flex:1;cursor:text}
+#engineering .search:focus-within {border-color:var(--accent)}
+#engineering .search input {width:100%;height:100%;outline:0;min-width:0}
+#engineering .search input::placeholder {color:var(--muted)}
+#engineering #directory {
+  position:absolute;z-index:4;top:48px;left:0;right:0;border:1px solid var(--line);
+  background:var(--paper);border-radius:10px;box-shadow:0 14px 44px #0009;
+  padding:0 14px;font-size:14px
 }
-#engineering :is(.archive-status,.archive-meta) {flex-wrap: wrap; row-gap: 5px}
-#engineering .archive-status {font-size: 14px}
-#engineering .refresh {margin-left: auto; color: var(--accent)}
-#engineering .refresh:disabled {cursor: wait; color: var(--muted)}
-#engineering .archive-bar {position: relative; margin: 22px 0 0; padding-bottom: 14px; border-bottom: 1px solid var(--line)}
-#engineering .query {flex: 1}
-#engineering .picker {width: 202px}
-#engineering summary {display: flex; align-items: center; gap: 8px; justify-content: space-between; user-select: none}
-#engineering summary::-webkit-details-marker {display: none}
-#engineering summary > span, #engineering .name {white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
-#engineering summary svg {flex: none; color: var(--muted)}
-#engineering summary:hover, #engineering .picker[open] summary {background: var(--soft); border-color: var(--muted)}
-#engineering .picker[open] svg {transform: rotate(180deg)}
-#engineering .choices {
-  position: absolute; z-index: 3; top: 44px; left: 0; width: min(320px,100%); padding: 10px;
-  background: var(--soft); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 36px #0007;
-  color: var(--ink); font-size: 14px
+#engineering :where(.directory-tools,.picker-foot,.archive-meta,.year) {
+  display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px
 }
-#engineering .choices input[type=search] {width: 100%; background: var(--paper); margin-bottom: 6px}
-#engineering .choices :where(label:not([hidden]), .all) {display: flex; gap: 10px; width: 100%; align-items: center; padding: 8px; cursor: pointer; border-radius: 4px}
-#engineering .choices :is(label,.all):hover {background: var(--line)}
-#engineering .all[aria-pressed=true] {color: var(--accent)}
-#engineering .all[aria-pressed=true]::after {content: "✓"; margin-left: auto}
-#engineering .options {max-height: min(276px,38svh); overflow: auto; overscroll-behavior: contain}
-#engineering .options:not(:has(label:not([hidden])))::after {content: "No matching publishers"; display: block; padding: 10px; color: var(--muted)}
-#engineering .options small {margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums}
-#engineering .options input {margin: 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer}
-#engineering .picker-foot {margin: 7px 0 0; padding: 9px 8px 0; border-top: 1px solid var(--line); justify-content: space-between}
-#engineering .done, #engineering .archive-meta > button {color: var(--accent)}
-#engineering .dot {display:inline-block; flex:none; width:8px; height:8px; border-radius:50%; background:var(--brand)}
-#engineering summary .dot {margin-right: 8px; vertical-align: 1px}
+#engineering .directory-tools {border-bottom:1px solid var(--line)}
+#engineering .directory-tools button {padding:12px 0;white-space:nowrap}
+#engineering .directory-tools span {margin-left:3px;font-size:12px;font-variant-numeric:tabular-nums}
+#engineering .directory-tools [aria-pressed=true] {box-shadow:inset 0 -2px var(--accent);color:var(--accent)}
+#engineering .bulk {margin-left:auto}
+#engineering .options {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;overflow-y:auto;overscroll-behavior:contain;
+  max-height:min(300px,42svh);padding:10px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent
+}
+#engineering .options label {
+  display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;padding:9px 10px;
+  border-radius:6px;line-height:1.35;transition:background .1s
+}
+#engineering .options label:has(:checked) {background:color-mix(in srgb,var(--accent) 9%,var(--paper))}
+#engineering .options label:hover {background:var(--soft)}
+#engineering .options label:has(:focus-visible) {outline:1px solid var(--accent);outline-offset:-1px}
+#engineering .name {overflow-wrap:anywhere}
+#engineering .options small {margin-left:auto;white-space:nowrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#engineering .options input {
+  appearance:none;order:1;flex:none;display:grid;place-items:center;margin:0;
+  border:1px solid color-mix(in srgb,var(--line),var(--muted) 28%);border-radius:5px;width:17px;height:17px;cursor:pointer
+}
+#engineering .options input:checked {background:var(--accent);border-color:var(--accent)}
+#engineering .options input:checked::before {content:'';width:8px;height:4px;border:solid var(--paper);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#engineering .picker-foot {padding:11px 0;border-top:1px solid var(--line)}
+#engineering .defaults {margin-right:auto}
+#engineering .apply {background:var(--accent);color:var(--paper);font-weight:600;padding:6px 17px;border-radius:6px}
+#engineering .apply:disabled {opacity:.5;cursor:default}
+#engineering .apply:hover {color:var(--paper);filter:brightness(1.08)}
+#engineering .archive-meta > button, #engineering .more {color:var(--accent)}
+#engineering .more {margin-bottom:14px;font-size:14px}
+#engineering .dot {display:inline-block; flex:none; width:8px; height:8px; border-radius:50%}
+#engineering .archive-meta {flex-wrap:wrap;row-gap:5px}
 #engineering .archive-meta {padding: 10px 0 5px}
 #engineering nav:not([hidden]) {display: flex; gap: 14px; margin-left: auto; flex-wrap: wrap; font-variant-numeric: tabular-nums}
 #engineering .year {justify-content: space-between; margin: 24px 0 15px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-top: 18px; letter-spacing: 0; color: var(--accent); font: 600 13px/1.4 ui-monospace, monospace}
@@ -61,9 +81,12 @@
 #engineering .source:hover {text-decoration: underline; text-underline-offset: 3px}
 #engineering .empty {color: var(--muted)}
 @container (max-width: 565px) {
-  #engineering .archive-bar {flex-wrap: wrap; gap: 8px}
-  #engineering .picker {width: min(48%,195px)}
-  #engineering .choices {top: 44px}
+  #engineering .options {grid-template-columns:1fr}
+  #engineering .picker {gap:6px;padding:0 8px}
+  #engineering .search {padding:0 8px;gap:6px}
+  #engineering .search svg {display:none}
+  #engineering #directory {padding:0 10px}
+  #engineering .directory-tools, #engineering .picker-foot {gap:10px;font-size:12px}
   #engineering .month {display: block}
   #engineering .month h3 {display: flex; justify-content: space-between; top: 0; z-index: 1; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--line)}
   #engineering ol {border: 0}
@@ -74,6 +97,9 @@
   #engineering input[type=search] {font-size: 16px}
 }
 @container (max-width: 365px) {
-  #engineering .picker {width: 100%}
+  #engineering .swatches {display:none}
+  #engineering .picker {font-size:13px}
+  #engineering .search input {font-size:14px}
+  #engineering .directory-tools span {display:none}
   #engineering nav:not([hidden]) {margin: 0; width: 100%}
 }
