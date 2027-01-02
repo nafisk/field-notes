@@ -219,15 +219,11 @@ function render() {
         if (!shown || post.period !== entries[shown - 1].period) {
           const section = element('section','month')
           const title = element('h3','',post.period)
-          const total = entries.filter(p => p.period === post.period).length
-          title.append(element('span','',year + ' · ' + number.format(total)))
+          title.append(element('span','',year))
           section.append(title,element('ol'))
           months.append(section)
         }
         const row = element('li')
-        const day = element('time','',post.date.slice(-2))
-        day.dateTime = post.date
-        day.title = post.date
         const link = element('a','',post.title)
         link.href = post.url
         link.target = '_blank'
@@ -241,7 +237,7 @@ function render() {
           choose(only ? defaults : [post.source])
           picker.focus({preventScroll:true})
         }
-        row.append(day,link,source)
+        row.append(link,source)
         months.lastElementChild.lastElementChild.append(row)
         shown++
       }

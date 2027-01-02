@@ -74,10 +74,9 @@
 #engineering .month h3 {position: sticky; top: 18px; align-self: start; margin: 0; padding-top: 8px; font-size: 14px}
 #engineering .month h3 span {display: block; margin-top: 3px; letter-spacing: 0}
 #engineering ol {margin: 0; padding: 0; border-left: 1px solid var(--line); list-style: none}
-#engineering li {position: relative; display: grid; grid-template-columns: 40px 1fr 104px; align-items: baseline; gap: 14px; padding: 8px 0; line-height: 1.45}
+#engineering li {position: relative; display: grid; grid-template-columns: minmax(0,1fr) 104px; align-items: baseline; gap: 14px; padding: 8px 0 8px 18px; line-height: 1.45}
 #engineering li::before {content: ''; position: absolute; top: 16px; left: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--line)}
 #engineering li:is(:hover,:focus-within)::before {background: var(--accent)}
-#engineering time {font: 12px ui-monospace, monospace; text-align: right; color: var(--muted)}
 #engineering li a {color: var(--ink); text-decoration: none; overflow-wrap: anywhere}
 #engineering li a:is(:hover,:focus-visible) {color: var(--accent); text-decoration: underline}
 #engineering .source {display: flex; gap: 7px; align-items: center; color: color-mix(in srgb,var(--brand) 70%,white); font-size: 13px; text-align: left; overflow-wrap: anywhere}
@@ -93,10 +92,9 @@
   #engineering .month {display: block}
   #engineering .month h3 {display: flex; justify-content: space-between; top: 0; z-index: 1; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--line)}
   #engineering ol {border: 0}
-  #engineering li {grid-template-columns: auto 1fr; padding: 10px 0; gap: 4px 12px; border-bottom: 1px solid var(--soft)}
+  #engineering li {grid-template-columns: minmax(0,1fr); padding: 10px 0; gap: 4px; border-bottom: 1px solid var(--soft)}
   #engineering li::before {display: none}
-  #engineering .source {grid-area: 1/2; justify-self: start}
-  #engineering li a {grid-area: 2/1/3/3}
+  #engineering .source {grid-row: 1; justify-self: start}
   #engineering input[type=search] {font-size: 16px}
 }
 @container (max-width: 365px) {
