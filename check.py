@@ -15,14 +15,17 @@ files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 expected = {"index.html", "assets/OFL.txt", "sw.js"}
 practice = root.parent / "practice"
 courses = json.loads((practice / "public.json").read_text())
+common = (root.parent / "assets/common.js").read_bytes() + b"\n"
 if courses:
     script, = [f for f in files if re.fullmatch(r"assets/practice\.[0-9a-f]{12}\.js", f)]
-    assert (root / script).read_bytes() == (practice / "practice.js").read_bytes()
+    assert (root / script).read_bytes() == common + (practice / "practice.js").read_bytes()
     expected.add(script)
 assert (root / "sw.js").read_bytes() == (root.parent / "assets/sw.js").read_bytes()
 for name, suffix in [("reader", "js"), ("engineering", "js"), ("geist-latin", "woff2"), ("favicon", "png")]:
     matches = [f for f in files if re.fullmatch(rf"assets/{name}\.[0-9a-f]{{12}}\.{suffix}", f)]
     assert len(matches) == 1, matches
+    if suffix == "js":
+        assert (root / matches[0]).read_bytes() == common + (root.parent / "assets" / (name + ".js")).read_bytes()
     expected.update(matches)
 favicon = next(path for path in expected if path.endswith(".png"))
 assert (root / favicon).read_bytes() == (root.parent / "assets/favicon.png").read_bytes()

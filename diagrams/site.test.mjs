@@ -387,6 +387,8 @@ async function checkNavigation(t, cwd) {
   await page.getByRole('navigation', {name:'Jump to year'}).getByRole('button').last().click()
   assert(await stream.evaluate(el => el.scrollTop > 0))
   assert.equal((await picker.boundingBox()).y, pickerTop)
+  await page.keyboard.press('/')
+  assert(await field.evaluate(el => el === document.activeElement))
   await field.fill('codex')
   assert.equal(await stream.evaluate(el => el.scrollTop), 0)
   await picker.click()

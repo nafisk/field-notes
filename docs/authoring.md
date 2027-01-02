@@ -90,6 +90,19 @@ For a new publisher, set the name, HTTPS RSS or Atom URL in `feed`, allowed arti
 
 [The Pages workflow](../.github/workflows/pages.yml) schedules updates at minute 17 every four hours UTC and also refreshes on main builds. Pull requests run fixture tests without crawling publishers. The refresh restores the prior public archive, sends conditional feed requests when possible and saves article metadata, timestamps and cache validators. A failed source keeps its saved articles. A failed archive restore or a complete outage stops publication. A first fetch can only recover history still offered by each publisher. The reader makes one same-origin archive request and never contacts publishers until the reader opens an article.
 
+[Refresh settings](../diagrams/refresh.mjs) control timeouts, parallel requests, redirects, size limits and retries. Transient failures get up to three attempts per request, with exponential backoff and random jitter. A server delay of ten seconds or longer defers that request until the next run. Permanent HTTP errors, unsafe URLs and malformed feeds fail immediately.
+
+Each run summarizes refreshed, recovered, unavailable and cached publishers in GitHub Actions. The only persistent log is [feed-errors.jsonl on the feed-history branch](https://github.com/nafisk/field-notes/blob/feed-history/feed-errors.jsonl). Each failed publisher adds one JSON line with the UTC timestamp, publisher and final error. A failed restore uses `Archive` as the publisher. A retry that succeeds leaves no entry. The isolated history job has repository write access and appends only when failures exist, including when publication stops. The build has read access. No alerts or issues are created.
+
+To inspect the last ten failures without changing your checkout, run
+
+```sh
+git fetch origin feed-history
+git show FETCH_HEAD:feed-errors.jsonl | tail -n 10
+```
+
+Local refreshes append to `target/feed-errors.jsonl` and leave GitHub alone.
+
 After building the site, use Node 24 or later and the installed Chrome browser for a local test.
 
 ```sh
@@ -101,6 +114,10 @@ node diagrams/engineering.mjs
 Open [the local archive](http://127.0.0.1:4178/field-notes/engineering/). The server listens only on loopback. The refresh writes `dist/engineering/posts.json` and keeps a local copy at `target/archive.json`. After a rebuild, copy the saved file back into place to reuse it without another crawl. The bundled [seed](../assets/engineering.json) remains available offline.
 
 The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
+
+## Shared page behavior
+
+[The site builder](../main.blood) uses `register` to number and link homepage entries for guides, courses and the archive. The `client_script` helper includes [common browser functions](../assets/common.js) in each fingerprinted script, keeping local file previews self-contained. Use `bindSearch` for the slash and Escape shortcuts, `dismissOnBlur` for focus leaving a panel and `emptyMessage` for search status. The browser storage helpers preserve existing quiz and publisher keys. Each page validates its saved data and chooses its own fallback.
 
 ## How the build works
 

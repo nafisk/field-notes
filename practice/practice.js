@@ -17,10 +17,8 @@ let state = load()
 function load() {
   try {
     // Read older progress once. Leave the old keys intact for rollback.
-    const data = localStorage.getItem(storageKey)
-      ?? localStorage.getItem('nguides:practice:v2:' + scope)
-      ?? (course === 'Agentic System Design' ? localStorage.getItem('nguides:practice:v1:' + topic) : null)
-    const prior = JSON.parse(data)
+    const prior = readSaved(storageKey, 'nguides:practice:v2:' + scope,
+      course === 'Agentic System Design' ? 'nguides:practice:v1:' + topic : null)
     if (!prior?.answers) return emptyState()
     const active = emptyState()
     for (const id of ids) {
@@ -49,8 +47,7 @@ function load() {
 }
 
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(state)) }
-  catch { saved = false }
+  if (!writeSaved(storageKey, state)) saved = false
 }
 
 function status(q) {

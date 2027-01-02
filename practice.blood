@@ -32,15 +32,14 @@ priv struct Course {
 }
 
 priv fn add_practice(mut site: web.build.Site, theme: Theme, mut rows: Vec<IndexRow>, courses: [Course]) -> () needs { std.sys.Fs } fails { GuideError, std.sys.IoError, std.Malformed } {
-    let js = site.add_asset("practice.js", "practice/practice.js")?
+    let js = client_script(mut site, "practice", "practice")?
     let css = std.sys.Fs.read_text("practice/practice.css")?
     for i in 0..courses.len() {
-        let row = add_course(mut site, theme, courses[i], js, css, rows.len())?
-        rows.push(move row)
+        add_course(mut site, theme, courses[i], js, css, mut rows)?
     }
 }
 
-priv fn add_course(mut site: web.build.Site, theme: Theme, course: Course, js: str, css: str, index: u64) -> IndexRow fails { GuideError } {
+priv fn add_course(mut site: web.build.Site, theme: Theme, course: Course, js: str, css: str, mut rows: Vec<IndexRow>) -> () fails { GuideError } {
     if course.topics.is_empty() { fail GuideError { message: "Empty practice course" } }
     let title = "${course.title} Multiple Choice"
     let home = page_link(site, "/")
@@ -67,7 +66,7 @@ priv fn add_course(mut site: web.build.Site, theme: Theme, course: Course, js: s
             practice_page(mut v, home, title, course, links, i)
         }
     }
-    IndexRow { number: display_number(index), title: move title, href: links[0].clone() }
+    register(mut rows, title, links[0])
 }
 
 priv fn practice_page(mut v: web.View<()>, home: str, title: str, course: Course, links: [str], active: u64) {

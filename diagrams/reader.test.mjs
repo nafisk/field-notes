@@ -3,10 +3,12 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { chromium } from 'playwright-core'
 
+const asset = file => readFile(new URL('../assets/' + file, import.meta.url), 'utf8')
+const script = await asset('common.js') + '\n' + await asset('reader.js')
+
 test('hover and focus fetch only the guide HTML once and respect Save-Data', async t => {
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
   t.after(() => browser.close())
-  const script = await readFile(new URL('../assets/reader.js', import.meta.url), 'utf8')
   const page = await browser.newPage()
   const requests = []
   await page.route('https://example.test/**', route => {
@@ -37,8 +39,6 @@ test('hover and focus fetch only the guide HTML once and respect Save-Data', asy
 
 test('saved pages skip requests until expiry and guide updates preserve the visible paragraph', async t => {
   const { createServer } = await import('node:http')
-  const asset = file => readFile(new URL('../assets/' + file, import.meta.url))
-  const script = await asset('reader.js')
   const worker = await asset('sw.js')
   const css = await asset('theme.css') + await asset('style.css')
   const url = '/field-notes/sample/'

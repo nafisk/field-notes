@@ -6,7 +6,7 @@ const names = Object.keys(publishers).sort((a,b) => a.localeCompare(b))
 const preference = 'field-notes:publishers'
 let selected = new Set(defaults)
 try {
-  const saved = JSON.parse(localStorage.getItem(preference))
+  const saved = readSaved(preference)
   if (Array.isArray(saved) && saved.length && saved.every(name => names.includes(name))) selected = new Set(saved)
 } catch {}
 let draft
@@ -56,13 +56,6 @@ const years = find('nav')
 document.querySelector('footer a[href="#top"]')?.addEventListener('click', () => { stream.scrollTop = 0 })
 const number = new Intl.NumberFormat('en-US')
 let query = ''
-
-function element(tag, cls, label) {
-  const el = document.createElement(tag)
-  if (cls) el.className = cls
-  if (label !== undefined) el.textContent = label
-  return el
-}
 
 function dot(name) {
   const el = element('span','dot')
@@ -116,7 +109,7 @@ function showOptions() {
     row.append(input, dot(name), element('span','name',name), count)
     rows.append(row)
   }
-  if (!matches.length) rows.append(element('p','empty',term ? 'No matching publishers.' : 'No publishers selected.'))
+  if (!matches.length) rows.append(emptyMessage(term ? 'No matching publishers.' : 'No publishers selected.'))
   options.replaceChildren(rows)
   options.scrollTop = 0
   find('.browse span').textContent = names.length
@@ -127,7 +120,7 @@ function showOptions() {
 
 function choose(sources) {
   selected = new Set(sources)
-  try { localStorage.setItem(preference, JSON.stringify([...selected])) } catch {}
+  writeSaved(preference, [...selected])
   render()
 }
 
@@ -156,9 +149,8 @@ filters.onkeydown = event => {
 document.addEventListener('pointerdown', event => {
   if (draft && !filters.contains(event.target)) edit(false)
 })
-filters.addEventListener('focusout', event => {
-  if (draft && event.relatedTarget && !filters.contains(event.relatedTarget)) {
-    const target = event.relatedTarget
+dismissOnBlur(filters, target => {
+  if (draft) {
     edit(false)
     target.focus({preventScroll:true})
   }
@@ -168,11 +160,11 @@ reset.onclick = () => {
   choose(defaults)
   search.focus()
 }
-search.oninput = () => {
+bindSearch(search, () => {
   if (draft) return showOptions()
   query = search.value
   render()
-}
+})
 
 function setPosts(records) {
   counts = new Map()
@@ -204,7 +196,7 @@ function render() {
   stream.scrollTop = 0
   stream.replaceChildren()
   years.replaceChildren()
-  if (!visible.length) stream.append(element('p','empty',query ? 'No articles match these filters.' : 'No saved articles for these publishers yet.'))
+  if (!visible.length) stream.append(emptyMessage(query ? 'No articles match these filters.' : 'No saved articles for these publishers yet.'))
   // Keep small selections complete and preview older years on broad searches.
   let remaining = visible.length <= 240 ? visible.length : 120
   for (const [year, entries] of Object.entries(Object.groupBy(visible, p => p.date.slice(0,4))).reverse()) {

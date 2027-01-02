@@ -1,5 +1,6 @@
 // Feed URLs come from the reviewed directory. Validate every redirect and only
 // connect to public addresses, including when a feed changes its DNS records.
+import { policy, httpError, RefreshError } from './refresh.mjs'
 import { get } from 'node:https'
 import { lookup } from 'node:dns'
 import { BlockList, isIP } from 'node:net'
@@ -18,16 +19,16 @@ export function publicURL(url) {
     !/\.(localhost|internal|local)$/.test(url.hostname)
 }
 
-export async function download(raw, headers = {}, signal = AbortSignal.timeout(12000), redirects = 4) {
+export async function download(raw, headers = {}, signal = AbortSignal.timeout(policy.feedTimeout), redirects = policy.redirects) {
   const url = new URL(raw)
-  if (!publicURL(url)) throw Error('Invalid public HTTPS URL')
+  if (!publicURL(url)) throw new RefreshError('Invalid public HTTPS URL')
   const response = await new Promise((resolve, reject) => {
     get(url, {
       family:4, signal, headers:{'User-Agent':'FieldNotes/1.0 (+https://nafisk.github.io/field-notes/)', ...headers},
       lookup(host, options, done) {
         lookup(host, 4, (err, address) => {
           if (err) return done(err)
-          if (reserved.check(address)) return done(Error('Private address'))
+          if (reserved.check(address)) return done(new RefreshError('Private address'))
           done(null, address, 4)
         })
       }
@@ -40,13 +41,13 @@ export async function download(raw, headers = {}, signal = AbortSignal.timeout(1
     if (redirects && [301,302,303,307,308].includes(status) && meta.location) {
       return download(new URL(meta.location, url), {}, signal, redirects - 1)
     }
-    throw Error('HTTP ' + status)
+    throw httpError(status, meta['retry-after'])
   }
   let size = 0
   const chunks = []
   for await (const chunk of response) {
     size += chunk.length
-    if (size > 8 * 1024 * 1024) throw Error('Feed over 8 MiB')
+    if (size > policy.maxBytes) throw new RefreshError('Feed too large')
     chunks.push(chunk)
   }
   const validators = {}
