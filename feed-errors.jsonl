@@ -1,0 +1,60 @@
+{"at":"2027-01-02T18:03:09.569Z","publisher":"Alan Storm","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:10.704Z","publisher":"Avenue Code","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:10.777Z","publisher":"BenefitFocus","error":"Empty feed"}
+{"at":"2027-01-02T18:03:11.117Z","publisher":"Bigcommerce","error":"ERR_TLS_CERT_ALTNAME_INVALID"}
+{"at":"2027-01-02T18:03:11.310Z","publisher":"Axel Rauschmayer","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:11.479Z","publisher":"Chartbeat","error":"ERR_TLS_CERT_ALTNAME_INVALID"}
+{"at":"2027-01-02T18:03:12.826Z","publisher":"Docker","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:12.888Z","publisher":"Deezer","error":"HTTP 403"}
+{"at":"2027-01-02T18:03:12.941Z","publisher":"Dot Dev (.dev)","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:13.141Z","publisher":"Discord","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:13.609Z","publisher":"Elegant Code","error":"EPROTO"}
+{"at":"2027-01-02T18:03:14.243Z","publisher":"Evernote","error":"Empty feed"}
+{"at":"2027-01-02T18:03:14.537Z","publisher":"Envoy","error":"ENOTFOUND"}
+{"at":"2027-01-02T18:03:14.601Z","publisher":"Finn.no","error":"Empty feed"}
+{"at":"2027-01-02T18:03:15.626Z","publisher":"Hashnode","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:17.226Z","publisher":"Jeff Atwood","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:17.315Z","publisher":"James Long","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:18.198Z","publisher":"Jay Fields","error":"ECONNRESET"}
+{"at":"2027-01-02T18:03:18.476Z","publisher":"John Wittenauer","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:18.658Z","publisher":"Juri Strumpflohner","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:18.711Z","publisher":"JVM Weekly","error":"HTTP 403"}
+{"at":"2027-01-02T18:03:23.101Z","publisher":"Lambda the Ultimate","error":"ENOTFOUND"}
+{"at":"2027-01-02T18:03:24.654Z","publisher":"Microsoft Edge","error":"HTTP 301"}
+{"at":"2027-01-02T18:03:26.504Z","publisher":"Netflix","error":"Empty feed"}
+{"at":"2027-01-02T18:03:26.894Z","publisher":"New York Times","error":"Empty feed"}
+{"at":"2027-01-02T18:03:27.713Z","publisher":"MongoDB","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:29.102Z","publisher":"Nicolas Liochon","error":"ECONNRESET"}
+{"at":"2027-01-02T18:03:31.941Z","publisher":"Picnic Tech","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:32.119Z","publisher":"Rachel Kroll","error":"ENOTFOUND"}
+{"at":"2027-01-02T18:03:33.925Z","publisher":"AdRoll","error":"Request timed out"}
+{"at":"2027-01-02T18:03:34.251Z","publisher":"Reginald Braithwaite","error":"Feed too large"}
+{"at":"2027-01-02T18:03:34.265Z","publisher":"Replit","error":"Empty feed"}
+{"at":"2027-01-02T18:03:34.429Z","publisher":"RetailMeNot","error":"Empty feed"}
+{"at":"2027-01-02T18:03:34.881Z","publisher":"RisingStack","error":"No cached items for 304 response"}
+{"at":"2027-01-02T18:03:35.089Z","publisher":"Riot Games","error":"HTTP 504"}
+{"at":"2027-01-02T18:03:37.573Z","publisher":"Sift Science","error":"Invalid feed XML"}
+{"at":"2027-01-02T18:03:38.981Z","publisher":"Spotify","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:39.651Z","publisher":"Stephen Colebourne","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:41.034Z","publisher":"Target","error":"Empty feed"}
+{"at":"2027-01-02T18:03:41.625Z","publisher":"The Daily WTF","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:43.761Z","publisher":"Twitch","error":"Empty feed"}
+{"at":"2027-01-02T18:03:43.948Z","publisher":"Uber","error":"HTTP 404"}
+{"at":"2027-01-02T18:03:45.352Z","publisher":"Universe","error":"ENOTFOUND"}
+{"at":"2027-01-02T18:03:45.593Z","publisher":"Vanilla Java","error":"Invalid public HTTPS URL"}
+{"at":"2027-01-02T18:03:46.249Z","publisher":"Vena Solutions","error":"ENOTFOUND"}
+{"at":"2027-01-02T18:03:46.517Z","publisher":"Vimeo Engineering","error":"Empty feed"}
+{"at":"2027-01-02T18:03:47.794Z","publisher":"Buzzfeed","error":"Request timed out"}
+{"at":"2027-01-02T18:03:48.130Z","publisher":"Commercetools","error":"Request timed out"}
+{"at":"2027-01-02T18:03:49.182Z","publisher":"wingolog","error":"CERT_HAS_EXPIRED"}
+{"at":"2027-01-02T18:03:49.356Z","publisher":"XING","error":"HTTP 403"}
+{"at":"2027-01-02T18:03:51.464Z","publisher":"Grubhub Bytes","error":"Request timed out"}
+{"at":"2027-01-02T18:03:51.492Z","publisher":"Groupon","error":"Request timed out"}
+{"at":"2027-01-02T18:03:53.471Z","publisher":"Instagram","error":"Request timed out"}
+{"at":"2027-01-02T18:03:53.565Z","publisher":"Intuit","error":"Request timed out"}
+{"at":"2027-01-02T18:03:54.480Z","publisher":"Jobandtalent","error":"Request timed out"}
+{"at":"2027-01-02T18:03:55.719Z","publisher":"Kickstarter","error":"Request timed out"}
+{"at":"2027-01-02T18:04:07.668Z","publisher":"Prezi","error":"Request timed out"}
+{"at":"2027-01-02T18:04:16.941Z","publisher":"Swiggy","error":"Request timed out"}
+{"at":"2027-01-02T18:04:22.011Z","publisher":"UpGrad","error":"Request timed out"}
+{"at":"2027-01-02T18:04:23.110Z","publisher":"VTS","error":"Request timed out"}
