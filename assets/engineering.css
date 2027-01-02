@@ -1,0 +1,30 @@
+#engineering {margin-bottom: 38px; font-size: 15px}
+#engineering button, #engineering input {font: inherit; background: none; color: inherit; border: 0; padding: 0}
+#engineering button {cursor: pointer}
+#engineering button:hover {color: var(--accent)}
+#engineering .status, #engineering .bar, #engineering h2 {display: flex; align-items: center; gap: 9px}
+#engineering .status {color: var(--muted); font-size: 14px; flex-wrap: wrap}
+#engineering .refresh {margin-left: auto; color: var(--accent)}
+#engineering .refresh:disabled {color: var(--muted); cursor: wait}
+#engineering .bar {margin: 21px 0 0; border-bottom: 1px solid var(--line); gap: 20px; font-size: 14px}
+#engineering .bar button {color: var(--muted); padding: 10px 0; border-bottom: 2px solid transparent; white-space: nowrap}
+#engineering .bar button[aria-pressed=true] {color: var(--accent); border-color: currentColor; font-weight: 550}
+#engineering input {width: 175px; min-width: 0; margin-left: auto; padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px}
+#engineering input::placeholder {color: var(--muted)}
+#engineering h2 {font-size: 18px; margin: 26px 0 5px}
+#engineering h2 button {margin-left: auto; color: var(--accent); font-size: 13px; font-weight: 450}
+#engineering table {border-collapse: collapse; width: 100%; line-height: 1.4}
+#engineering td {padding: 10px 0; vertical-align: baseline; border-bottom: 1px solid var(--soft)}
+#engineering td:first-child, #engineering td.publisher {color: var(--muted); width: 108px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap}
+#engineering td.publisher {width: 92px; color: var(--reference)}
+#engineering td a {color: var(--ink); text-decoration: none; display: block; overflow-wrap: anywhere}
+#engineering td a:hover, #engineering td a:focus-visible {text-decoration: underline; color: var(--accent)}
+#engineering tr:hover {background: color-mix(in srgb, var(--soft) 55%, transparent)}
+#engineering .empty {color: var(--muted)}
+@media(max-width: 540px) {
+  #engineering .bar {flex-wrap: wrap; gap: 4px 20px}
+  #engineering input {order: -1; width: 100%; font-size: 16px}
+  #engineering tr {display: flex; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--soft)}
+  #engineering td {padding: 0; border: none}
+  #engineering td:last-child {width: 100%; margin-top: 2px}
+}

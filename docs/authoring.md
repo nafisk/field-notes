@@ -78,7 +78,13 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 ## Homepage and colors
 
-Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers when courses are present. A guides-only homepage uses the guide folder numbers.
+Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers. The last row opens Engineering articles.
+
+## Engineering articles
+
+After the normal site build, run `node diagrams/engineering.mjs` with Node 24 or later. Open [the local homepage](http://127.0.0.1:4178/field-notes/) and choose Engineering articles. The prototype listens only on loopback. Static builds, including GitHub Pages, display the bundled snapshot without a live endpoint.
+
+The local page checks the three public listings on load and on Refresh. It uses the OpenAI engineering RSS feed, expands Anthropic’s article table with Chrome, and looks up publication dates for new Baseten articles. Only titles, links, sources and dates are saved. The server reuses the last complete list for any publisher that fails and stores changes in `target/engineering.json`. The original snapshot lives in `assets/engineering.json`. No scheduled job runs.
 
 The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 
