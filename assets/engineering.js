@@ -1,5 +1,7 @@
 const index = document.querySelector('#engineering')
 const publishers = JSON.parse(index.dataset.publishers)
+const seed = JSON.parse(index.dataset.posts)
+const notes = new Map(seed.filter(post => post.note).map(post => [post.url, post.note]))
 const month = new Intl.DateTimeFormat('en-US', {month:'long', timeZone:'UTC'})
 const defaults = Object.keys(publishers).filter(name => publishers[name].default)
 const names = Object.keys(publishers).sort((a,b) => a.localeCompare(b))
@@ -59,7 +61,7 @@ let query = ''
 
 function dot(name) {
   const el = element('span','dot')
-  el.style.backgroundColor = publishers[name].color
+  el.style.setProperty('--brand',publishers[name].color)
   return el
 }
 
@@ -207,7 +209,7 @@ function render() {
     const jump = element('button','',year)
     jump.onclick = () => {
       heading.focus({preventScroll:true})
-      stream.scrollTop += heading.getBoundingClientRect().top - stream.getBoundingClientRect().top
+      heading.scrollIntoView()
     }
     years.append(jump)
     const months = element('div')
@@ -230,14 +232,21 @@ function render() {
         link.rel = 'noopener noreferrer'
         const source = element('button','source',post.source)
         source.style.setProperty('--brand',publishers[post.source].color)
-        source.prepend(dot(post.source))
+        source.prepend(element('span','dot'))
         const only = selected.size === 1 && selected.has(post.source)
         source.title = only ? 'Restore default publishers' : 'Show only ' + post.source
         source.onclick = () => {
           choose(only ? defaults : [post.source])
-          picker.focus({preventScroll:true})
+          picker.focus()
         }
         row.append(link,source)
+        if (notes.has(post.url)) {
+          const note = element('div','reading-note')
+          note.id = 'note-' + year + '-' + shown
+          note.append(element('span','',notes.get(post.url)))
+          link.setAttribute('aria-describedby',note.id)
+          row.append(note)
+        }
         months.lastElementChild.lastElementChild.append(row)
         shown++
       }
@@ -250,9 +259,24 @@ function render() {
     stream.append(more)
   }
   years.hidden = years.childElementCount < 2
+  markYear()
 }
 
-setPosts(JSON.parse(index.dataset.posts))
+function markYear() {
+  if (years.hidden) return
+  const top = stream.getBoundingClientRect().top + 20
+  const end = stream.scrollTop > 0 && stream.scrollTop + stream.clientHeight >= stream.scrollHeight - 1
+  const headings = stream.querySelectorAll('.year')
+  let current = headings.length - 1
+  while (!end && current > 0 && headings[current].getBoundingClientRect().top > top) current--
+  const button = years.children[current]
+  if (button.hasAttribute('aria-current')) return
+  years.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  button.setAttribute('aria-current', 'location')
+}
+stream.addEventListener('scroll', markYear)
+
+setPosts(seed)
 statusLine.textContent = 'Saved archive'
 if (location.protocol.startsWith('http') && location.pathname === '/field-notes/engineering/') {
   fetch('./posts.json', {cache:'no-cache', mode:'same-origin'}).then(async response => {

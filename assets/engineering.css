@@ -1,7 +1,14 @@
-.reader:has(#engineering) {height: 100dvh}
 .reader:has(#engineering) h1 {font-size: 26px}
 #engineering {container-type: inline-size; display: flex; flex-direction: column; flex: 1; min-height: 370px; margin-bottom: 24px; font-size: 15px}
-#engineering .stream {flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent}
+@media (width > 670px) {
+  .reader:has(#engineering) {height: 100dvh}
+  #engineering .stream {flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent}
+  #engineering .month h3 {position: sticky; top: 18px}
+  #engineering nav [aria-current] {color: var(--accent); box-shadow: inset 0 -2px var(--accent)}
+}
+@media (max-width: 670px) {
+  #engineering {margin-bottom: 10px}
+}
 #engineering .stream:focus-visible {outline-offset: 1px}
 #engineering :where(button,input) {font: inherit; color: inherit; border: 0; padding: 0; background: none}
 #engineering button, #engineering summary {cursor: pointer}
@@ -64,22 +71,44 @@
 #engineering .apply:hover {color:var(--paper);filter:brightness(1.08)}
 #engineering .archive-meta > button, #engineering .more {color:var(--accent)}
 #engineering .more {margin-bottom:14px;font-size:14px}
-#engineering .dot {display:inline-block; flex:none; width:8px; height:8px; border-radius:50%}
+/* Keep publisher hues vivid on dark surfaces without washing them out with white. */
+#engineering :is(button.source, .dot) {
+  color: var(--brand);
+  color: oklch(from var(--brand) max(.76, l + .06) min(.24, c * 1.8) h);
+}
+#engineering .dot {display:inline-block; flex:none; width:8px; height:8px; border-radius:50%; background:currentColor}
 #engineering .archive-meta {padding: 10px 0 5px; white-space: nowrap}
 #engineering nav:not([hidden]) {display: flex; gap: 14px; margin-left: auto; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; font-variant-numeric: tabular-nums}
 #engineering .year {justify-content: space-between; margin: 24px 0 15px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-top: 18px; letter-spacing: 0; color: var(--accent); font: 600 13px/1.4 ui-monospace, monospace}
 #engineering .year:first-child {margin-top: 14px; padding-top: 0; border: 0}
 #engineering .year span, #engineering .month h3 span {color: var(--muted); font: 400 12px/1.4 Geist, sans-serif}
-#engineering .month {display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 16px; margin: 0 0 22px}
-#engineering .month h3 {position: sticky; top: 18px; align-self: start; margin: 0; padding-top: 8px; font-size: 14px}
+#engineering .month {display: grid; grid-template-columns: 94px minmax(0,1fr); gap: 14px; margin: 0 0 20px}
+#engineering .month h3 {align-self: start; margin: 0; padding-top: 10px; font-size: 14px}
 #engineering .month h3 span {display: block; margin-top: 3px; letter-spacing: 0}
 #engineering ol {margin: 0; padding: 0; border-left: 1px solid var(--line); list-style: none}
-#engineering li {position: relative; display: grid; grid-template-columns: minmax(0,1fr) 104px; align-items: baseline; gap: 14px; padding: 8px 0 8px 18px; line-height: 1.45}
-#engineering li::before {content: ''; position: absolute; top: 16px; left: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--line)}
-#engineering li:is(:hover,:focus-within)::before {background: var(--accent)}
-#engineering li a {color: var(--ink); text-decoration: none; overflow-wrap: anywhere}
-#engineering li a:is(:hover,:focus-visible) {color: var(--accent); text-decoration: underline}
-#engineering .source {display: flex; gap: 7px; align-items: center; color: color-mix(in srgb,var(--brand) 70%,white); font-size: 13px; text-align: left; overflow-wrap: anywhere}
+#engineering li {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr) 94px; align-items: baseline;
+  column-gap: 14px; padding: 2px 0 2px 15px; line-height: 1.42
+}
+#engineering li + li {border-top: 1px solid var(--soft)}
+#engineering li::before {content: ''; position: absolute; top: 18px; left: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--line)}
+#engineering li a {padding: 8px 0; color: var(--ink); font-weight: 500; letter-spacing: -.012em; text-decoration: none; overflow-wrap: anywhere}
+#engineering li :focus-visible {outline-color: var(--correct); outline-offset: 0}
+#engineering li:is(:hover,:focus-within) {background: color-mix(in srgb,var(--correct) 6%,var(--paper))}
+#engineering li:is(:hover,:focus-within)::before {background: var(--correct); box-shadow: 0 0 0 3px color-mix(in srgb,var(--correct) 16%,transparent)}
+#engineering li:is(:hover,:focus-within) a {color: var(--correct); text-decoration: underline}
+#engineering .reading-note {grid-column: 1/-1; display: grid; grid-template-rows: 1fr; font-size: 13.5px; line-height: 1.5; color: var(--reference)}
+#engineering .reading-note span {overflow: hidden; min-height: 0; text-wrap: pretty; padding-left: 20px; text-indent: -20px}
+#engineering .reading-note span::before {content: '↳'; color: var(--correct); margin-right: 7px}
+#engineering .reading-note span::after {content: ''; display: block; height: 10px}
+@media (hover: hover) {
+  #engineering li:not(:hover,:focus-within) .reading-note {grid-template-rows: 0fr; opacity: 0}
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #engineering .reading-note {transition: grid-template-rows 160ms ease, opacity 130ms ease}
+  #engineering li:hover .reading-note {transition-delay: 100ms}
+}
+#engineering .source {display: flex; align-self: start; padding-top: 10px; min-width: 0; gap: 7px; align-items: center; font-size: 13px; font-weight: 500; text-align: left; overflow-wrap: anywhere}
 #engineering .source:hover {text-decoration: underline; text-underline-offset: 3px}
 #engineering .empty {color: var(--muted)}
 @container (max-width: 565px) {
@@ -90,11 +119,12 @@
   #engineering #directory {padding:0 10px}
   #engineering .directory-tools, #engineering .picker-foot {gap:10px;font-size:12px}
   #engineering .month {display: block}
-  #engineering .month h3 {display: flex; justify-content: space-between; top: 0; z-index: 1; background: var(--paper); padding: 8px 0; border-bottom: 1px solid var(--line)}
+  #engineering .month h3 {display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line)}
   #engineering ol {border: 0}
-  #engineering li {grid-template-columns: minmax(0,1fr); padding: 10px 0; gap: 4px; border-bottom: 1px solid var(--soft)}
+  #engineering li {grid-template-columns: minmax(0,1fr); padding: 2px 0 3px}
   #engineering li::before {display: none}
-  #engineering .source {grid-row: 1; justify-self: start}
+  #engineering .source {grid-row: 1; justify-self: start; padding: 6px 0; min-height: 32px}
+  #engineering li a {padding-top: 0}
   #engineering input[type=search] {font-size: 16px}
 }
 @container (max-width: 365px) {
