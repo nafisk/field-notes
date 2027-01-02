@@ -16,6 +16,7 @@
   size-adjust: 102%;
 }
 :root {
+  --page-width: 721px;
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.65 Geist, "Geist Fallback", system-ui, sans-serif;
@@ -27,13 +28,13 @@ body {margin: 0; padding: 0 clamp(16px, 4vw, 36px)}
 main {
   display: flex;
   flex-direction: column;
-  max-width: 748px;
+  max-width: var(--page-width);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   padding-top: 56px;
 }
-.reader {max-width: 721px}
+.home {--page-width: 748px}
 h1, h2, h3 {line-height: 1.25; font-weight: 650; letter-spacing: -.02em}
 a {color: var(--accent)}
 a, u {text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-skip-ink: auto}

@@ -18,32 +18,34 @@ let unavailable = new Set()
 
 index.innerHTML = `
   <div class="archive-status" role="status"></div>
-  <div class="filters">
-    <div class="archive-bar">
-      <button class="picker" aria-controls="directory" aria-expanded="false">
-        <span class="swatches"></span><span class="caption"></span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6"/></svg>
-      </button>
-      <label class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
-        <input type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles">
-      </label>
-    </div>
-    <div id="directory" hidden>
-      <div class="directory-tools">
-        <button class="browse" aria-pressed="true">All <span></span></button>
-        <button class="chosen" aria-pressed="false">Selected <span></span></button>
-        <button class="bulk"></button>
+  <div class="archive-tools">
+    <div class="filters">
+      <div class="archive-bar">
+        <button class="picker" aria-controls="directory" aria-expanded="false">
+          <span class="swatches"></span><span class="caption"></span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <label class="search"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+          <input type="search" autocomplete="off" aria-label="Search articles" placeholder="Search articles">
+        </label>
       </div>
-      <div class="options" role="group" aria-label="Publishers"></div>
-      <div class="picker-foot">
-        <button class="defaults">Restore defaults</button>
-        <button class="cancel">Cancel</button>
-        <button class="apply">Apply</button>
+      <div id="directory" hidden>
+        <div class="directory-tools">
+          <button class="browse" aria-pressed="true">All <span></span></button>
+          <button class="chosen" aria-pressed="false">Selected <span></span></button>
+          <button class="bulk"></button>
+        </div>
+        <div class="options" role="group" aria-label="Publishers"></div>
+        <div class="picker-foot">
+          <button class="defaults">Restore defaults</button>
+          <button class="cancel">Cancel</button>
+          <button class="apply">Apply</button>
+        </div>
       </div>
     </div>
+    <div class="archive-meta"><span aria-live="polite"></span><button hidden>Reset</button><nav aria-label="Jump to year"></nav></div>
   </div>
-  <div class="archive-meta"><span aria-live="polite"></span><button hidden>Reset</button><nav aria-label="Jump to year"></nav></div>
-  <div class="stream" role="region" aria-label="Articles by month" tabindex="0"></div>`
+  <div class="stream" role="region" aria-label="Articles by month"></div>`
 
 const find = selector => index.querySelector(selector)
 const search = find('input')
@@ -55,7 +57,13 @@ const reset = find('.archive-meta button')
 const statusLine = find('.archive-status')
 const stream = find('.stream')
 const years = find('nav')
-document.querySelector('footer a[href="#top"]')?.addEventListener('click', () => { stream.scrollTop = 0 })
+const headings = stream.getElementsByClassName('year')
+const tools = find('.archive-tools')
+const root = document.documentElement
+new ResizeObserver(() => {
+  root.style.setProperty('--archive-tools-height', tools.offsetHeight + 'px')
+  markYear()
+}).observe(tools)
 const number = new Intl.NumberFormat('en-US')
 let query = ''
 
@@ -123,7 +131,7 @@ function showOptions() {
 function choose(sources) {
   selected = new Set(sources)
   writeSaved(preference, [...selected])
-  render()
+  showResults()
 }
 
 picker.onclick = () => edit(directory.hidden)
@@ -165,8 +173,13 @@ reset.onclick = () => {
 bindSearch(search, () => {
   if (draft) return showOptions()
   query = search.value
-  render()
+  showResults()
 })
+
+function showResults() {
+  if (stream.getBoundingClientRect().top < tools.offsetHeight) stream.scrollIntoView()
+  render()
+}
 
 function setPosts(records) {
   counts = new Map()
@@ -195,7 +208,6 @@ function render() {
   })
   reset.hidden = !query && selected.size === defaults.length && defaults.every(name => selected.has(name))
   find('.archive-meta span').textContent = number.format(visible.length) + (visible.length === 1 ? ' article' : ' articles')
-  stream.scrollTop = 0
   stream.replaceChildren()
   years.replaceChildren()
   if (!visible.length) stream.append(emptyMessage(query ? 'No articles match these filters.' : 'No saved articles for these publishers yet.'))
@@ -264,9 +276,8 @@ function render() {
 
 function markYear() {
   if (years.hidden) return
-  const top = stream.getBoundingClientRect().top + 20
-  const end = stream.scrollTop > 0 && stream.scrollTop + stream.clientHeight >= stream.scrollHeight - 1
-  const headings = stream.querySelectorAll('.year')
+  const top = Math.max(0, tools.getBoundingClientRect().bottom) + 20
+  const end = scrollY > 0 && scrollY + innerHeight >= root.scrollHeight - 1
   let current = headings.length - 1
   while (!end && current > 0 && headings[current].getBoundingClientRect().top > top) current--
   const button = years.children[current]
@@ -274,7 +285,7 @@ function markYear() {
   years.querySelector('[aria-current]')?.removeAttribute('aria-current')
   button.setAttribute('aria-current', 'location')
 }
-stream.addEventListener('scroll', markYear)
+window.addEventListener('scroll', markYear, {passive:true})
 
 setPosts(seed)
 statusLine.textContent = 'Saved archive'

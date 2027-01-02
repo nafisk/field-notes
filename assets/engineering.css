@@ -1,21 +1,21 @@
 .reader:has(#engineering) h1 {font-size: 26px}
-#engineering {container-type: inline-size; display: flex; flex-direction: column; flex: 1; min-height: 370px; margin-bottom: 24px; font-size: 15px}
+#engineering {container-type: inline-size; flex: 1; margin-bottom: 24px; font-size: 15px}
 @media (width > 670px) {
-  .reader:has(#engineering) {height: 100dvh}
-  #engineering .stream {flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent}
-  #engineering .month h3 {position: sticky; top: 18px}
+  html {scroll-padding-top: var(--archive-tools-height)}
+  #engineering .archive-tools {position: sticky; top: 0; z-index: 2; background: var(--paper)}
+  #engineering .month h3 {position: sticky; top: calc(var(--archive-tools-height) + 8px)}
   #engineering nav [aria-current] {color: var(--accent); box-shadow: inset 0 -2px var(--accent)}
 }
 @media (max-width: 670px) {
   #engineering {margin-bottom: 10px}
 }
-#engineering .stream:focus-visible {outline-offset: 1px}
 #engineering :where(button,input) {font: inherit; color: inherit; border: 0; padding: 0; background: none}
 #engineering button, #engineering summary {cursor: pointer}
 #engineering button:hover, #engineering button:focus-visible {color: var(--accent)}
 #engineering [hidden] {display:none}
 #engineering .archive-status {font-size:14px;color:var(--muted)}
-#engineering .filters {position:relative;margin-top:20px}
+#engineering .archive-tools {margin-top: 8px; padding-top: 12px}
+#engineering .filters {position: relative}
 #engineering .archive-bar {display:flex;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 #engineering .picker,#engineering .search {
   display:flex;align-items:center;gap:9px;min-width:0;padding:0 12px;height:40px;border:1px solid var(--line);

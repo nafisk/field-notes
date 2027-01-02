@@ -80,6 +80,10 @@ Run `npm --prefix diagrams test` to check both formats together using sample con
 
 Both homepages list their courses after the first guide. Each row opens its first topic. Each concept page shows the same course heading and its own subtitle. Rows use sequential numbers. The last row opens Engineering articles.
 
+## Page width
+
+The shared `--page-width` in [style.css](../assets/style.css) caps the centered column at 721px. Narrow screens keep their side padding. The homepage sets its own 748px limit. To change one page, set the property on its `main` element in the page stylesheet. For example, `.reader:has(#engineering) {--page-width: 800px}` widens only the engineering archive. Leave scrolling on the document so the wheel and trackpad work in the margins.
+
 ## Engineering articles
 
 The archive starts with Anthropic, Baseten and OpenAI. Open the publisher button to change the search field from articles to publishers. **Selected** narrows the list to checked names. **Apply** saves the selection in this browser. **Cancel** and Escape discard edits. **Restore defaults** selects the original three. Use **Clear selection** and then **Select all** to browse the whole directory.
