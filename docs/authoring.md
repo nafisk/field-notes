@@ -84,7 +84,13 @@ Both homepages list their courses after the first guide. Each row opens its firs
 
 After the normal site build, run `node diagrams/engineering.mjs` with Node 24 or later. Open [the local homepage](http://127.0.0.1:4178/field-notes/) and choose Engineering articles. The prototype listens only on loopback. Static builds, including GitHub Pages, display the bundled snapshot without a live endpoint.
 
-The local page checks the three public listings on load and on Refresh. It uses the OpenAI engineering RSS feed, expands Anthropic’s article table with Chrome, and looks up publication dates for new Baseten articles. Only titles, links, sources and dates are saved. The server reuses the last complete list for any publisher that fails and stores changes in `target/engineering.json`. The original snapshot lives in `assets/engineering.json`. No scheduled job runs.
+The local page checks the configured publishers on load and on Refresh. It uses the OpenAI engineering RSS feed, expands Anthropic’s article table with Chrome, and looks up publication dates for new Baseten articles. Only titles, links, sources and dates are saved. The server reuses the last complete list for any publisher that fails and stores changes in `target/engineering.json`. The original snapshot lives in `assets/engineering.json`. No scheduled job runs.
+
+The archive groups posts by month. Search by title, publisher or date. Open **All publishers** to select a combination, or click the publisher beside an article to see just that company. **Reset** clears the search and selection.
+
+For a new RSS or Atom source, add one entry to [publishers.json](../assets/publishers.json) using OpenAI as a model. The key is the display name. Set `feed` to the final HTTPS feed URL, `articles` to the allowed HTTPS article URL prefix ending in a slash, and `color` to a six-digit hex color. Rebuild and restart the local server. Only add reviewed publisher URLs. The server accepts no feed URLs from readers.
+
+Feed items need a title, date and matching link. A refresh merges entries by URL, keeping saved history when older items leave the feed. A new feed can only supply the history it still exposes. For a static build, review the saved records in `target/engineering.json` before updating the bundled snapshot. Publishers without feeds require a dedicated listing reader.
 
 The site uses a dark palette with blue accents. The Blood icon and link in the footer share the red `--blood` color. Edit [theme.css](../assets/theme.css) and rebuild to change the colors. Use `var(--accent)` for links, keyboard focus and active navigation. Correct and incorrect answers use independent colors.
 

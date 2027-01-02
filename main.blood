@@ -87,10 +87,12 @@ priv fn generate(local: bool) -> () needs { std.sys.Fs, std.sys.Stdio } fails { 
     rows.push(IndexRow { number: display_number(rows.len()), title: title.clone(), href: page_link(site, articles) })
     let script = site.add_asset("engineering.js", "assets/engineering.js")?
     let styles = std.sys.Fs.read_text("assets/engineering.css")?
+    let publishers = std.sys.Fs.read_text("assets/publishers.json")?
     let posts = std.sys.Fs.read_text("assets/engineering.json")?
     add_page(mut site, theme, articles, "${title} · Field Notes", "Engineering articles from Anthropic, OpenAI and Baseten.", script, styles) { v =>
         reader(mut v, back, title) { v =>
             v.div(id: "engineering") { v =>
+                v.attr("data-publishers", publishers)
                 v.attr("data-posts", posts)
                 v.el("noscript") { v => v.text("Enable JavaScript to browse the article index.") }
             }

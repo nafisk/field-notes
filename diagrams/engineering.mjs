@@ -6,15 +6,16 @@ import { chromium } from 'playwright-core'
 
 const site = join(import.meta.dirname, '..')
 const cache = join(site, 'target/engineering.json')
-const origins = {Anthropic:'https://www.anthropic.com', OpenAI:'https://openai.com', Baseten:'https://www.baseten.co'}
-const paths = {Anthropic:'/research/', OpenAI:'/index/', Baseten:'/blog/'}
+const publishers = JSON.parse(await readFile(join(site, 'assets/publishers.json'), 'utf8'))
 
 function articleURL(source, url) {
-  const link = new URL(url, origins[source])
-  if (link.origin !== origins[source] || link.username || link.password || !link.pathname.startsWith(paths[source]) ||
-      !/^\/[a-z]+\/[\w-]+\/?$/.test(link.pathname)) throw Error('Unexpected article')
-  const path = link.pathname.replace(/\/$/, '') + (source === 'Anthropic' ? '' : '/')
-  return link.origin + path
+  const {articles, feed} = publishers[source]
+  const link = new URL(url, feed || articles)
+  if (link.protocol !== 'https:' || link.username || link.password || !link.href.startsWith(articles))
+    throw Error('Unexpected article URL')
+  if (feed) return link.href
+  if (!/^\/[a-z]+\/[\w-]+\/?$/.test(link.pathname)) throw Error('Unexpected article path')
+  return link.origin + link.pathname.replace(/\/$/, '') + (source === 'Anthropic' ? '' : '/')
 }
 
 function article(source, title, url, date) {
@@ -35,10 +36,10 @@ async function anthropic(browser) {
   await page.route('**/*', route => {
     const request = route.request()
     const url = new URL(request.url())
-    if (url.origin !== origins.Anthropic || ['font','image','media'].includes(request.resourceType())) return route.abort()
+    if (url.origin !== new URL(publishers.Anthropic.listing).origin || ['font','image','media'].includes(request.resourceType())) return route.abort()
     return route.continue()
   })
-  await page.goto(origins.Anthropic + '/engineering?view=table', {waitUntil:'domcontentloaded'})
+  await page.goto(publishers.Anthropic.listing, {waitUntil:'domcontentloaded'})
   const rows = page.locator('main [data-listing-row]')
   await page.locator('li[data-listing-row]').first().waitFor({state:'attached'})
   const total = Number(await page.locator('main [data-listing-state]').first().textContent())
@@ -55,19 +56,43 @@ async function anthropic(browser) {
   return items.map(item => article('Anthropic', ...item))
 }
 
-async function openai(browser) {
-  const xml = await download(origins.OpenAI + '/news/engineering/rss.xml')
+// Parse XML on a blank page in the browser already used for the Anthropic listing.
+export function parseFeed(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml')
+  if (doc.querySelector('parsererror')) throw Error('Invalid feed XML')
+  const atom = doc.documentElement.localName === 'feed'
+  return [...doc.querySelectorAll(atom ? 'feed > entry' : 'channel > item')].map(entry => {
+    const field = key => entry.querySelector(key)?.textContent.trim()
+    const url = atom ? entry.querySelector('link[rel="alternate"],link:not([rel])')?.getAttribute('href') : field('link')
+    if (!url) throw Error('Missing article link')
+    return [field('title'), url, field('pubDate') || field('published') || field('updated') || field('dc\\:date')]
+  })
+}
+
+export function mergeFeed(previous, fresh) {
+  if (!fresh.length) throw Error('Empty feed')
+  const articles = new Map()
+  for (const post of [...previous, ...fresh]) {
+    const key = post.url.replace(/\/$/, '')
+    articles.set(key, {...post, url:articles.get(key)?.url || post.url})
+  }
+  return [...articles.values()]
+}
+
+async function readFeed(browser, source, saved) {
+  const xml = await download(publishers[source].feed)
   const page = await browser.newPage()
-  const items = await page.evaluate(text => {
-    const feed = new DOMParser().parseFromString(text, 'application/xml')
-    return [...feed.querySelectorAll('channel > item')].map(item =>
-      ['title','link','pubDate'].map(key => item.querySelector(key).textContent))
-  }, xml)
-  return items.map(item => article('OpenAI', ...item))
+  try {
+    const items = await page.evaluate(parseFeed, xml)
+    const fresh = items.map(item => article(source, ...item))
+    return mergeFeed(saved.filter(post => post.source === source), fresh)
+  } finally {
+    await page.close()
+  }
 }
 
 async function baseten(saved) {
-  const html = await download(origins.Baseten + '/blog/category/ai-engineering/')
+  const html = await download(publishers.Baseten.listing)
   // The category page embeds the full archive, including rows behind Load more.
   const resources = []
   for (const [,chunk] of html.matchAll(/<script[^>]*>self\.__next_f\.push\((\[1,.*?\])\)<\/script>/gs)) {
@@ -96,7 +121,9 @@ async function baseten(saved) {
 
 export async function combine(saved, readers) {
   const stale = []
-  const groups = await Promise.all(Object.entries(readers).map(async ([source, read]) => {
+  const groups = []
+  const queue = Object.entries(readers)
+  async function fetchOne([source, read]) {
     const previous = saved.filter(post => post.source === source)
     try {
       const fresh = await read()
@@ -108,16 +135,23 @@ export async function combine(saved, readers) {
       stale.push(source)
       return previous
     }
-  }))
+  }
+  // Limit simultaneous requests and XML parsing pages as publishers are added.
+  for (let i = 0; i < queue.length; i += 6) {
+    groups.push(...await Promise.all(queue.slice(i, i + 6).map(fetchOne)))
+  }
   return {posts:groups.flat().sort((a,b) => b.date.localeCompare(a.date)), stale}
 }
 
 async function update(saved) {
   const browser = await chromium.launch({channel:'chrome', chromiumSandbox:true})
   try {
-    const result = await combine(saved, {
-      Anthropic:() => anthropic(browser), OpenAI:() => openai(browser), Baseten:() => baseten(saved)
-    })
+    const listings = {Anthropic:() => anthropic(browser), Baseten:() => baseten(saved)}
+    const readers = Object.create(null)
+    for (const [name, publisher] of Object.entries(publishers)) {
+      readers[name] = publisher.feed ? () => readFeed(browser, name, saved) : listings[name]
+    }
+    const result = await combine(saved, readers)
     if (JSON.stringify(result.posts) !== JSON.stringify(saved)) {
       await mkdir(join(site,'target'), {recursive:true})
       await writeFile(cache + '.tmp', JSON.stringify(result.posts))

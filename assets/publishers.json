@@ -1,0 +1,17 @@
+{
+  "Anthropic": {
+    "color": "#D97757",
+    "listing": "https://www.anthropic.com/engineering?view=table",
+    "articles": "https://www.anthropic.com/research/"
+  },
+  "Baseten": {
+    "color": "#3DA6FF",
+    "listing": "https://www.baseten.co/blog/category/ai-engineering/",
+    "articles": "https://www.baseten.co/blog/"
+  },
+  "OpenAI": {
+    "color": "#10A37F",
+    "feed": "https://openai.com/news/engineering/rss.xml",
+    "articles": "https://openai.com/index/"
+  }
+}

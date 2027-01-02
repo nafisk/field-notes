@@ -185,7 +185,13 @@ engineering = pages["engineering/index.html"] = Page("engineering/")
 expected.add("engineering/index.html")
 posts, = [json.loads(attrs["data-posts"]) for tag, attrs in engineering.tags if "data-posts" in attrs]
 assert len(posts) == len({post["url"] for post in posts})
-assert {p["source"] for p in posts} == {"Anthropic", "OpenAI", "Baseten"}
+publishers, = [json.loads(attrs["data-publishers"]) for tag, attrs in engineering.tags if "data-publishers" in attrs]
+assert publishers == json.loads((root.parent / "assets/publishers.json").read_text())
+for name, source in publishers.items():
+    assert re.fullmatch(r"#[0-9a-fA-F]{6}", source["color"])
+    assert source["articles"].startswith("https://") and source["articles"].endswith("/")
+    assert source.get("feed", source.get("listing", "")).startswith("https://")
+assert all(p["url"].startswith(publishers[p["source"]]["articles"]) for p in posts)
 course_rows = [prefix + c["topics"][0]["slug"] + ".html" for c in courses]
 assert [r for r in routes if r.endswith(".html")] == course_rows
 routes = [r for r in routes if not r.endswith(".html")]
