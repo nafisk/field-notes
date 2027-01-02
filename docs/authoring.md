@@ -88,6 +88,8 @@ The shared `--page-width` in [style.css](../assets/style.css) caps the centered 
 
 The archive starts with Anthropic, Baseten and OpenAI. Open the publisher button to change the search field from articles to publishers. **Selected** narrows the list to checked names. **Apply** saves the selection in this browser. **Cancel** and Escape discard edits. **Restore defaults** selects the original three. Use **Clear selection** and then **Select all** to browse the whole directory.
 
+Select the publisher beside an article to browse just that publisher without changing saved preferences. **Back to filters**, browser Back, or selecting the same publisher again restores the prior selection, search, and expanded years.
+
 [The directory](../assets/publishers.json) started with [Peter Cooper’s community feed list](https://github.com/peterc/engblogs/blob/master/engblogs.opml), reviewed on January 2, 2027. Field Notes also includes independently verified feeds and uses the engineering feeds for OpenAI and Datadog. Anthropic and Baseten add two listing readers. The directory does not import upstream changes automatically.
 
 To add a short reading prompt, set the optional `note` field on an article in the [offline list](../assets/engineering.json). The archive matches notes by article URL, so a refresh or change in sort order keeps each prompt with its article. Notes appear on hover or keyboard focus and stay visible on touchscreens.

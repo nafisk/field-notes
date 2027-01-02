@@ -66,6 +66,8 @@ new ResizeObserver(() => {
 }).observe(tools)
 const number = new Intl.NumberFormat('en-US')
 let query = ''
+let expanded = {}
+let browsingPublisher = false
 
 function dot(name) {
   const el = element('span','dot')
@@ -128,8 +130,51 @@ function showOptions() {
   updateCount()
 }
 
+// Article shortcuts are temporary. Only explicit picker changes and Reset persist.
+function restoreView(view) {
+  if (draft) edit(false)
+  selected = new Set(view.sources)
+  search.value = query = view.query
+  expanded = view.expanded || {}
+  browsingPublisher = !!view.single
+}
+
+function browse(post) {
+  if (browsingPublisher) return history.back()
+  if (selected.size === 1) {
+    picker.scrollIntoView({block:'nearest'})
+    return edit(true)
+  }
+  const previous = {sources:[...selected], query, expanded, origin:post.url}
+  const next = {sources:[post.source], query, single:true}
+  history.replaceState({archive:previous}, '')
+  history.pushState({archive:next}, '')
+  restoreView(next)
+  showResults()
+  reset.focus()
+}
+
+window.addEventListener('popstate', event => {
+  const view = event.state?.archive
+  if (!view) return
+  restoreView(view)
+  render()
+  const origin = [...stream.querySelectorAll('a')].find(link => link.href === view.origin)
+  const target = origin?.nextElementSibling || (browsingPublisher ? reset : picker)
+  target.focus({preventScroll:true})
+})
+
+// A fragment entry would take an extra Back press to leave a publisher.
+document.querySelector('footer a[href="#top"]').onclick = event => {
+  event.preventDefault()
+  window.scrollTo(0, 0)
+  document.querySelector('.back').focus({preventScroll:true})
+}
+
 function choose(sources) {
+  browsingPublisher = false
   selected = new Set(sources)
+  if (history.state?.archive) history.replaceState({archive:{sources:[...selected], query}}, '')
   writeSaved(preference, [...selected])
   showResults()
 }
@@ -166,6 +211,7 @@ dismissOnBlur(filters, target => {
   }
 })
 reset.onclick = () => {
+  if (browsingPublisher) return history.back()
   search.value = query = ''
   choose(defaults)
   search.focus()
@@ -177,6 +223,7 @@ bindSearch(search, () => {
 })
 
 function showResults() {
+  expanded = {}
   if (stream.getBoundingClientRect().top < tools.offsetHeight) stream.scrollIntoView()
   render()
 }
@@ -206,7 +253,8 @@ function render() {
     seen.add(p.url)
     return true
   })
-  reset.hidden = !query && selected.size === defaults.length && defaults.every(name => selected.has(name))
+  reset.textContent = browsingPublisher ? '← Back to filters' : 'Reset'
+  reset.hidden = !browsingPublisher && !query && selected.size === defaults.length && defaults.every(name => selected.has(name))
   find('.archive-meta span').textContent = number.format(visible.length) + (visible.length === 1 ? ' article' : ' articles')
   stream.replaceChildren()
   years.replaceChildren()
@@ -245,12 +293,8 @@ function render() {
         const source = element('button','source',post.source)
         source.style.setProperty('--brand',publishers[post.source].color)
         source.prepend(element('span','dot'))
-        const only = selected.size === 1 && selected.has(post.source)
-        source.title = only ? 'Restore default publishers' : 'Show only ' + post.source
-        source.onclick = () => {
-          choose(only ? defaults : [post.source])
-          picker.focus()
-        }
+        source.title = browsingPublisher ? 'Back to filters' : selected.size === 1 ? 'Choose publishers' : 'Show only ' + post.source
+        source.onclick = () => browse(post)
         row.append(link,source)
         if (notes.has(post.url)) {
           const note = element('div','reading-note')
@@ -265,9 +309,12 @@ function render() {
       more.textContent = 'Show more from ' + year + ' (' + number.format(entries.length - shown) + ' left)'
       more.hidden = shown === entries.length
     }
-    append(Math.max(6, remaining))
+    append(Math.max(6, remaining, expanded[year] || 0))
     remaining -= shown
-    more.onclick = () => append(120)
+    more.onclick = () => {
+      append(120)
+      expanded[year] = shown
+    }
     stream.append(more)
   }
   years.hidden = years.childElementCount < 2
@@ -287,6 +334,7 @@ function markYear() {
 }
 window.addEventListener('scroll', markYear, {passive:true})
 
+if (history.state?.archive) restoreView(history.state.archive)
 setPosts(seed)
 statusLine.textContent = 'Saved archive'
 if (location.protocol.startsWith('http') && location.pathname === '/field-notes/engineering/') {
